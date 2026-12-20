@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Check formatting (hal)
+        run: |
+          unformatted=$(gofmt -l hal)
+          if [ -n "$unformatted" ]; then
+            echo "Unformatted files:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Validate target JSON files
+        run: |
+          for f in $(find . -name 'target.json'); do
+            python3 -m json.tool "$f" > /dev/null
+          done
+
+      - name: Vet host-compatible packages
+        run: go vet ./hal
