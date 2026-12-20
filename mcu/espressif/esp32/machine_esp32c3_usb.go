@@ -1,0 +1,140 @@
+//go:build soc.esp32c3
+
+package esp32
+
+import (
+	esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
+)
+
+// USB Serial/JTAG Controller
+// See esp32-c3_technical_reference_manual_en.pdf pg. 736
+//
+// The ESP32-C3 has a built-in USB Serial/JTAG controller that provides a
+// CDC-ACM serial port. The USB protocol and enumeration are handled entirely
+// in hardware; software only reads/writes the EP1 FIFO.
+
+// configure initialises the USB Serial/JTAG controller clock and pads.
+func (usbdev *USB_DEVICE) configure(config UARTConfig) error {
+	// Enable the USB_DEVICE peripheral clock.
+	// Do NOT reset the peripheral — the ROM bootloader has already
+	// configured the USB Serial/JTAG controller and the host may
+	// already be connected. Resetting would drop the USB link.
+	esp.SYSTEM.SetPERIP_CLK_EN0_USB_DEVICE_CLK_EN(1)
+	esp.SYSTEM.SetPERIP_RST_EN0_USB_DEVICE_RST(0)
+
+	// Ensure internal PHY is selected and USB pads are enabled.
+	usbdev.Bus.SetCONF0_PHY_SEL(0)
+	usbdev.Bus.SetCONF0_USB_PAD_ENABLE(1)
+	usbdev.Bus.SetCONF0_DP_PULLUP(1)
+
+	// Disable the interrupts that the ROM can leave on.
+	usbdev.Bus.INT_ENA.Set(0)
+	usbdev.Bus.INT_CLR.Set(0xFFFFFFFF)
+
+	return nil
+}
+
+func (usbdev *USB_DEVICE) WriteByte(c byte) error {
+	usbdev.ensureConfigured()
+	if usbdev.Bus.GetEP1_CONF_SERIAL_IN_EP_DATA_FREE() == 0 {
+		// FIFO locked by a pending USB transfer.
+		if usbdev.txStalled {
+			// Previously failed — skip the expensive spin and drop
+			// the byte. When a host reconnects SERIAL_IN_EP_DATA_FREE
+			// goes back to 1, clearing the stall on the next call.
+			return errUSBCouldNotWriteAllData
+		}
+		// First time the FIFO is full: wait briefly for the host to
+		// read the previous packet.
+		if !usbdev.flushAndWait() {
+			usbdev.txStalled = true
+			return errUSBCouldNotWriteAllData
+		}
+	}
+	usbdev.txStalled = false
+
+	// Use EP1.Set() (direct store) instead of SetEP1_RDWR_BYTE which
+	// does a read-modify-write — the read side-effect pops a byte from
+	// the RX FIFO.
+	usbdev.Bus.EP1.Set(uint32(c))
+
+	// Only signal WR_DONE on newline to batch bytes into a single USB
+	// packet. The FIFO-full path above also flushes when the 64-byte
+	// FIFO fills up.
+	if c == '\n' {
+		usbdev.flush()
+		usbdev.txPending = false
+	} else {
+		usbdev.txPending = true
+	}
+
+	return nil
+}
+
+func (usbdev *USB_DEVICE) Write(data []byte) (n int, err error) {
+	usbdev.ensureConfigured()
+	if len(data) == 0 {
+		return 0, nil
+	}
+
+	for i, c := range data {
+		if usbdev.Bus.GetEP1_CONF_SERIAL_IN_EP_DATA_FREE() == 0 {
+			if usbdev.txStalled {
+				return i, errUSBCouldNotWriteAllData
+			}
+			if !usbdev.flushAndWait() {
+				usbdev.txStalled = true
+				return i, errUSBCouldNotWriteAllData
+			}
+		}
+		usbdev.txStalled = false
+		usbdev.Bus.EP1.Set(uint32(c))
+	}
+
+	usbdev.flush()
+	usbdev.txPending = false
+	return len(data), nil
+}
+
+// Buffered returns the number of received bytes.
+func (usbdev *USB_DEVICE) Buffered() int {
+	usbdev.ensureConfigured()
+	// Flush any pending TX data so callers like echo loops don't
+	// need to explicitly flush after WriteByte.
+	if usbdev.txPending {
+		usbdev.flush()
+		usbdev.txPending = false
+	}
+	usbdev.receive()
+	return int(usbRxBuffer.Used())
+}
+
+// flush signals WR_DONE to tell the hardware to send the data that has
+// been written to the EP1 FIFO. Returns immediately without waiting.
+func (usbdev *USB_DEVICE) flush() {
+	usbdev.Bus.SetEP1_CONF_WR_DONE(1)
+}
+
+// FlushSerial flushes any pending USB serial TX data. Called from the
+// runtime (e.g. before sleeping) to ensure data from print() without
+// a trailing newline gets sent promptly.
+func FlushSerial() {
+	if _USBCDC.txPending {
+		_USBCDC.flush()
+		_USBCDC.txPending = false
+	}
+}
+
+// flushAndWait signals WR_DONE and waits for the EP1 FIFO to become
+// writable again. The timeout covers a few USB frames so that data gets
+// through when a host is connected. Returns false if the FIFO is still
+// locked after the timeout (no host reading).
+func (usbdev *USB_DEVICE) flushAndWait() bool {
+	usbdev.Bus.SetEP1_CONF_WR_DONE(1)
+	for i := 0; i < 50000; i++ {
+		if usbdev.Bus.GetEP1_CONF_SERIAL_IN_EP_DATA_FREE() != 0 {
+			return true
+		}
+	}
+	return false
+}

@@ -7,11 +7,12 @@ Out-of-tree TinyGo SoC support packages built on the opt-in `platformhooks` runt
 | Package | Description |
 | :--- | :--- |
 | `hal` | Chip-agnostic hardware interfaces (`Console`, `InputPin`, `BlockDevice`, `I2C`, `SPI`, `Watchdog`, `DeepSleep`, `ResetCause`). |
-| `usb` | Generic USB device stack (descriptors, CDC, HID keyboard/mouse, MSC, MIDI) behind `usb.Controller`. |
-| `rp2` | RP2040, RP2350A, and RP2350B drivers, SVD registers (`rp2/reg`), deep sleep (`rp2/deepsleep`), multicore (`scheduler.cores`), flash-safe, `soc.psram`, USB controller, and `-serial={usb,uart,none}` console. Targets: `rp2/rp2040`, `rp2/rp2350`. |
-| `esp32` | ESP32, ESP32-S3, ESP32-C3, ESP32-C5, ESP32-C6, ESP32-H2, and ESP32-P4 drivers, SVD registers (`esp32/reg`), deep sleep (`esp32/deepsleep`), watchdog (`esp32/watchdog`), multicore (`esp32`, `esp32s3`, `esp32p4`), ESP32-S3 USB-OTG and Octal PSRAM (`soc.psram`), and `-serial={usb,uart,none}` console. Targets: `esp32/<chip>`. |
-| `nrf52` | Baremetal nRF52832, nRF52833, and nRF52840 drivers, SVD registers (`nrf52/reg`), 32.768 kHz RTC timer hooks, deep sleep (`nrf52/deepsleep`), watchdog (`nrf52/watchdog`), nRF52840 USBD controller (`soc/usb`), hardware RNG, and `-serial={usb,uart,none}` console. Targets: `nrf52/{nrf52832,nrf52833,nrf52840}`. |
-| `stm32` | Core STM32 subfamilies (`stm32f103`, `stm32f407`, `stm32g0b1`, `stm32h753`, `stm32l4x2`, `stm32wl5x_cm4`) drivers, SVD registers (`stm32/reg`), clock & timer hooks, STM32F4/H7 USB OTG-FS (`soc/usb`), watchdog (`stm32/watchdog`), WLx deep sleep (`stm32/deepsleep`), hardware RNG, and `-serial={usb,uart,none}` console. Targets: `stm32/<chip>`. |
+| `hal/usb` | Generic USB device stack (descriptors, CDC, HID keyboard/mouse, MSC, MIDI) behind `usb.Controller`. |
+| `internal/{ringbuf,console}` | Shared lock-free RX ring buffer, `Null` console sink, and scheduler-aware yield helpers. |
+| `mcu/raspberrypi/rp2` | RP2040, RP2350A, and RP2350B drivers, `reg/`, `deepsleep/`, `watchdog/`, multicore (`scheduler.cores`), flash-safe, `soc.psram`, USB controller, and `-serial={usb,uart,none}` console. Targets: `target/raspberrypi/{rp2040,rp2350}`. |
+| `mcu/espressif/esp32` | ESP32, S3, C3, C5, C6, H2, and P4 drivers, `reg/`, `deepsleep/`, `watchdog/`, multicore (`esp32`, `esp32s3`, `esp32p4`), ESP32-S3 USB-OTG and Octal PSRAM (`soc.psram`), and `-serial={usb,uart,none}` console. Targets: `target/espressif/<chip>`. |
+| `mcu/nordic/nrf52` | Baremetal nRF52832, nRF52833, and nRF52840 drivers, `reg/`, 32.768 kHz RTC timer hooks, `deepsleep/`, `watchdog/`, nRF52840 USBD controller (`soc/hal/usb`), hardware RNG, and `-serial={usb,uart,none}` console. Targets: `target/nordic/{nrf52832,nrf52833,nrf52840}`. |
+| `mcu/st/stm32` | Core STM32 subfamilies (`stm32f103`, `stm32f407`, `stm32g0b1`, `stm32h753`, `stm32l4x2`, `stm32wl5x_cm4`) drivers, `reg/`, clock & timer hooks, STM32F4/H7 USB OTG-FS (`soc/hal/usb`), `watchdog/`, WLx `deepsleep/`, hardware RNG, and `-serial={usb,uart,none}` console. Targets: `target/st/<chip>`. |
 
 ## Usage
 
@@ -19,7 +20,7 @@ SoC targets are inherited by board packages via `pkg:` target resolution:
 
 ```json
 {
-    "inherits": ["pkg:github.com/helvionics/soc/rp2/rp2350"],
+    "inherits": ["pkg:github.com/helvionics/soc/target/raspberrypi/rp2350"],
     "build-tags": ["soc.defaultplatform"],
     "boardpackage": "github.com/helvionics/board/pimoroni/tiny-2350"
 }

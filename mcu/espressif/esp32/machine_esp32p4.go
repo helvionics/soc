@@ -1,0 +1,316 @@
+//go:build soc.esp32p4
+
+package esp32
+
+import (
+	esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
+	"device/riscv"
+	"runtime/interrupt"
+	"runtime/volatile"
+)
+
+const deviceName = esp.Device
+
+// maxPin is the number of GPIO pins (0-54 = 55 pins).
+// Pins > 31 require the secondary register set (OUT1_W1TS, ENABLE1_W1TS, IN1).
+const maxPin = 55
+
+const cpuInterruptFromPin = 6
+
+// The interrupt matrix takes the CLIC source, which is the CPU interrupt plus 16.
+// See CLIC_EXT_INTR_NUM_OFFSET in ESP-IDF soc/esp32p4/include/soc/clic_reg.h.
+const cpuInterruptMapOffset = 16
+
+const numCores = 2
+
+// CurrentCore returns the core number the call was made from.
+func CurrentCore() int {
+	return int(riscv.MHARTID.Get() % numCores)
+}
+
+// NumCores returns number of cores available on the device.
+func NumCores() int { return numCores }
+
+// CPUFrequency returns the current CPU frequency of the chip.
+func CPUFrequency() uint32 {
+	return 360e6 // 360MHz (default HP CPU clock)
+}
+
+// Hardware pin numbers for ESP32-P4.
+const (
+	GPIO0  Pin = 0
+	GPIO1  Pin = 1
+	GPIO2  Pin = 2
+	GPIO3  Pin = 3
+	GPIO4  Pin = 4
+	GPIO5  Pin = 5
+	GPIO6  Pin = 6
+	GPIO7  Pin = 7
+	GPIO8  Pin = 8
+	GPIO9  Pin = 9
+	GPIO10 Pin = 10
+	GPIO11 Pin = 11
+	GPIO12 Pin = 12
+	GPIO13 Pin = 13
+	GPIO14 Pin = 14
+	GPIO15 Pin = 15
+	GPIO16 Pin = 16
+	GPIO17 Pin = 17
+	GPIO18 Pin = 18
+	GPIO19 Pin = 19
+	GPIO20 Pin = 20
+	GPIO21 Pin = 21
+	GPIO22 Pin = 22
+	GPIO23 Pin = 23
+	GPIO24 Pin = 24
+	GPIO25 Pin = 25
+	GPIO26 Pin = 26
+	GPIO27 Pin = 27
+	GPIO28 Pin = 28
+	GPIO29 Pin = 29
+	GPIO30 Pin = 30
+	GPIO31 Pin = 31
+	GPIO32 Pin = 32
+	GPIO33 Pin = 33
+	GPIO34 Pin = 34
+	GPIO35 Pin = 35
+	GPIO36 Pin = 36
+	GPIO37 Pin = 37
+	GPIO38 Pin = 38
+	GPIO39 Pin = 39
+	GPIO40 Pin = 40
+	GPIO41 Pin = 41
+	GPIO42 Pin = 42
+	GPIO43 Pin = 43
+	GPIO44 Pin = 44
+	GPIO45 Pin = 45
+	GPIO46 Pin = 46
+	GPIO47 Pin = 47
+	GPIO48 Pin = 48
+	GPIO49 Pin = 49
+	GPIO50 Pin = 50
+	GPIO51 Pin = 51
+	GPIO52 Pin = 52
+	GPIO53 Pin = 53
+	GPIO54 Pin = 54
+)
+
+// Configure this pin with the given configuration.
+func (p Pin) Configure(config PinConfig) {
+	// Output function 256 is SIG_GPIO_OUT_IDX, the simple GPIO output.
+	p.configure(config, 256)
+}
+
+// configure is the same as Configure, but allows setting a specific GPIO matrix signal.
+func (p Pin) configure(config PinConfig, signal uint32) {
+	if p == NoPin {
+		return
+	}
+
+	var muxConfig uint32
+
+	// Configure this pin as a GPIO pin.
+	const function = 1 // function 1 is GPIO for every pin
+	muxConfig |= function << esp.IO_MUX_GPIO_MCU_SEL_Pos
+
+	// FUN_IE: disable for PinAnalog (high-Z for ADC)
+	if config.Mode != PinAnalog {
+		muxConfig |= esp.IO_MUX_GPIO_FUN_IE
+	}
+
+	// Set drive strength: 0 is lowest, 3 is highest.
+	muxConfig |= 2 << esp.IO_MUX_GPIO_FUN_DRV_Pos
+
+	// Select pull mode (no pulls for PinAnalog).
+	if config.Mode == PinInputPullup {
+		muxConfig |= esp.IO_MUX_GPIO_FUN_WPU
+	} else if config.Mode == PinInputPulldown {
+		muxConfig |= esp.IO_MUX_GPIO_FUN_WPD
+	}
+
+	// Configure the pad with the given IO mux configuration.
+	p.mux().Set(muxConfig)
+
+	switch config.Mode {
+	case PinOutput:
+		// Set the 'output enable' bit.
+		if p < 32 {
+			esp.GPIO.ENABLE_W1TS.Set(1 << p)
+		} else {
+			esp.GPIO.ENABLE1_W1TS.Set(1 << (p - 32))
+		}
+		// Set the output signal.
+		p.outFunc().Set(signal)
+	case PinInput, PinInputPullup, PinInputPulldown, PinAnalog:
+		// Clear the 'output enable' bit.
+		if p < 32 {
+			esp.GPIO.ENABLE_W1TC.Set(1 << p)
+		} else {
+			esp.GPIO.ENABLE1_W1TC.Set(1 << (p - 32))
+		}
+		if signal != 256 && config.Mode != PinAnalog {
+			inFunc(signal).Set(esp.GPIO_FUNC_IN_SEL_CFG_SEL | uint32(p))
+		}
+	}
+}
+
+// Set the pin to high or low.
+// Warning: only use this on an output pin!
+func (p Pin) Set(value bool) {
+	if value {
+		reg, mask := p.portMaskSet()
+		reg.Set(mask)
+	} else {
+		reg, mask := p.portMaskClear()
+		reg.Set(mask)
+	}
+}
+
+// Get returns the current value of a GPIO pin when configured as an input or as
+// an output.
+func (p Pin) Get() bool {
+	if p < 32 {
+		return esp.GPIO.IN.Get()&(1<<p) != 0
+	} else {
+		return esp.GPIO.IN1.Get()&(1<<(p-32)) != 0
+	}
+}
+
+func (p Pin) portMaskSet() (*volatile.Register32, uint32) {
+	if p < 32 {
+		return &esp.GPIO.OUT_W1TS, 1 << p
+	} else {
+		return &esp.GPIO.OUT1_W1TS, 1 << (p - 32)
+	}
+}
+
+func (p Pin) portMaskClear() (*volatile.Register32, uint32) {
+	if p < 32 {
+		return &esp.GPIO.OUT_W1TC, 1 << p
+	} else {
+		return &esp.GPIO.OUT1_W1TC, 1 << (p - 32)
+	}
+}
+
+func setupPinInterrupt() error {
+	esp.INTERRUPT_CORE0.CORE_0_INTR_MAP[esp.IRQ_GPIO].Set(cpuInterruptFromPin + cpuInterruptMapOffset)
+	return interrupt.New(cpuInterruptFromPin, func(interrupt.Interrupt) {
+		status := esp.GPIO.STATUS.Get()
+		status1 := esp.GPIO.STATUS1.Get()
+		esp.GPIO.STATUS_W1TC.Set(status)
+		esp.GPIO.STATUS1_W1TC.Set(status1)
+
+		for i, mask := 0, uint32(1); i < 32; i, mask = i+1, mask<<1 {
+			if (status&mask) != 0 && pinCallbacks[i] != nil {
+				pinCallbacks[i](Pin(i))
+			}
+		}
+		for i, mask := 32, uint32(1); i < maxPin; i, mask = i+1, mask<<1 {
+			if (status1&mask) != 0 && pinCallbacks[i] != nil {
+				pinCallbacks[i](Pin(i))
+			}
+		}
+	}).Enable()
+}
+
+// GPIO matrix signal indices for UART peripherals on the ESP32-P4.
+// Source: ESP-IDF components/soc/esp32p4/include/soc/gpio_sig_map.h
+const (
+	uartSignalU0 = uint32(10) // UART0_TXD_PAD_OUT_IDX / UART0_RXD_PAD_IN_IDX
+	uartSignalU1 = uint32(13) // UART1_TXD_PAD_OUT_IDX / UART1_RXD_PAD_IN_IDX
+)
+
+const uartClockFreq = 40_000_000 // XTAL_CLK, CLK_SRC_SEL 0. See ESP-IDF hal/esp32p4/include/hal/uart_ll.h uart_ll_set_sclk.
+
+const (
+	cpuInterruptFromUART0 = 7
+	cpuInterruptFromUART1 = 8
+)
+
+func busFor(bus *esp.UART_Type) registerSet {
+	switch bus {
+	case esp.UART0:
+		return registerSet{
+			cpuInterrupt:     cpuInterruptFromUART0 + cpuInterruptMapOffset,
+			interruptMapReg:  &esp.INTERRUPT_CORE0.CORE_0_INTR_MAP[esp.IRQ_UART0],
+			gpioMatrixSignal: uartSignalU0,
+		}
+	case esp.UART1:
+		return registerSet{
+			cpuInterrupt:     cpuInterruptFromUART1 + cpuInterruptMapOffset,
+			interruptMapReg:  &esp.INTERRUPT_CORE0.CORE_0_INTR_MAP[esp.IRQ_UART1],
+			gpioMatrixSignal: uartSignalU1,
+		}
+	default:
+		return registerSet{}
+	}
+}
+
+// initUARTClock enables and configures the UART clock via HP_SYS_CLKRST.
+// On ESP32-P4, UART clock control is in HP_SYS_CLKRST (not PCR like ESP32-C6).
+func initUARTClock(bus *esp.UART_Type, regs registerSet) {
+	switch bus {
+	case esp.UART0:
+		// Enable bus clocks for UART0 (matches uart_ll_enable_bus_clock):
+		//   soc_clk_ctrl2.uart0_apb_clk_en = APB bus access clock
+		//   soc_clk_ctrl1.uart0_sys_clk_en = system clock (required for register access)
+		esp.HP_SYS_CLKRST.SetSOC_CLK_CTRL2_UART0_APB_CLK_EN(1)
+		esp.HP_SYS_CLKRST.SetSOC_CLK_CTRL1_UART0_SYS_CLK_EN(1)
+		// Select XTAL (40MHz) as clock source — guaranteed available after ROM boot.
+		// PLL_F80M requires the main SPLL to be running, which the ROM does not
+		// guarantee on POWERON reset.
+		// SEL encoding: 0=XTAL(40MHz), 1=RC_FAST(17.5MHz), 2=PLL_F80M(80MHz).
+		esp.HP_SYS_CLKRST.SetPERI_CLK_CTRL110_UART0_CLK_SRC_SEL(0)
+		// Enable UART0 peripheral clock.
+		esp.HP_SYS_CLKRST.SetPERI_CLK_CTRL110_UART0_CLK_EN(1)
+		// Reset SCLK divisors.
+		esp.HP_SYS_CLKRST.SetPERI_CLK_CTRL111_UART0_SCLK_DIV_NUM(0)
+		esp.HP_SYS_CLKRST.SetPERI_CLK_CTRL111_UART0_SCLK_DIV_NUMERATOR(0)
+		esp.HP_SYS_CLKRST.SetPERI_CLK_CTRL111_UART0_SCLK_DIV_DENOMINATOR(0)
+		// Reset UART core.
+		bus.SetCLK_CONF_TX_RST_CORE(1)
+		bus.SetCLK_CONF_RX_RST_CORE(1)
+		riscv.Asm("nop")
+		bus.SetCLK_CONF_TX_RST_CORE(0)
+		bus.SetCLK_CONF_RX_RST_CORE(0)
+	case esp.UART1:
+		esp.HP_SYS_CLKRST.SetSOC_CLK_CTRL2_UART1_APB_CLK_EN(1)
+		esp.HP_SYS_CLKRST.SetSOC_CLK_CTRL1_UART1_SYS_CLK_EN(1)
+		// SEL encoding: 0=XTAL(40MHz), 1=RC_FAST(17.5MHz), 2=PLL_F80M(80MHz).
+		esp.HP_SYS_CLKRST.SetPERI_CLK_CTRL111_UART1_CLK_SRC_SEL(0)
+		esp.HP_SYS_CLKRST.SetPERI_CLK_CTRL111_UART1_CLK_EN(1)
+		esp.HP_SYS_CLKRST.SetPERI_CLK_CTRL112_UART1_SCLK_DIV_NUM(0)
+		esp.HP_SYS_CLKRST.SetPERI_CLK_CTRL112_UART1_SCLK_DIV_NUMERATOR(0)
+		esp.HP_SYS_CLKRST.SetPERI_CLK_CTRL112_UART1_SCLK_DIV_DENOMINATOR(0)
+		bus.SetCLK_CONF_TX_RST_CORE(1)
+		bus.SetCLK_CONF_RX_RST_CORE(1)
+		riscv.Asm("nop")
+		bus.SetCLK_CONF_TX_RST_CORE(0)
+		bus.SetCLK_CONF_RX_RST_CORE(0)
+	}
+	// Wait for Core Clock to be ready for configuration.
+	for bus.GetREG_UPDATE() > 0 {
+		riscv.Asm("nop")
+	}
+}
+
+func (uart *UART) SetBaudRate(baudRate uint32) {
+	clk_div, sclk_div := uartDividers(baudRate)
+	uart.Bus.SetCLKDIV(clk_div >> 4)
+	uart.Bus.SetCLKDIV_CLKDIV_FRAG(clk_div & 0xf)
+	// Set the SCLK divisor in HP_SYS_CLKRST.
+	switch uart.Bus {
+	case esp.UART0:
+		esp.HP_SYS_CLKRST.SetPERI_CLK_CTRL111_UART0_SCLK_DIV_NUM(sclk_div - 1)
+	case esp.UART1:
+		esp.HP_SYS_CLKRST.SetPERI_CLK_CTRL112_UART1_SCLK_DIV_NUM(sclk_div - 1)
+	}
+}
+
+func uartEnableTX(pin Pin) {
+	if pin < 32 {
+		esp.GPIO.ENABLE_W1TS.Set(1 << pin)
+	} else {
+		esp.GPIO.ENABLE1_W1TS.Set(1 << (pin - 32))
+	}
+}
