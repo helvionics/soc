@@ -1,4 +1,4 @@
-//go:build soc.rp2350 && machine.psram
+//go:build soc.rp2350 && soc.psram
 
 package rp2
 
@@ -7,10 +7,13 @@ import (
 	"runtime/interrupt"
 )
 
-// InitPSRAM maps the PSRAM on psramCSPin into QMI window 1. It returns false
+// PSRAMCSPin is the QMI CS1n pin wired to external PSRAM (default GPIO47).
+var PSRAMCSPin Pin = 47
+
+// InitPSRAM maps the PSRAM on PSRAMCSPin into QMI window 1. It returns false
 // if no chip answers. It must run after clocks.init, as the timing assumes cpuFreq.
 func InitPSRAM() bool {
-	psramCSPin.setFunc(fnQMI)
+	PSRAMCSPin.setFunc(fnQMI)
 	state := interrupt.Disable()
 	ok := psramSetup()
 	interrupt.Restore(state)

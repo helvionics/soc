@@ -1,4 +1,4 @@
-//go:build soc.rp2350 && machine.psram
+//go:build soc.rp2350 && soc.psram
 
 package rp2
 
