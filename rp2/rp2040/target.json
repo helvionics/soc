@@ -1,0 +1,24 @@
+{
+    "inherits": ["cortex-m0plus"],
+    "inheritable-only": true,
+    "build-tags": ["platformhooks", "platform.hwrng", "soc.rp2040"],
+    "scheduler": "tasks",
+    "flash-1200-bps-reset": "true",
+    "flash-method": "msd",
+    "msd-volume-name": ["RPI-RP2"],
+    "msd-firmware-name": "firmware.uf2",
+    "firmware-extensions": [".elf", ".hex", ".uf2"],
+    "binary-format": "uf2",
+    "uf2-family-id": "0xe48bff56",
+    "rp2040-boot-patch": true,
+    "extra-files": ["rp2040.s"],
+    "ldflags": [
+        "--defsym=__flash_size=2M",
+        "--defsym=__num_stacks=2",
+        "--defsym=__num_cores=2"
+    ],
+    "linkerscript": "rp2040.ld",
+    "openocd-interface": "picoprobe",
+    "openocd-transport": "swd",
+    "openocd-target": "rp2040"
+}

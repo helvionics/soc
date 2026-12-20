@@ -1,4 +1,4 @@
-//go:build soc.rp2040 || soc.rp2350
+//go:build soc.rp2040
 
 // Implementation based on code located here:
 // https://github.com/raspberrypi/pico-sdk/blob/master/src/rp2_common/pico_lwip/random.c
@@ -14,10 +14,6 @@ const numberOfCycles = 32
 // GetRNG returns 32 bits of semi-random data based on ring oscillator.
 //
 // It is safe to call from multiple goroutines.
-//
-// Unlike some other implementations of GetRNG, these random numbers are not
-// cryptographically secure and must not be used for cryptographic operations
-// (nonces, etc).
 func GetRNG() (uint32, error) {
 	core := CurrentCore()
 	randomByte := randomBytes[core]
@@ -42,7 +38,6 @@ func roscRandByte(randomByte uint8) uint8 {
 			poly = 0
 		}
 		randomByte = ((randomByte << 1) | uint8(rp.ROSC.GetRANDOMBIT()) ^ poly)
-		// TODO: delay a little because the random bit is a little slow
 	}
 	return randomByte
 }
