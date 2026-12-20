@@ -9,6 +9,7 @@
         "soc.esp32"
     ],
     "scheduler": "tasks",
+    "serial": "uart",
     "linker": "ld.lld",
     "ldflags": [
         "--wrap=malloc",

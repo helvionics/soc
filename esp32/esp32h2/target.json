@@ -7,6 +7,7 @@
         "soc.esp32h2"
     ],
     "scheduler": "tasks",
+    "serial": "usb",
     "rtlib": "compiler-rt",
     "libc": "picolibc",
     "default-stack-size": 8192,

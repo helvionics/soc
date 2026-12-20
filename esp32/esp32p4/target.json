@@ -9,6 +9,7 @@
         "soc.esp32p4"
     ],
     "scheduler": "tasks",
+    "serial": "uart",
     "rtlib": "compiler-rt",
     "libc": "picolibc",
     "default-stack-size": 8192,

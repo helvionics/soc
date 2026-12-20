@@ -3,6 +3,7 @@
     "inheritable-only": true,
     "build-tags": ["platformhooks", "platform.hwrng", "soc.rp2350"],
     "scheduler": "tasks",
+    "serial": "usb",
     "flash-1200-bps-reset": "true",
     "flash-method": "msd",
     "msd-volume-name": ["RP2350"],

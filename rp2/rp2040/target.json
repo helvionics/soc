@@ -3,6 +3,7 @@
     "inheritable-only": true,
     "build-tags": ["platformhooks", "platform.hwrng", "soc.rp2040"],
     "scheduler": "tasks",
+    "serial": "usb",
     "flash-1200-bps-reset": "true",
     "flash-method": "msd",
     "msd-volume-name": ["RPI-RP2"],

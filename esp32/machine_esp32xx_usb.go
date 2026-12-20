@@ -5,8 +5,8 @@ package esp32
 import (
 	esp "github.com/helvionics/soc/esp32/reg"
 	"errors"
-	"machine/usb"
-	"machine/usb/descriptor"
+	"github.com/helvionics/soc/usb"
+	"github.com/helvionics/soc/usb/descriptor"
 )
 
 type USB_DEVICE struct {
