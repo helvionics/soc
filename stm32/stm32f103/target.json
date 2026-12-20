@@ -1,0 +1,10 @@
+{
+    "inherits": ["cortex-m3"],
+    "inheritable-only": true,
+    "build-tags": ["platformhooks", "soc.stm32", "soc.stm32f1", "soc.stm32f103"],
+    "serial": "uart",
+    "linkerscript": "stm32.ld",
+    "extra-files": ["stm32f103.s"],
+    "flash-method": "openocd",
+    "openocd-target": "stm32f1x"
+}

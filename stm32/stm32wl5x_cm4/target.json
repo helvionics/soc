@@ -1,0 +1,10 @@
+{
+    "inherits": ["cortex-m4"],
+    "inheritable-only": true,
+    "build-tags": ["platformhooks", "platform.hwrng", "soc.stm32", "soc.stm32wlx", "soc.stm32wl5x_cm4"],
+    "serial": "uart",
+    "linkerscript": "stm32wlx.ld",
+    "extra-files": ["stm32wl5x_cm4.s"],
+    "flash-method": "openocd",
+    "openocd-target": "stm32wlx"
+}

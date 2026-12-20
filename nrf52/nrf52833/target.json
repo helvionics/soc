@@ -1,0 +1,19 @@
+{
+    "inherits": ["cortex-m4"],
+    "inheritable-only": true,
+    "default-stack-size": 8192,
+    "build-tags": ["platformhooks", "platform.hwrng", "soc.nrf52833"],
+    "serial": "uart",
+    "cflags": [
+        "-DNRF52833_XXAA",
+        "-I{root}/lib/CMSIS/CMSIS/Include",
+        "-I{root}/lib/nrfx/mdk"
+    ],
+    "linkerscript": "nrf52833.ld",
+    "extra-files": [
+        "lib/nrfx/mdk/system_nrf52833.c",
+        "nrf52833.s"
+    ],
+    "openocd-transport": "swd",
+    "openocd-target": "nrf52"
+}

@@ -1,0 +1,10 @@
+{
+    "inherits": ["cortex-m0plus"],
+    "inheritable-only": true,
+    "build-tags": ["platformhooks", "soc.stm32", "soc.stm32g0", "soc.stm32g0b1"],
+    "serial": "uart",
+    "linkerscript": "stm32g0b1.ld",
+    "extra-files": ["stm32g0b1.s"],
+    "flash-method": "openocd",
+    "openocd-target": "stm32g0x"
+}

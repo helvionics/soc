@@ -1,0 +1,19 @@
+{
+    "inherits": ["cortex-m4"],
+    "inheritable-only": true,
+    "default-stack-size": 8192,
+    "build-tags": ["platformhooks", "platform.hwrng", "soc.nrf52840"],
+    "serial": "usb",
+    "cflags": [
+        "-DNRF52840_XXAA",
+        "-I{root}/lib/CMSIS/CMSIS/Include",
+        "-I{root}/lib/nrfx/mdk"
+    ],
+    "linkerscript": "nrf52840.ld",
+    "extra-files": [
+        "lib/nrfx/mdk/system_nrf52840.c",
+        "nrf52840.s"
+    ],
+    "openocd-transport": "swd",
+    "openocd-target": "nrf51"
+}
