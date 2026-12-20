@@ -9,6 +9,3 @@ func HALFlash() hal.BlockDevice { return Flash }
 
 // HALGetRNG returns a 32-bit hardware random number.
 func HALGetRNG() (uint32, error) { return GetRNG() }
-
-// PSRAM returns nil when external PSRAM is not initialized on this target.
-func PSRAM() []byte { return nil }

@@ -46,6 +46,7 @@ func platformInit0() {
 	}
 	esp.SYSTEM.SetCPU_PER_CONF_CPU_WAIT_MODE_FORCE_ON(0)
 
+	startPSRAM()
 	initTimer()
 	interruptInit()
 	initTimerInterruptESP32S3()

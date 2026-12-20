@@ -15,6 +15,3 @@ func HALFlash() hal.BlockDevice { return nil }
 
 // HALGetRNG returns an error on chips without a ported RNG driver.
 func HALGetRNG() (uint32, error) { return 0, errNotSupported }
-
-// PSRAM returns nil when external PSRAM is not initialized on this target.
-func PSRAM() []byte { return nil }
