@@ -15,6 +15,11 @@ type Console interface {
 	Buffered() int
 }
 
+// InputPin is a digital input pin (such as a user button).
+type InputPin interface {
+	Get() bool
+}
+
 // BlockDevice is a raw storage device, such as on-chip flash or a RAM disk.
 type BlockDevice interface {
 	io.ReaderAt
@@ -46,6 +51,7 @@ type Watchdog interface {
 // DeepSleep powers the chip down until a timer or pin wakes it.
 type DeepSleep interface {
 	WakeAfter(d time.Duration) error
+	WakeOnPin(level bool) error
 	Sleep() error
 	ReadRetained(i int) uint32
 	WriteRetained(i int, value uint32)

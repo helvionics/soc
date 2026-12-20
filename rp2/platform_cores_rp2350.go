@@ -54,6 +54,8 @@ func platformCurrentCPU() uint32 {
 //go:linkname platformCoreWait runtime.platformCoreWait
 func platformCoreWait() {
 	arm.WFE()
+	arm.EnableInterrupts(0)
+	_ = arm.DisableInterrupts()
 }
 
 //go:linkname platformWakeCore runtime.platformWakeCore

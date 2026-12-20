@@ -14,7 +14,16 @@ import (
 type Console = hal.Console
 
 // Serial is the active console selected by -serial={usb,uart,none}.
-var Serial Console = nullConsole{}
+// Must remain zero-initialized so initAll() does not overwrite InitConsole() writes.
+var Serial Console
+
+// DefaultSerial returns the active console, or a no-op sink if uninitialized.
+func DefaultSerial() Console {
+	if Serial != nil {
+		return Serial
+	}
+	return nullConsole{}
+}
 
 var consoleReady volatile.Register32
 

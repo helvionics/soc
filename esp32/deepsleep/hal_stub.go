@@ -2,7 +2,10 @@
 
 package deepsleep
 
-import "github.com/helvionics/soc/hal"
+import (
+	"github.com/helvionics/soc/esp32"
+	"github.com/helvionics/soc/hal"
+)
 
 // HAL returns nil on chips without a ported deep sleep driver.
-func HAL() hal.DeepSleep { return nil }
+func HAL(wakePin esp32.Pin) hal.DeepSleep { return nil }
