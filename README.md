@@ -42,3 +42,14 @@ Requires a TinyGo compiler with `platformhooks` support ([github.com/helvionics/
 - `soc.psram`: Enables out-of-tree external PSRAM support (replaces in-tree `machine.psram`).
 - `usbotg`: Enables full USB-OTG device mode on ESP32-S3 (`-tags=usbotg`).
 - `serial.usb` / `serial.uart` / `serial.none`: Selected automatically via `-serial=`.
+
+## Regenerating Register Definitions from SVDs
+
+Upstream SVD repositories are pinned as git submodules under `svd/` (`cmsis-svd`, `esp32-svd`, `nrfx`, `stm32-svd`). To regenerate all `*/reg/*.go` register definitions and vector tables:
+
+```bash
+git submodule update --init
+make gen-reg
+```
+
+Individual families can be regenerated with `make gen-reg-rp2`, `make gen-reg-esp32`, `make gen-reg-nrf52`, or `make gen-reg-stm32`. Override the generator path with `GEN_DEVICE_SVD=/path/to/gen-device-svd` (defaults to `../tinygo/build/gen-device-svd`).

@@ -1,0 +1,12 @@
+[submodule "svd/cmsis-svd"]
+	path = svd/cmsis-svd
+	url = https://github.com/cmsis-svd/cmsis-svd-data.git
+[submodule "svd/esp32-svd"]
+	path = svd/esp32-svd
+	url = https://github.com/tinygo-org/esp32-svd
+[submodule "svd/nrfx"]
+	path = svd/nrfx
+	url = https://github.com/NordicSemiconductor/nrfx.git
+[submodule "svd/stm32-svd"]
+	path = svd/stm32-svd
+	url = https://github.com/tinygo-org/stm32-svd

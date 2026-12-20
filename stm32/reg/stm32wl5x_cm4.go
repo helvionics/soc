@@ -30986,8 +30986,6 @@ const (
 	USART_ISR_TXE_Msk = 0x80
 	// Bit TXE.
 	USART_ISR_TXE = 0x80
-	// Bit TXFNF. (added by gen-device-svd)
-	USART_ISR_TXFNF = 0x80
 	// Transmit FIFO is full
 	USART_ISR_TXE_Full = 0x0
 	// Transmit FIFO is not full
