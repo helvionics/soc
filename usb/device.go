@@ -2,9 +2,9 @@ package usb
 
 import (
 	"errors"
-	"io"
 	_ "unsafe"
 
+	"github.com/helvionics/soc/hal"
 	"github.com/helvionics/soc/usb/descriptor"
 )
 
@@ -56,14 +56,7 @@ type Serialer interface {
 }
 
 // BlockDevice is a raw storage device, such as on-chip flash or a RAM disk.
-type BlockDevice interface {
-	io.ReaderAt
-	io.WriterAt
-	Size() int64
-	WriteBlockSize() int64
-	EraseBlockSize() int64
-	EraseBlocks(start, len int64) error
-}
+type BlockDevice = hal.BlockDevice
 
 type USBDevice struct {
 	InitComplete         bool

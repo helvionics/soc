@@ -5,16 +5,13 @@ package esp32
 import (
 	"errors"
 	"runtime/volatile"
+
+	"github.com/helvionics/soc/hal"
 )
 
 // Console is the serial console interface backed by USB Serial/JTAG, USB OTG,
 // UART0, or a no-op sink depending on the -serial={usb,uart,none} build flag.
-type Console interface {
-	WriteByte(c byte) error
-	Write(data []byte) (int, error)
-	ReadByte() (byte, error)
-	Buffered() int
-}
+type Console = hal.Console
 
 // Serial is the active console selected by -serial={usb,uart,none}.
 var Serial Console = nullConsole{}

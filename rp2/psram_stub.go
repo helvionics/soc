@@ -6,3 +6,6 @@ package rp2
 func startPSRAM() {}
 
 func checkPSRAM() {}
+
+// PSRAM returns nil when external PSRAM is not enabled on this target.
+func PSRAM() []byte { return nil }
