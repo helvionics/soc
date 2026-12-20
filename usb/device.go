@@ -30,6 +30,12 @@ type Controller interface {
 
 var controller Controller
 
+// ResetConfiguration clears the active USB configuration on bus reset.
+func ResetConfiguration() {
+	usbConfiguration = 0
+	USBDev.InitEndpointComplete = false
+}
+
 // RegisterController binds the active SoC USB hardware controller.
 func RegisterController(c Controller) {
 	controller = c
