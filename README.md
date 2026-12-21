@@ -13,6 +13,7 @@ Out-of-tree TinyGo SoC support packages built on the opt-in `platformhooks` runt
 | `mcu/espressif/esp32` | ESP32, S3, C3, C5, C6, H2, and P4 drivers, `reg/`, `deepsleep/`, `watchdog/`, multicore (`esp32`, `esp32s3`, `esp32p4`), ESP32-S3 USB-OTG and Octal PSRAM (`soc.psram`), and `-serial={usb,uart,none}` console. Targets: `target/espressif/<chip>`. |
 | `mcu/nordic/nrf52` | Baremetal nRF52832, nRF52833, and nRF52840 drivers, `reg/`, 32.768 kHz RTC timer hooks, `deepsleep/`, `watchdog/`, nRF52840 USBD controller (`soc/hal/usb`), hardware RNG, and `-serial={usb,uart,none}` console. Targets: `target/nordic/{nrf52832,nrf52833,nrf52840}`. |
 | `mcu/st/stm32` | Core STM32 subfamilies (`stm32f103`, `stm32f407`, `stm32g0b1`, `stm32h753`, `stm32l4x2`, `stm32wl5x_cm4`) drivers, `reg/`, clock & timer hooks, STM32F4/H7 USB OTG-FS (`soc/hal/usb`), `watchdog/`, WLx `deepsleep/`, hardware RNG, and `-serial={usb,uart,none}` console. Targets: `target/st/<chip>`. |
+| `mcu/microchip/avr` | ATmega328P drivers, `reg/`, Timer0 monotonic clock & sleep hooks, UART/SPI/I2C/PWM/ADC, and `-serial={uart,none}` console. Targets: `target/microchip/atmega328p`. |
 
 ## Usage
 

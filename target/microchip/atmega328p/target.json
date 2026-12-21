@@ -1,0 +1,12 @@
+{
+    "inherits": ["avr"],
+    "inheritable-only": true,
+    "cpu": "atmega328p",
+    "build-tags": ["platformhooks", "soc.avr", "soc.atmega", "soc.atmega328p"],
+    "serial": "uart",
+    "linkerscript": "atmega328p.ld",
+    "extra-files": [
+        "targets/avr.S",
+        "atmega328p.s"
+    ]
+}
