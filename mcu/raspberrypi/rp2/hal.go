@@ -2,7 +2,7 @@
 
 package rp2
 
-import "github.com/helvionics/soc/hal"
+import "go.helvionics.tech/soc/hal"
 
 type halWatchdog struct{}
 

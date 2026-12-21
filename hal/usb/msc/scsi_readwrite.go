@@ -2,9 +2,9 @@ package msc
 
 import (
 	"errors"
-	"github.com/helvionics/soc/hal/usb"
-	"github.com/helvionics/soc/hal/usb/msc/csw"
-	"github.com/helvionics/soc/hal/usb/msc/scsi"
+	"go.helvionics.tech/soc/hal/usb"
+	"go.helvionics.tech/soc/hal/usb/msc/csw"
+	"go.helvionics.tech/soc/hal/usb/msc/scsi"
 )
 
 var (

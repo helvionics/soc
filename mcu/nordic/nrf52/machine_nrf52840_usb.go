@@ -3,8 +3,8 @@
 package nrf52
 
 import (
-	nrf "github.com/helvionics/soc/mcu/nordic/nrf52/reg"
-	"github.com/helvionics/soc/hal/usb"
+	nrf "go.helvionics.tech/soc/mcu/nordic/nrf52/reg"
+	"go.helvionics.tech/soc/hal/usb"
 	"runtime/interrupt"
 	"runtime/volatile"
 	"unsafe"

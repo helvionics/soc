@@ -4,7 +4,7 @@ package stm32
 
 import (
 	"device/arm"
-	stm32 "github.com/helvionics/soc/mcu/st/stm32/reg"
+	stm32 "go.helvionics.tech/soc/mcu/st/stm32/reg"
 )
 
 // InitADC initializes the registers needed for ADC1 and ADC3.

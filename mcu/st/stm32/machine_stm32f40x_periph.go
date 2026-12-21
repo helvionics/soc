@@ -7,7 +7,7 @@ package stm32
 // (e.g. F401) use machine_stm32f401_periph.go instead.
 
 import (
-	stm32 "github.com/helvionics/soc/mcu/st/stm32/reg"
+	stm32 "go.helvionics.tech/soc/mcu/st/stm32/reg"
 	"runtime/interrupt"
 	"unsafe"
 )

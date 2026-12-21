@@ -16,7 +16,7 @@
 
 package esp32
 
-import esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
+import esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 
 // enableClock turns the LEDC hardware on and picks APB_CLK as its clock.
 func (pwm *LEDCPWM) enableClock() {

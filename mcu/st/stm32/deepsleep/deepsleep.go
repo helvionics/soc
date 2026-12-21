@@ -6,7 +6,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/helvionics/soc/mcu/st/stm32"
+	"go.helvionics.tech/soc/mcu/st/stm32"
 )
 
 var (

@@ -3,7 +3,7 @@ package msc
 import (
 	"errors"
 	"fmt"
-	"github.com/helvionics/soc/hal/usb"
+	"go.helvionics.tech/soc/hal/usb"
 	"time"
 )
 

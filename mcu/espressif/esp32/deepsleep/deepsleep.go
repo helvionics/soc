@@ -12,7 +12,7 @@ package deepsleep
 
 import (
 	"errors"
-	"github.com/helvionics/soc/mcu/espressif/esp32"
+	"go.helvionics.tech/soc/mcu/espressif/esp32"
 	"time"
 )
 

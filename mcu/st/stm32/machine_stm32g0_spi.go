@@ -5,7 +5,7 @@ package stm32
 // SPI on STM32G0 uses 16-bit registers
 
 import (
-	stm32 "github.com/helvionics/soc/mcu/st/stm32/reg"
+	stm32 "go.helvionics.tech/soc/mcu/st/stm32/reg"
 	"runtime/volatile"
 	"unsafe"
 )

@@ -1,9 +1,9 @@
 package joystick
 
 import (
-	"github.com/helvionics/soc/hal/usb"
-	"github.com/helvionics/soc/hal/usb/descriptor"
-	"github.com/helvionics/soc/hal/usb/hid"
+	"go.helvionics.tech/soc/hal/usb"
+	"go.helvionics.tech/soc/hal/usb/descriptor"
+	"go.helvionics.tech/soc/hal/usb/hid"
 )
 
 var Joystick *joystick

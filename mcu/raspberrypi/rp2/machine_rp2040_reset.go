@@ -2,7 +2,7 @@
 
 package rp2
 
-import rp "github.com/helvionics/soc/mcu/raspberrypi/rp2/reg"
+import rp "go.helvionics.tech/soc/mcu/raspberrypi/rp2/reg"
 
 // The RP2040 has no deep sleep, so rp2/deepsleep sleeps and then resets
 // with this value in WATCHDOG.SCRATCH3. Keep it in step with deepsleep_rp2040.go.

@@ -1,8 +1,8 @@
 package mouse
 
 import (
-	"github.com/helvionics/soc/hal/usb"
-	"github.com/helvionics/soc/hal/usb/hid"
+	"go.helvionics.tech/soc/hal/usb"
+	"go.helvionics.tech/soc/hal/usb/hid"
 )
 
 var Mouse *mouse

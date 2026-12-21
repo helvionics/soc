@@ -2,7 +2,7 @@
 
 package watchdog
 
-import "github.com/helvionics/soc/hal"
+import "go.helvionics.tech/soc/hal"
 
 // HAL returns nil on chips without a ported watchdog driver.
 func HAL() hal.Watchdog { return nil }

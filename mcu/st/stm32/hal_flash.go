@@ -2,7 +2,7 @@
 
 package stm32
 
-import "github.com/helvionics/soc/hal"
+import "go.helvionics.tech/soc/hal"
 
 // HALFlash returns the on-chip flash block device.
 func HALFlash() hal.BlockDevice { return Flash }

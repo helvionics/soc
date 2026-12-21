@@ -4,8 +4,8 @@ package deepsleep
 
 import (
 	"device/arm"
-	nrf "github.com/helvionics/soc/mcu/nordic/nrf52/reg"
-	machine "github.com/helvionics/soc/mcu/nordic/nrf52"
+	nrf "go.helvionics.tech/soc/mcu/nordic/nrf52/reg"
+	machine "go.helvionics.tech/soc/mcu/nordic/nrf52"
 	"runtime/interrupt"
 	"time"
 	"unsafe"

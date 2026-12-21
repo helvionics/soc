@@ -3,8 +3,8 @@
 package stm32
 
 import (
-	"github.com/helvionics/soc/hal/usb"
-	"github.com/helvionics/soc/hal/usb/cdc"
+	"go.helvionics.tech/soc/hal/usb"
+	"go.helvionics.tech/soc/hal/usb/cdc"
 )
 
 

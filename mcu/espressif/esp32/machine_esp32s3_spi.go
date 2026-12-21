@@ -8,7 +8,7 @@ package esp32
 // https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-reference/peripherals/spi_master.html
 
 import (
-	esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
+	esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 	"errors"
 )
 

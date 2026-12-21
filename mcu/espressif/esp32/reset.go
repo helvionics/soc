@@ -1,6 +1,6 @@
 package esp32
 
-import "github.com/helvionics/soc/hal"
+import "go.helvionics.tech/soc/hal"
 
 type ResetCause = hal.ResetCause
 

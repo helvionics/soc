@@ -7,8 +7,8 @@ import (
 	"runtime/volatile"
 	"unsafe"
 
-	"github.com/helvionics/soc/hal/usb"
-	"github.com/helvionics/soc/hal/usb/cdc"
+	"go.helvionics.tech/soc/hal/usb"
+	"go.helvionics.tech/soc/hal/usb/cdc"
 )
 
 const NumberOfUSBEndpoints = 8

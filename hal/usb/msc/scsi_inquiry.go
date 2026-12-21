@@ -2,8 +2,8 @@ package msc
 
 import (
 	"encoding/binary"
-	"github.com/helvionics/soc/hal/usb/msc/csw"
-	"github.com/helvionics/soc/hal/usb/msc/scsi"
+	"go.helvionics.tech/soc/hal/usb/msc/csw"
+	"go.helvionics.tech/soc/hal/usb/msc/scsi"
 )
 
 type vpdPage struct {

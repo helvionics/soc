@@ -1,7 +1,7 @@
 package joystick
 
 import (
-	"github.com/helvionics/soc/hal/usb/descriptor"
+	"go.helvionics.tech/soc/hal/usb/descriptor"
 
 	"encoding/binary"
 )

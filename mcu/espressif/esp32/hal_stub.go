@@ -5,7 +5,7 @@ package esp32
 import (
 	"errors"
 
-	"github.com/helvionics/soc/hal"
+	"go.helvionics.tech/soc/hal"
 )
 
 var errNotSupported = errors.New("esp32: not supported on this chip")

@@ -2,7 +2,7 @@
 
 package rp2
 
-import rp "github.com/helvionics/soc/mcu/raspberrypi/rp2/reg"
+import rp "go.helvionics.tech/soc/mcu/raspberrypi/rp2/reg"
 
 // The RP2350 records deep sleep in CHIP_RESET.
 const resetDeepSleepFlag = 0

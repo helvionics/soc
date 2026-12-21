@@ -5,7 +5,7 @@ package stm32
 // Peripheral abstraction layer for the stm32.
 
 import (
-	stm32 "github.com/helvionics/soc/mcu/st/stm32/reg"
+	stm32 "go.helvionics.tech/soc/mcu/st/stm32/reg"
 	"runtime/interrupt"
 	"runtime/volatile"
 	"unsafe"

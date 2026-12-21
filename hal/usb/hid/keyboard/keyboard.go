@@ -2,8 +2,8 @@ package keyboard
 
 import (
 	"errors"
-	"github.com/helvionics/soc/hal/usb"
-	"github.com/helvionics/soc/hal/usb/hid"
+	"go.helvionics.tech/soc/hal/usb"
+	"go.helvionics.tech/soc/hal/usb/hid"
 )
 
 // from usb-hid-keyboard.go

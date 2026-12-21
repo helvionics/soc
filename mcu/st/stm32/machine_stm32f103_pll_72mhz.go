@@ -2,7 +2,7 @@
 
 package stm32
 
-import stm32 "github.com/helvionics/soc/mcu/st/stm32/reg"
+import stm32 "go.helvionics.tech/soc/mcu/st/stm32/reg"
 
 // F103PLLParams holds the HSE prescaler (PLLXTPRE) and PLL multiplier
 // (PLLMUL) needed to reach 72MHz SYSCLK from a given crystal frequency. The

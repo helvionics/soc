@@ -3,7 +3,7 @@
 package esp32
 
 import (
-	esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
+	esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 )
 
 // USB Serial/JTAG controller. The ROM has already set up the clocks and pads.

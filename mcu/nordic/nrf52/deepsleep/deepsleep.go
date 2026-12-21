@@ -7,7 +7,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/helvionics/soc/mcu/nordic/nrf52"
+	"go.helvionics.tech/soc/mcu/nordic/nrf52"
 )
 
 var (

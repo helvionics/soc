@@ -2,7 +2,7 @@
 
 package esp32
 
-import esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
+import esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 
 const spiClockFreq = 40_000_000 // XTAL_CLK, GPSPI2_CLK_SRC_SEL 0. See ESP-IDF hal/esp32p4/include/hal/spi_ll.h spi_ll_set_clk_source.
 

@@ -7,7 +7,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/helvionics/soc/mcu/raspberrypi/rp2"
+	"go.helvionics.tech/soc/mcu/raspberrypi/rp2"
 )
 
 var (

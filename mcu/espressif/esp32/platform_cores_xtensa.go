@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"unsafe"
 
-	esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
+	esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 )
 
 const crossCoreCPUInterrupt = 3

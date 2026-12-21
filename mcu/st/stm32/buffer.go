@@ -2,7 +2,7 @@
 
 package stm32
 
-import "github.com/helvionics/soc/internal/ringbuf"
+import "go.helvionics.tech/soc/internal/ringbuf"
 
 // RingBuffer is a lock-free byte ring buffer for UART RX.
 type RingBuffer = ringbuf.RingBuffer

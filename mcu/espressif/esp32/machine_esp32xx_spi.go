@@ -2,7 +2,7 @@
 
 package esp32
 
-import esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
+import esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 
 // spiBus holds the GPIO matrix signals of one SPI bus.
 type spiBus struct {

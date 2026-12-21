@@ -32,10 +32,10 @@
 package esp32
 
 import (
-	esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
+	esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 	"device/riscv"
 	"errors"
-	"github.com/helvionics/soc/mcu/espressif/esp32/internal/esp32p4dsi"
+	"go.helvionics.tech/soc/mcu/espressif/esp32/internal/esp32p4dsi"
 	"runtime/volatile"
 	"unsafe"
 )

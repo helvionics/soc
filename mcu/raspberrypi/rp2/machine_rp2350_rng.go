@@ -5,7 +5,7 @@ package rp2
 import (
 	"runtime/interrupt"
 
-	rp "github.com/helvionics/soc/mcu/raspberrypi/rp2/reg"
+	rp "go.helvionics.tech/soc/mcu/raspberrypi/rp2/reg"
 )
 
 // Datasheet section 12.12.2 suggests 20-25, but at 150 MHz that fails the

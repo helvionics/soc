@@ -1,8 +1,8 @@
 package midi
 
 import (
-	"github.com/helvionics/soc/hal/usb"
-	"github.com/helvionics/soc/hal/usb/descriptor"
+	"go.helvionics.tech/soc/hal/usb"
+	"go.helvionics.tech/soc/hal/usb/descriptor"
 )
 
 const (

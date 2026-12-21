@@ -6,7 +6,7 @@ package esp32
 // and SPI1 access the attached flash memory. Both chips have the same SPI2
 // registers, so this code serves both.
 
-import esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
+import esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 
 // Serial Peripheral Interface on the ESP32-C3 and ESP32-C6.
 type SPI struct {

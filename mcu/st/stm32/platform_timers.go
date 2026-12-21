@@ -10,7 +10,7 @@ package stm32
 // Output Comparator used for fine-grained sleeps.
 
 import (
-	stm32 "github.com/helvionics/soc/mcu/st/stm32/reg"
+	stm32 "go.helvionics.tech/soc/mcu/st/stm32/reg"
 	"runtime/interrupt"
 	"device/arm"
 	"runtime/volatile"

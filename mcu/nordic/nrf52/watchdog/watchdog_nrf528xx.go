@@ -2,7 +2,7 @@
 
 package watchdog
 
-import nrf "github.com/helvionics/soc/mcu/nordic/nrf52/reg"
+import nrf "go.helvionics.tech/soc/mcu/nordic/nrf52/reg"
 
 const (
 	// MaxTimeout in milliseconds (approx 36h)

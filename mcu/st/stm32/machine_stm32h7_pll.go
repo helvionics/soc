@@ -2,7 +2,7 @@
 
 package stm32
 
-import stm32 "github.com/helvionics/soc/mcu/st/stm32/reg"
+import stm32 "go.helvionics.tech/soc/mcu/st/stm32/reg"
 
 // PLLParams400MHz returns the HSE PLL dividers needed to reach a 800MHz VCO
 // (400MHz SYSCLK, P=2, Q=4) for the configured crystal frequency.

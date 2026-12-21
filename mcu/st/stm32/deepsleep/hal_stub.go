@@ -3,8 +3,8 @@
 package deepsleep
 
 import (
-	"github.com/helvionics/soc/hal"
-	"github.com/helvionics/soc/mcu/st/stm32"
+	"go.helvionics.tech/soc/hal"
+	"go.helvionics.tech/soc/mcu/st/stm32"
 )
 
 // HAL returns nil on STM32 chips without a ported deep sleep driver.

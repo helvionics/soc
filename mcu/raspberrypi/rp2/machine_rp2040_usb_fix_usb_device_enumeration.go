@@ -4,7 +4,7 @@ package rp2
 
 import (
 	"device/arm"
-	rp "github.com/helvionics/soc/mcu/raspberrypi/rp2/reg"
+	rp "go.helvionics.tech/soc/mcu/raspberrypi/rp2/reg"
 )
 
 // https://github.com/raspberrypi/pico-sdk/blob/master/src/rp2_common/pico_fix/rp2040_usb_device_enumeration/rp2040_usb_device_enumeration.c

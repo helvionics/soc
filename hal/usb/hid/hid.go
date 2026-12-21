@@ -2,8 +2,8 @@ package hid
 
 import (
 	"errors"
-	"github.com/helvionics/soc/hal/usb"
-	"github.com/helvionics/soc/hal/usb/descriptor"
+	"go.helvionics.tech/soc/hal/usb"
+	"go.helvionics.tech/soc/hal/usb/descriptor"
 )
 
 // from usb-hid.go

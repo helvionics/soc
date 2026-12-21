@@ -5,7 +5,7 @@ package cdc
 import (
 	"errors"
 	"encoding/binary"
-	"github.com/helvionics/soc/hal/usb"
+	"go.helvionics.tech/soc/hal/usb"
 	"sync/atomic"
 	_ "unsafe"
 )

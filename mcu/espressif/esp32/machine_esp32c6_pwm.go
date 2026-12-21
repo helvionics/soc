@@ -2,7 +2,7 @@
 
 package esp32
 
-import esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
+import esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 
 // LEDC on the ESP32-C6 has 4 timers and 6 low-speed channels. The clock comes
 // from PCR and fade settings live in gamma RAM. See ESP-IDF hal/esp32c6/include/hal/ledc_ll.h.

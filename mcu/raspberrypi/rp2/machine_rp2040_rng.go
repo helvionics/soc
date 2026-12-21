@@ -6,7 +6,7 @@
 package rp2
 
 import (
-	rp "github.com/helvionics/soc/mcu/raspberrypi/rp2/reg"
+	rp "go.helvionics.tech/soc/mcu/raspberrypi/rp2/reg"
 )
 
 const numberOfCycles = 32

@@ -3,7 +3,7 @@
 package nrf52
 
 import (
-	nrf "github.com/helvionics/soc/mcu/nordic/nrf52/reg"
+	nrf "go.helvionics.tech/soc/mcu/nordic/nrf52/reg"
 	"errors"
 	"runtime/interrupt"
 	"runtime/volatile"

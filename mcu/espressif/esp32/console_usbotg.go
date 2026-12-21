@@ -5,7 +5,7 @@ package esp32
 import (
 	_ "unsafe"
 
-	"github.com/helvionics/soc/hal/usb"
+	"go.helvionics.tech/soc/hal/usb"
 )
 
 // InitConsole initializes the ESP32-S3 USB-OTG CDC console selected by -serial=usb -tags=usbotg.

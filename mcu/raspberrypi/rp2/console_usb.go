@@ -5,7 +5,7 @@ package rp2
 import (
 	_ "unsafe"
 
-	"github.com/helvionics/soc/hal/usb"
+	"go.helvionics.tech/soc/hal/usb"
 )
 
 // InitConsole initializes the USB CDC console selected by -serial=usb.

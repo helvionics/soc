@@ -5,8 +5,8 @@ package rp2
 import (
 	"runtime/interrupt"
 
-	rp "github.com/helvionics/soc/mcu/raspberrypi/rp2/reg"
-	"github.com/helvionics/soc/hal/usb"
+	rp "go.helvionics.tech/soc/mcu/raspberrypi/rp2/reg"
+	"go.helvionics.tech/soc/hal/usb"
 )
 
 func (c *rp2USBController) Configure() {

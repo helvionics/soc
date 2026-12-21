@@ -2,7 +2,7 @@
 
 package esp32
 
-import esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
+import esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 
 func signalCore(core, value uint32) {
 	esp.SYSTEM.CPU_INTR_FROM_CPU[core].Set(value)

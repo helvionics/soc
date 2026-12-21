@@ -2,7 +2,7 @@
 
 package watchdog
 
-import stm32 "github.com/helvionics/soc/mcu/st/stm32/reg"
+import stm32 "go.helvionics.tech/soc/mcu/st/stm32/reg"
 
 const (
 	// MaxTimeout in milliseconds (32.768s)

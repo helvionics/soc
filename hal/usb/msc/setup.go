@@ -1,8 +1,8 @@
 package msc
 
 import (
-	"github.com/helvionics/soc/hal/usb"
-	"github.com/helvionics/soc/hal/usb/msc/scsi"
+	"go.helvionics.tech/soc/hal/usb"
+	"go.helvionics.tech/soc/hal/usb/msc/scsi"
 )
 
 func setupPacketHandler(setup usb.Setup) bool {

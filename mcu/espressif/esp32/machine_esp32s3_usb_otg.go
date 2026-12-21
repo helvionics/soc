@@ -3,9 +3,9 @@
 package esp32
 
 import (
-	esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
-	"github.com/helvionics/soc/hal/usb"
-	"github.com/helvionics/soc/hal/usb/cdc"
+	esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
+	"go.helvionics.tech/soc/hal/usb"
+	"go.helvionics.tech/soc/hal/usb/cdc"
 	"runtime/interrupt"
 	"runtime/volatile"
 	"sync/atomic"

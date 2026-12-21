@@ -9,8 +9,8 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/helvionics/soc/mcu/raspberrypi/rp2"
-	rp "github.com/helvionics/soc/mcu/raspberrypi/rp2/reg"
+	"go.helvionics.tech/soc/mcu/raspberrypi/rp2"
+	rp "go.helvionics.tech/soc/mcu/raspberrypi/rp2/reg"
 )
 
 // RetainedCount is the number of retained registers, POWMAN SCRATCH0 to

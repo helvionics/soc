@@ -4,7 +4,7 @@ package rp2
 
 import (
 	"device/arm"
-	rp "github.com/helvionics/soc/mcu/raspberrypi/rp2/reg"
+	rp "go.helvionics.tech/soc/mcu/raspberrypi/rp2/reg"
 	"runtime/volatile"
 	"unsafe"
 )

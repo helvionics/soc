@@ -3,7 +3,7 @@
 package esp32
 
 import (
-	esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
+	esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 )
 
 // Wi-Fi and Bluetooth clock bits in DPORT_WIFI_CLK_EN, see ESP-IDF soc/esp32/include/soc/dport_reg.h.

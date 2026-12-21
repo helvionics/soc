@@ -2,7 +2,7 @@
 
 package watchdog
 
-import esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
+import esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 
 // The watchdog uses the timer group 1 watchdog (MWDT1). At reset the chip only enables
 // the TIMG0 and RTC watchdogs, see ESP32 TRM v5.9 section 11.3.4.

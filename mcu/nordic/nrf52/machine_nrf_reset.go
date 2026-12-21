@@ -2,7 +2,7 @@
 
 package nrf52
 
-import nrf "github.com/helvionics/soc/mcu/nordic/nrf52/reg"
+import nrf "go.helvionics.tech/soc/mcu/nordic/nrf52/reg"
 
 func readAndClearResetFlags() uint32 {
 	flags := nrf.POWER.RESETREAS.Get()

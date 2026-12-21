@@ -2,7 +2,7 @@
 
 package deepsleep
 
-import esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
+import esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 
 const (
 	xtalHz           = 40_000_000

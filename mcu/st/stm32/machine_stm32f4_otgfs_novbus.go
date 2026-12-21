@@ -2,7 +2,7 @@
 
 package stm32
 
-import stm32 "github.com/helvionics/soc/mcu/st/stm32/reg"
+import stm32 "go.helvionics.tech/soc/mcu/st/stm32/reg"
 
 // initOTGFSPHY enables the STM32F4 OTG FS PHY and bypasses VBUS sensing.
 // GCCFG.PWRDWN deactivates the PHY power-down; NOVBUSSENS skips the VBUS pin

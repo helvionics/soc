@@ -2,7 +2,7 @@
 
 package esp32
 
-import "github.com/helvionics/soc/hal"
+import "go.helvionics.tech/soc/hal"
 
 // HALFlash returns the chip-agnostic hal.BlockDevice for on-chip flash.
 func HALFlash() hal.BlockDevice { return Flash }

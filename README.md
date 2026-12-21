@@ -1,4 +1,4 @@
-# Helvionics SoC Packages (`github.com/helvionics/soc`)
+# Helvionics SoC Packages (`go.helvionics.tech/soc`)
 
 Out-of-tree TinyGo SoC support packages built on the opt-in `platformhooks` runtime contract.
 
@@ -20,9 +20,9 @@ SoC targets are inherited by board packages via `pkg:` target resolution:
 
 ```json
 {
-    "inherits": ["pkg:github.com/helvionics/soc/target/raspberrypi/rp2350"],
+    "inherits": ["pkg:go.helvionics.tech/soc/target/raspberrypi/rp2350"],
     "build-tags": ["soc.defaultplatform"],
-    "boardpackage": "github.com/helvionics/board/pimoroni/tiny-2350"
+    "boardpackage": "go.helvionics.tech/board/pimoroni/tiny-2350"
 }
 ```
 

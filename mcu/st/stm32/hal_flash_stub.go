@@ -2,7 +2,7 @@
 
 package stm32
 
-import "github.com/helvionics/soc/hal"
+import "go.helvionics.tech/soc/hal"
 
 // HALFlash returns nil on STM32 chips without a ported flash driver.
 func HALFlash() hal.BlockDevice { return nil }

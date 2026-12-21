@@ -4,8 +4,8 @@ import (
 	"errors"
 	_ "unsafe"
 
-	"github.com/helvionics/soc/hal"
-	"github.com/helvionics/soc/hal/usb/descriptor"
+	"go.helvionics.tech/soc/hal"
+	"go.helvionics.tech/soc/hal/usb/descriptor"
 )
 
 const MaxUSBEndpoints = 16
@@ -109,7 +109,7 @@ var (
 	DefaultProduct             = "Pico"
 )
 
-//go:linkname cdcReset github.com/helvionics/soc/hal/usb/cdc.reset
+//go:linkname cdcReset go.helvionics.tech/soc/hal/usb/cdc.reset
 func cdcReset()
 
 var usbDescriptor descriptor.Descriptor

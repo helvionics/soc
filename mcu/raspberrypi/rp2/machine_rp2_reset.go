@@ -2,7 +2,7 @@
 
 package rp2
 
-import rp "github.com/helvionics/soc/mcu/raspberrypi/rp2/reg"
+import rp "go.helvionics.tech/soc/mcu/raspberrypi/rp2/reg"
 
 // ResetReason returns why the chip last reset.
 func ResetReason() ResetCause {

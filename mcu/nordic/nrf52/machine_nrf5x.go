@@ -2,7 +2,7 @@
 
 package nrf52
 
-import nrf "github.com/helvionics/soc/mcu/nordic/nrf52/reg"
+import nrf "go.helvionics.tech/soc/mcu/nordic/nrf52/reg"
 
 // I2C on the NRF51 and NRF52.
 type I2C struct {

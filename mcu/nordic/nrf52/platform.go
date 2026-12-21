@@ -8,7 +8,7 @@ import (
 	"runtime/volatile"
 	_ "unsafe"
 
-	nrf "github.com/helvionics/soc/mcu/nordic/nrf52/reg"
+	nrf "go.helvionics.tech/soc/mcu/nordic/nrf52/reg"
 )
 
 // HasLowFrequencyCrystal controls whether LFCLK uses the external 32.768 kHz

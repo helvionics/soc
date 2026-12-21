@@ -5,8 +5,8 @@ package deepsleep
 import (
 	"time"
 
-	"github.com/helvionics/soc/mcu/espressif/esp32"
-	"github.com/helvionics/soc/hal"
+	"go.helvionics.tech/soc/mcu/espressif/esp32"
+	"go.helvionics.tech/soc/hal"
 )
 
 type halDeepSleep struct {

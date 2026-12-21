@@ -3,9 +3,9 @@
 package stm32
 
 import (
-	stm32 "github.com/helvionics/soc/mcu/st/stm32/reg"
+	stm32 "go.helvionics.tech/soc/mcu/st/stm32/reg"
 	"encoding/binary"
-	"github.com/helvionics/soc/hal/usb"
+	"go.helvionics.tech/soc/hal/usb"
 	"runtime/interrupt"
 	"runtime/volatile"
 	"unsafe"

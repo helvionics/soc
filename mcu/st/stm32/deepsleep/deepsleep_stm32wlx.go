@@ -4,8 +4,8 @@ package deepsleep
 
 import (
 	"device/arm"
-	stm32 "github.com/helvionics/soc/mcu/st/stm32/reg"
-	machine "github.com/helvionics/soc/mcu/st/stm32"
+	stm32 "go.helvionics.tech/soc/mcu/st/stm32/reg"
+	machine "go.helvionics.tech/soc/mcu/st/stm32"
 	"runtime/interrupt"
 	"runtime/volatile"
 	"time"

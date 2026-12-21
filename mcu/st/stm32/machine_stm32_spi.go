@@ -5,7 +5,7 @@ package stm32
 // Peripheral abstraction layer for SPI on the stm32 family
 
 import (
-	stm32 "github.com/helvionics/soc/mcu/st/stm32/reg"
+	stm32 "go.helvionics.tech/soc/mcu/st/stm32/reg"
 	"runtime/volatile"
 	"unsafe"
 )

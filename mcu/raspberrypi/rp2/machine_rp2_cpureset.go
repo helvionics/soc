@@ -5,7 +5,7 @@ package rp2
 import (
 	"runtime/interrupt"
 
-	rp "github.com/helvionics/soc/mcu/raspberrypi/rp2/reg"
+	rp "go.helvionics.tech/soc/mcu/raspberrypi/rp2/reg"
 )
 
 // Reset everything apart from ROSC and XOSC. PROC1 is the top bit.

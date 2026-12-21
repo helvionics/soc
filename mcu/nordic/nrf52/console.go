@@ -5,8 +5,8 @@ package nrf52
 import (
 	"runtime/volatile"
 
-	"github.com/helvionics/soc/hal"
-	"github.com/helvionics/soc/internal/console"
+	"go.helvionics.tech/soc/hal"
+	"go.helvionics.tech/soc/internal/console"
 )
 
 // Console is the serial console interface backed by USB, UART, or a no-op sink.

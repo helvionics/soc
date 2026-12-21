@@ -2,7 +2,7 @@
 
 package watchdog
 
-import esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
+import esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 
 // Config writes reach the watchdog clock domain only after this bit is set,
 // see ESP-IDF hal/esp32c6/include/hal/mwdt_ll.h.

@@ -2,7 +2,7 @@
 
 package esp32
 
-import esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
+import esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 
 func uartPCR(bus *esp.UART_Type) *esp.PCR_UART_Type {
 	if bus == esp.UART1 {

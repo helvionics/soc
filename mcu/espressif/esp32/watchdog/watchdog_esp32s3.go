@@ -2,7 +2,7 @@
 
 package watchdog
 
-import esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
+import esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 
 // MWDT1 runs from the APB clock and has no config update bit, see ESP-IDF
 // hal/esp32s3/include/hal/mwdt_ll.h.

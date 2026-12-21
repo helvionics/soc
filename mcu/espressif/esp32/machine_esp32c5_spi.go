@@ -2,7 +2,7 @@
 
 package esp32
 
-import esp "github.com/helvionics/soc/mcu/espressif/esp32/reg"
+import esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 
 // PLL_F160M divided by 2, PCR SPI2_CLKM_SEL 1. See ESP-IDF hal/esp32c5/include/hal/spi_ll.h spi_ll_set_clk_source.
 const spiClockFreq = 80_000_000
