@@ -1,0 +1,10 @@
+{
+    "inherits": ["cortex-m4"],
+    "inheritable-only": true,
+    "build-tags": ["platformhooks", "platform.hwrng", "soc.sam", "soc.atsamd51", "soc.atsamd51j19", "soc.atsamd51j19a"],
+    "serial": "usb",
+    "linkerscript": "atsamd51.ld",
+    "extra-files": ["atsamd51j19a.s"],
+    "openocd-transport": "swd",
+    "openocd-target": "atsame5x"
+}

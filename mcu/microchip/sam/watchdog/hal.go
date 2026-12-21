@@ -1,0 +1,18 @@
+//go:build soc.sam
+
+package watchdog
+
+import "go.helvionics.tech/soc/hal"
+
+type halWatchdog struct{}
+
+func (halWatchdog) Configure(timeoutMillis uint32) error {
+	return Configure(Config{TimeoutMillis: timeoutMillis})
+}
+
+func (halWatchdog) Start()             { _ = Start() }
+func (halWatchdog) Update()            { Update() }
+func (halWatchdog) MaxTimeout() uint32 { return MaxTimeout }
+
+// HAL returns the chip-agnostic hal.Watchdog adapter.
+func HAL() hal.Watchdog { return halWatchdog{} }

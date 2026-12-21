@@ -1,0 +1,10 @@
+{
+    "inherits": ["cortex-m0plus"],
+    "inheritable-only": true,
+    "build-tags": ["platformhooks", "armv6m", "soc.sam", "soc.atsamd21", "soc.atsamd21g18", "soc.atsamd21g18a"],
+    "serial": "usb",
+    "linkerscript": "atsamd21.ld",
+    "extra-files": ["atsamd21g18a.s"],
+    "openocd-transport": "swd",
+    "openocd-target": "at91samdXX"
+}

@@ -14,6 +14,9 @@ Out-of-tree TinyGo SoC support packages built on the opt-in `platformhooks` runt
 | `mcu/nordic/nrf52` | Baremetal nRF52832, nRF52833, and nRF52840 drivers, `reg/`, 32.768 kHz RTC timer hooks, `deepsleep/`, `watchdog/`, nRF52840 USBD controller (`soc/hal/usb`), hardware RNG, and `-serial={usb,uart,none}` console. Targets: `target/nordic/{nrf52832,nrf52833,nrf52840}`. |
 | `mcu/st/stm32` | Core STM32 subfamilies (`stm32f103`, `stm32f407`, `stm32g0b1`, `stm32h753`, `stm32l4x2`, `stm32wl5x_cm4`) drivers, `reg/`, clock & timer hooks, STM32F4/H7 USB OTG-FS (`soc/hal/usb`), `watchdog/`, WLx `deepsleep/`, hardware RNG, and `-serial={usb,uart,none}` console. Targets: `target/st/<chip>`. |
 | `mcu/microchip/avr` | ATmega328P drivers, `reg/`, Timer0 monotonic clock & sleep hooks, UART/SPI/I2C/PWM/ADC, and `-serial={uart,none}` console. Targets: `target/microchip/atmega328p`. |
+| `mcu/microchip/sam` | ATSAMD21 (Cortex-M0+) and ATSAMD51 (Cortex-M4) drivers, `reg/`, 32.768 kHz RTC timer hooks, `watchdog/`, USB device controller (`soc/hal/usb`), SAMD51 hardware RNG, and `-serial={usb,uart,none}` console. Targets: `target/microchip/{atsamd21g18a,atsamd51j19a}`. |
+| `mcu/nxp/imxrt` | MIMXRT1062 (i.MX RT1062, Cortex-M7) drivers, `reg/`, SysTick/DWT/PIT timer hooks, LPUART/LPI2C/LPSPI/ADC/PWM, USB OTG device controller (`soc/hal/usb`), and `-serial={usb,uart,none}` console. Targets: `target/nxp/mimxrt1062`. |
+| `mcu/broadcom/bcm` | Baremetal BCM2835/2836/2837 (ARM1176 / Cortex-A7 / Cortex-A53) drivers, `reg/` (VideoCore mailbox), 1 MHz system timer hooks, GPIO + firmware expander, PL011 and mini UART, and `-serial={uart,none}` console. Targets: `target/broadcom/{bcm2835,bcm2836,bcm2837}`. |
 
 ## Usage
 
