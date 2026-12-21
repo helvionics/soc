@@ -5,6 +5,7 @@ package esp32
 import (
 	"device/riscv"
 	"runtime/interrupt"
+	"sync/atomic"
 	"unsafe"
 
 	esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
@@ -23,9 +24,27 @@ func platformCurrentCPU() uint32 {
 	return uint32(riscv.MHARTID.Get()) % 2
 }
 
+var core0EnableRequest atomic.Uintptr
+
+func enableInterruptOnCore0(num uintptr) {
+	for !core0EnableRequest.CompareAndSwap(0, num) {
+		spinLoopWait()
+	}
+	signalCore(0, 1)
+	for core0EnableRequest.Load() != 0 {
+		spinLoopWait()
+	}
+}
+
 func crossCoreHandler(interrupt.Interrupt) {
 	core := platformCurrentCPU()
 	signalCore(core, 0)
+	if core == 0 {
+		if num := core0EnableRequest.Load(); num != 0 {
+			interruptEnableLocal(num)
+			core0EnableRequest.Store(0)
+		}
+	}
 	if gcPauseRequest[core].Swap(0) != 0 {
 		gcInterruptHandler(core)
 	}
@@ -38,7 +57,11 @@ func initCrossCoreInterrupt(core uint32) {
 		esp.INTERRUPT_CORE1.CORE_1_INTR_MAP[esp.IRQ_FROM_CPU_INTR1].Set(crossCoreCPUInterrupt + esp.CLICExtIntrNumOffset)
 	}
 	signalCore(core, 0)
-	_ = crossCoreInterrupt.Enable()
+	if core == 0 {
+		_ = crossCoreInterrupt.Enable()
+	} else {
+		interruptEnableLocal(crossCoreCPUInterrupt)
+	}
 }
 
 //export ets_set_appcpu_boot_addr

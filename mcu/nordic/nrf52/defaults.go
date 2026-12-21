@@ -15,6 +15,3 @@ const (
 )
 
 func gosched() { runtime.Gosched() }
-
-// EnterBootloader resets the chip into the bootloader if supported.
-func EnterBootloader() {}

@@ -55,6 +55,7 @@ func timerAlarmHandler(interrupt.Interrupt) {
 
 //go:linkname platformSleep runtime.platformSleep
 func platformSleep(ticks uint64) {
+	FlushSerial()
 	core := xtensaCurrentCPU()
 	target := readTimerTicks() + ticks
 	for readTimerTicks() < target {
@@ -68,6 +69,7 @@ func platformSleep(ticks uint64) {
 			if readTimerTicks() >= target || sleepWokenCheck(core) {
 				return
 			}
+			waitForInterrupt(core)
 		}
 	}
 }

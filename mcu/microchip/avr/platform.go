@@ -16,17 +16,17 @@ import (
 
 var errNotSupported = errors.New("avr: not supported on this chip")
 
-func HALFlash() hal.BlockDevice      { return nil }
-func FlashDataStart() uintptr        { return 0 }
-func FlashDataEnd() uintptr          { return 0 }
-func HALGetRNG() (uint32, error)     { return 0, errNotSupported }
-func ResetReason() hal.ResetCause    { return hal.ResetUnknown }
-func ResetReasonRaw() uint32         { return 0 }
-func CPUReset()                      {}
-func HALWatchdog() hal.Watchdog      { return nil }
-func HALDeepSleep() hal.DeepSleep    { return nil }
-func PSRAM() []byte                  { return nil }
-func InitUSB()                       {}
+func HALFlash() hal.BlockDevice   { return nil }
+func FlashDataStart() uintptr     { return 0 }
+func FlashDataEnd() uintptr       { return 0 }
+func HALGetRNG() (uint32, error)  { return 0, errNotSupported }
+func ResetReason() hal.ResetCause { return hal.ResetUnknown }
+func ResetReasonRaw() uint32      { return 0 }
+func CPUReset()                   {}
+func HALWatchdog() hal.Watchdog   { return nil }
+func HALDeepSleep() hal.DeepSleep { return nil }
+func PSRAM() []byte               { return nil }
+func InitUSB()                    {}
 
 func boardInit0()
 func boardInit1()
@@ -72,6 +72,11 @@ func handleTimer0OVF(i interrupt.Interrupt) {
 
 func adjustMonotonicTimer() {
 	mask := interrupt.Disable()
+	nanosecondsInTick = currentNanosecondsInTick()
+	interrupt.Restore(mask)
+}
+
+func currentNanosecondsInTick() uint64 {
 	tccr0b := avr.TCCR0B.Get()
 	var prescaler uint64
 	switch tccr0b & 0x7 {
@@ -85,9 +90,27 @@ func adjustMonotonicTimer() {
 		prescaler = 256
 	case 5:
 		prescaler = 1024
+	default:
+		return 0
 	}
-	nanosecondsInTick = 256 * prescaler * 1e9 / uint64(CPUFrequency())
-	interrupt.Restore(mask)
+
+	// WGM0[1:0] are bits 1:0 of TCCR0A; WGM02 is bit 3 of TCCR0B.
+	mode := (avr.TCCR0A.Get() & 0x3) | ((tccr0b & 0x8) >> 1)
+	var counts uint64
+	switch mode {
+	case 0, 3:
+		counts = 256
+	case 1:
+		counts = 510
+	case 7:
+		counts = uint64(avr.OCR0A.Get()) + 1
+	case 5:
+		counts = uint64(avr.OCR0A.Get()) * 2
+	default:
+		counts = 1
+	}
+
+	return counts * prescaler * 1e9 / uint64(CPUFrequency())
 }
 
 //go:linkname platformTickNS runtime.platformTickNS

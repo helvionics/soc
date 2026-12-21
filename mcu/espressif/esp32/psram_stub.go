@@ -1,4 +1,4 @@
-//go:build !(soc.esp32s3 && soc.psram)
+//go:build !((soc.esp32 || soc.esp32s3 || soc.esp32p4) && soc.psram)
 
 package esp32
 

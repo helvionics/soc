@@ -203,7 +203,6 @@ func (spi *SPI) initSPI(config SPIConfig) (err error) {
 	return err
 }
 
-//go:inline
 func (spi *SPI) setFormat(mode uint8) {
 	cpha := uint32(mode) & 1
 	cpol := uint32(mode>>1) & 1
@@ -215,14 +214,11 @@ func (spi *SPI) setFormat(mode uint8) {
 }
 
 // reset resets SPI and waits until reset is done.
-//
-//go:inline
 func (spi *SPI) reset() {
 	resetVal := spi.deinit()
 	unresetBlockWait(resetVal)
 }
 
-//go:inline
 func (spi *SPI) deinit() (resetVal uint32) {
 	switch spi.Bus {
 	case rp.SPI0:
@@ -236,15 +232,11 @@ func (spi *SPI) deinit() (resetVal uint32) {
 }
 
 // isWritable returns false if no space is available to write. True if a write is possible
-//
-//go:inline
 func (spi *SPI) isWritable() bool {
 	return spi.Bus.SSPSR.HasBits(rp.SPI0_SSPSR_TNF)
 }
 
 // isReadable returns true if a read is possible i.e. data is present
-//
-//go:inline
 func (spi *SPI) isReadable() bool {
 	return spi.Bus.SSPSR.HasBits(rp.SPI0_SSPSR_RNE)
 }
@@ -265,7 +257,6 @@ func (spi *SPI) PrintRegs() {
 	println("RIS:", ris)
 }
 
-//go:inline
 func (spi *SPI) isBusy() bool {
 	return spi.Bus.SSPSR.HasBits(rp.SPI0_SSPSR_BSY)
 }
@@ -377,13 +368,14 @@ func (spi *SPI) rx(rx []byte, txrepeat byte) error {
 	plen := len(rx)
 	const fifoDepth = 8 // see txrx
 	var rxleft, txleft = plen, plen
+	bus := spi.Bus
 	for txleft != 0 || rxleft != 0 {
-		if txleft != 0 && spi.isWritable() && rxleft < txleft+fifoDepth {
-			spi.Bus.SSPDR.Set(uint32(txrepeat))
+		if txleft != 0 && bus.SSPSR.HasBits(rp.SPI0_SSPSR_TNF) && rxleft < txleft+fifoDepth {
+			bus.SSPDR.Set(uint32(txrepeat))
 			txleft--
 		}
-		if rxleft != 0 && spi.isReadable() {
-			rx[plen-rxleft] = uint8(spi.Bus.SSPDR.Get())
+		if rxleft != 0 && bus.SSPSR.HasBits(rp.SPI0_SSPSR_RNE) {
+			rx[plen-rxleft] = uint8(bus.SSPDR.Get())
 			rxleft--
 			continue
 		}
@@ -405,13 +397,14 @@ func (spi *SPI) txrx(tx, rx []byte) error {
 	// else FIFO will overflow if this code is heavily interrupted.
 	const fifoDepth = 8
 	var rxleft, txleft = plen, plen
+	bus := spi.Bus
 	for txleft != 0 || rxleft != 0 {
-		if txleft != 0 && spi.isWritable() && rxleft < txleft+fifoDepth {
-			spi.Bus.SSPDR.Set(uint32(tx[plen-txleft]))
+		if txleft != 0 && bus.SSPSR.HasBits(rp.SPI0_SSPSR_TNF) && rxleft < txleft+fifoDepth {
+			bus.SSPDR.Set(uint32(tx[plen-txleft]))
 			txleft--
 		}
-		if rxleft != 0 && spi.isReadable() {
-			rx[plen-rxleft] = uint8(spi.Bus.SSPDR.Get())
+		if rxleft != 0 && bus.SSPSR.HasBits(rp.SPI0_SSPSR_RNE) {
+			rx[plen-rxleft] = uint8(bus.SSPDR.Get())
 			rxleft--
 		}
 	}

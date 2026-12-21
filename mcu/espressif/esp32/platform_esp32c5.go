@@ -15,7 +15,7 @@ const (
 	timerDivider = 6
 	nsPerTick    = 125
 	timerConfig  = esp.TIMG_T_CONFIG_EN | esp.TIMG_T_CONFIG_INCREASE | timerDivider<<esp.TIMG_T_CONFIG_DIVIDER_Pos
-	clicAttr     = esp.CLICAttrEdge
+	clicAttr     = esp.CLICAttrLevel
 )
 
 func clicCurrentCPU() uint32 { return 0 }
@@ -69,6 +69,7 @@ func initTimerInterruptC5() {
 
 //go:linkname platformSleep runtime.platformSleep
 func platformSleep(ticks uint64) {
+	FlushSerial()
 	target := readTimerTicks() + ticks
 	for readTimerTicks() < target {
 		interruptPending.Set(0)

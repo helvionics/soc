@@ -663,4 +663,4 @@ func (c *esp32s3USBController) InitEndpoint(ep, config uint32) { initEndpoint(ep
 func (c *esp32s3USBController) HandleSetAddress(setup usb.Setup) bool { return handleUSBSetAddress(setup) }
 func (c *esp32s3USBController) SendPacket(ep uint32, data []byte) { sendUSBPacket(ep, data) }
 func (c *esp32s3USBController) AckOutTransfer(ep uint32) { ackUSBOutTransfer(ep) }
-func (c *esp32s3USBController) EnterBootloader() { CPUReset() }
+func (c *esp32s3USBController) EnterBootloader() { EnterBootloader() }

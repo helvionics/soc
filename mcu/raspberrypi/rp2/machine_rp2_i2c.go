@@ -149,8 +149,6 @@ func (i2c *I2C) Configure(config I2CConfig) error {
 
 // SetBaudRate sets the I2C frequency. It has the side effect of also
 // enabling the I2C hardware if disabled beforehand.
-//
-//go:inline
 func (i2c *I2C) SetBaudRate(br uint32) error {
 
 	if br == 0 {
@@ -205,14 +203,11 @@ func (i2c *I2C) SetBaudRate(br uint32) error {
 	return nil
 }
 
-//go:inline
 func (i2c *I2C) enable() {
 	i2c.Bus.IC_ENABLE.ReplaceBits(rp.I2C0_IC_ENABLE_ENABLE<<rp.I2C0_IC_ENABLE_ENABLE_Pos, rp.I2C0_IC_ENABLE_ENABLE_Msk, 0)
 }
 
 // Implemented as per 4.3.10.3. Disabling DW_apb_i2c section.
-//
-//go:inline
 func (i2c *I2C) disable() error {
 	const timeout_us = 4_000
 	deadline := ticks() + timeout_us
@@ -225,7 +220,6 @@ func (i2c *I2C) disable() error {
 	return nil
 }
 
-//go:inline
 func (i2c *I2C) init(config I2CConfig) error {
 	i2c.reset()
 	if err := i2c.disable(); err != nil {
@@ -254,16 +248,12 @@ func (i2c *I2C) init(config I2CConfig) error {
 }
 
 // reset sets I2C register RESET bits in the reset peripheral and then clears them.
-//
-//go:inline
 func (i2c *I2C) reset() {
 	resetVal := i2c.deinit()
 	unresetBlockWait(resetVal)
 }
 
 // deinit sets reset bit for I2C. Must call reset to reenable I2C after deinit.
-//
-//go:inline
 func (i2c *I2C) deinit() (resetVal uint32) {
 	switch {
 	case i2c.Bus == rp.I2C0:
@@ -297,11 +287,12 @@ func (i2c *I2C) tx(addr uint8, tx, rx []byte) (err error) {
 
 	deadline := ticks() + timeout_us
 
+	bus := i2c.Bus
 	err = i2c.disable()
 	if err != nil {
 		return err
 	}
-	i2c.Bus.IC_TAR.Set(uint32(addr))
+	bus.IC_TAR.Set(uint32(addr))
 	i2c.enable()
 	abort := false
 	var abortReason i2cAbortError
@@ -312,7 +303,7 @@ func (i2c *I2C) tx(addr uint8, tx, rx []byte) (err error) {
 		}
 		first := txCtr == 0
 		last := txCtr == txlen-1 && rxlen == 0
-		i2c.Bus.IC_DATA_CMD.Set(
+		bus.IC_DATA_CMD.Set(
 			(boolToBit(first) << rp.I2C0_IC_DATA_CMD_RESTART_Pos) |
 				(boolToBit(last && txStop) << rp.I2C0_IC_DATA_CMD_STOP_Pos) |
 				uint32(tx[txCtr]))
@@ -333,7 +324,7 @@ func (i2c *I2C) tx(addr uint8, tx, rx []byte) (err error) {
 		// it, so this bit is set to 1, provided there is activity in the
 		// controller or target state machines. When there is no longer
 		// any activity, then with ic_en=0, this bit is set to 0.
-		for !i2c.interrupted(rp.I2C0_IC_RAW_INTR_STAT_TX_EMPTY) {
+		for !i2cInterrupted(bus, rp.I2C0_IC_RAW_INTR_STAT_TX_EMPTY) {
 			if ticks() > deadline {
 				return errI2CWriteTimeout // If there was a timeout, don't attempt to do anything else.
 			}
@@ -343,9 +334,9 @@ func (i2c *I2C) tx(addr uint8, tx, rx []byte) (err error) {
 			deadline += ticks() - before
 		}
 
-		abortReason = i2c.getAbortReason()
+		abortReason = i2cAbortReason(bus)
 		if abortReason != 0 {
-			i2c.clearAbortReason()
+			i2cClearAbortReason(bus)
 			abort = true
 		}
 		if abort || last {
@@ -355,7 +346,7 @@ func (i2c *I2C) tx(addr uint8, tx, rx []byte) (err error) {
 			// TODO Could there be an abort while waiting for the STOP
 			// condition here? If so, additional code would be needed here
 			// to take care of the abort.
-			for !i2c.interrupted(rp.I2C0_IC_RAW_INTR_STAT_STOP_DET) {
+			for !i2cInterrupted(bus, rp.I2C0_IC_RAW_INTR_STAT_STOP_DET) {
 				if ticks() > deadline {
 					if abort {
 						return abortReason
@@ -367,16 +358,16 @@ func (i2c *I2C) tx(addr uint8, tx, rx []byte) (err error) {
 				gosched()
 				deadline += ticks() - before
 			}
-			i2c.Bus.IC_CLR_STOP_DET.Get()
+			bus.IC_CLR_STOP_DET.Get()
 		}
 	}
 
 	// Midway check for abort. Related issue https://github.com/tinygo-org/tinygo/issues/3671.
 	// The root cause for an abort after writing registers was "tx data no ack" (abort code=8).
 	// If the abort code was not registered then the whole peripheral would remain in disabled state forever.
-	abortReason = i2c.getAbortReason()
+	abortReason = i2cAbortReason(bus)
 	if abortReason != 0 {
-		i2c.clearAbortReason()
+		i2cClearAbortReason(bus)
 		abort = true
 	}
 
@@ -385,20 +376,20 @@ func (i2c *I2C) tx(addr uint8, tx, rx []byte) (err error) {
 		for rxCtr := 0; rxCtr < rxlen; rxCtr++ {
 			first := rxCtr == 0
 			last := rxCtr == rxlen-1
-			for i2c.writeAvailable() == 0 {
+			for i2cWriteAvailable(bus) == 0 {
 				before := ticks()
 				gosched()
 				deadline += ticks() - before
 			}
-			i2c.Bus.IC_DATA_CMD.Set(
+			bus.IC_DATA_CMD.Set(
 				boolToBit(first && rxStart)<<rp.I2C0_IC_DATA_CMD_RESTART_Pos |
 					boolToBit(last)<<rp.I2C0_IC_DATA_CMD_STOP_Pos |
 					rp.I2C0_IC_DATA_CMD_CMD) // -> 1 for read
 
-			for !abort && i2c.readAvailable() == 0 {
-				abortReason = i2c.getAbortReason()
+			for !abort && i2cReadAvailable(bus) == 0 {
+				abortReason = i2cAbortReason(bus)
 				if abortReason != 0 {
-					i2c.clearAbortReason()
+					i2cClearAbortReason(bus)
 					abort = true
 				}
 				if ticks() > deadline {
@@ -412,7 +403,7 @@ func (i2c *I2C) tx(addr uint8, tx, rx []byte) (err error) {
 			if abort {
 				break
 			}
-			rx[rxCtr] = uint8(i2c.Bus.IC_DATA_CMD.Get())
+			rx[rxCtr] = uint8(bus.IC_DATA_CMD.Get())
 		}
 	}
 	// From Pico SDK: A lot of things could have just happened due to the ingenious and
@@ -453,11 +444,12 @@ func (i2c *I2C) listen(addr uint8) error {
 
 func (i2c *I2C) WaitForEvent(buf []byte) (evt I2CTargetEvent, count int, err error) {
 	rxPtr := 0
+	bus := i2c.Bus
 	for {
-		stat := i2c.Bus.IC_RAW_INTR_STAT.Get()
+		stat := bus.IC_RAW_INTR_STAT.Get()
 
 		if stat&rp.I2C0_IC_INTR_MASK_M_RX_FULL != 0 {
-			b := uint8(i2c.Bus.IC_DATA_CMD.Get())
+			b := uint8(bus.IC_DATA_CMD.Get())
 			if rxPtr < len(buf) {
 				buf[rxPtr] = b
 				rxPtr++
@@ -470,13 +462,13 @@ func (i2c *I2C) WaitForEvent(buf []byte) (evt I2CTargetEvent, count int, err err
 				return I2CReceive, rxPtr, nil
 			}
 
-			i2c.Bus.IC_CLR_STOP_DET.Get() // clear
+			bus.IC_CLR_STOP_DET.Get() // clear
 			return I2CFinish, 0, nil
 		}
 
 		// Start or restart - ignore start, return on restart
 		if stat&rp.I2C0_IC_INTR_MASK_M_START_DET != 0 {
-			i2c.Bus.IC_CLR_START_DET.Get() // clear restart
+			bus.IC_CLR_START_DET.Get() // clear restart
 
 			// Restart
 			if rxPtr > 0 {
@@ -495,22 +487,23 @@ func (i2c *I2C) WaitForEvent(buf []byte) (evt I2CTargetEvent, count int, err err
 
 func (i2c *I2C) Reply(buf []byte) error {
 	txPtr := 0
+	bus := i2c.Bus
 
-	stat := i2c.Bus.IC_RAW_INTR_STAT.Get()
+	stat := bus.IC_RAW_INTR_STAT.Get()
 
 	if stat&rp.I2C0_IC_INTR_MASK_M_RD_REQ == 0 {
 		return errI2CWrongMode
 	}
-	i2c.Bus.IC_CLR_RD_REQ.Get() // clear restart
+	bus.IC_CLR_RD_REQ.Get() // clear restart
 
 	// Clear any dangling TX abort
 	if stat&rp.I2C0_IC_INTR_MASK_M_TX_ABRT != 0 {
-		i2c.Bus.IC_CLR_TX_ABRT.Get()
+		bus.IC_CLR_TX_ABRT.Get()
 	}
 
 	for txPtr < len(buf) {
-		if i2c.Bus.GetIC_RAW_INTR_STAT_TX_EMPTY() != 0 {
-			i2c.Bus.SetIC_DATA_CMD_DAT(uint32(buf[txPtr]))
+		if bus.GetIC_RAW_INTR_STAT_TX_EMPTY() != 0 {
+			bus.SetIC_DATA_CMD_DAT(uint32(buf[txPtr]))
 			txPtr++
 			// The DW_apb_i2c flushes/resets/empties the
 			// TX_FIFO and RX_FIFO whenever there is a transmit abort
@@ -518,14 +511,14 @@ func (i2c *I2C) Reply(buf []byte) error {
 			// IC_TX_ABRT_SOURCE register.
 			// In other words, it's safe to block until TX FIFO is
 			// EMPTY--it will empty from being transmitted or on error.
-			for i2c.Bus.GetIC_RAW_INTR_STAT_TX_EMPTY() == 0 {
+			for bus.GetIC_RAW_INTR_STAT_TX_EMPTY() == 0 {
 			}
 		}
 
 		// This Tx abort is a normal case - we're sending more
 		// data than controller wants to receive
-		if i2c.Bus.GetIC_RAW_INTR_STAT_TX_ABRT() != 0 {
-			i2c.Bus.GetIC_CLR_TX_ABRT_CLR_TX_ABRT()
+		if bus.GetIC_RAW_INTR_STAT_TX_ABRT() != 0 {
+			bus.GetIC_CLR_TX_ABRT_CLR_TX_ABRT()
 			return nil
 		}
 
@@ -535,44 +528,34 @@ func (i2c *I2C) Reply(buf []byte) error {
 	return nil
 }
 
-// writeAvailable determines non-blocking write space available
-//
-//go:inline
-func (i2c *I2C) writeAvailable() uint32 {
-	return rp.I2C0_IC_COMP_PARAM_1_TX_BUFFER_DEPTH_Pos - i2c.Bus.IC_TXFLR.Get()
+// i2cWriteAvailable determines non-blocking write space available
+func i2cWriteAvailable(bus *rp.I2C0_Type) uint32 {
+	return rp.I2C0_IC_COMP_PARAM_1_TX_BUFFER_DEPTH_Pos - bus.IC_TXFLR.Get()
 }
 
-// readAvailable determines number of bytes received
-//
-//go:inline
-func (i2c *I2C) readAvailable() uint32 {
-	return i2c.Bus.IC_RXFLR.Get()
+// i2cReadAvailable determines number of bytes received
+func i2cReadAvailable(bus *rp.I2C0_Type) uint32 {
+	return bus.IC_RXFLR.Get()
 }
 
 // Equivalent to IC_CLR_TX_ABRT.Get() (side effect clears ABORT_REASON)
-//
-//go:inline
-func (i2c *I2C) clearAbortReason() {
+func i2cClearAbortReason(bus *rp.I2C0_Type) {
 	// Note clearing the abort flag also clears the reason, and
 	// this instance of flag is clear-on-read! Note also the
 	// IC_CLR_TX_ABRT register always reads as 0.
-	i2c.Bus.IC_CLR_TX_ABRT.Get()
+	bus.IC_CLR_TX_ABRT.Get()
 }
 
-// getAbortReason reads IC_TX_ABRT_SOURCE register.
-//
-//go:inline
-func (i2c *I2C) getAbortReason() i2cAbortError {
-	return i2cAbortError(i2c.Bus.IC_TX_ABRT_SOURCE.Get())
+// i2cAbortReason reads IC_TX_ABRT_SOURCE register.
+func i2cAbortReason(bus *rp.I2C0_Type) i2cAbortError {
+	return i2cAbortError(bus.IC_TX_ABRT_SOURCE.Get())
 }
 
 // returns true if RAW_INTR_STAT bits in mask are all set. performs:
 //
 //	RAW_INTR_STAT & mask == mask
-//
-//go:inline
-func (i2c *I2C) interrupted(mask uint32) bool {
-	reg := i2c.Bus.IC_RAW_INTR_STAT.Get()
+func i2cInterrupted(bus *rp.I2C0_Type, mask uint32) bool {
+	reg := bus.IC_RAW_INTR_STAT.Get()
 	return reg&mask == mask
 }
 

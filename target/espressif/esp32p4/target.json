@@ -6,7 +6,8 @@
     "build-tags": [
         "platformhooks",
         "platform.clic",
-        "soc.esp32p4"
+        "soc.esp32p4",
+        "soc.psram"
     ],
     "scheduler": "tasks",
     "serial": "uart",

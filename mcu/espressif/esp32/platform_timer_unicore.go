@@ -4,6 +4,6 @@ package esp32
 
 import "runtime/interrupt"
 
-func lockTicks() interrupt.State        { return 0 }
-func unlockTicks(interrupt.State)       {}
-func sleepWokenCheck(core uint32) bool  { return false }
+func lockTicks() interrupt.State       { return 0 }
+func unlockTicks(interrupt.State)      {}
+func sleepWokenCheck(core uint32) bool { return false }

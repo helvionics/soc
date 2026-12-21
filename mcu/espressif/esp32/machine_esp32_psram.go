@@ -1,4 +1,4 @@
-//go:build soc.esp32 && machine.psram
+//go:build soc.esp32 && soc.psram
 
 package esp32
 

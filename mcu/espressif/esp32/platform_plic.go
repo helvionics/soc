@@ -74,6 +74,7 @@ func initTimerInterrupt() {
 
 //go:linkname platformSleep runtime.platformSleep
 func platformSleep(ticks uint64) {
+	FlushSerial()
 	target := readTimerTicks() + ticks
 	for readTimerTicks() < target {
 		interruptPending.Set(0)

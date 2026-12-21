@@ -1,7 +1,6 @@
 {
     "inherits": ["cortex-m4"],
     "inheritable-only": true,
-    "default-stack-size": 8192,
     "build-tags": ["platformhooks", "platform.hwrng", "soc.nrf52833"],
     "serial": "uart",
     "cflags": [

@@ -13,7 +13,7 @@ const (
 	timerDivider = 2
 	nsPerTick    = 50
 	timerConfig  = esp.TIMG_T_CONFIG_EN | esp.TIMG_T_CONFIG_INCREASE | timerDivider<<esp.TIMG_T_CONFIG_DIVIDER_Pos
-	clicAttr     = esp.CLICAttrLevel
+	clicAttr     = esp.CLICAttrEdge
 )
 
 func clicCurrentCPU() uint32 {
@@ -25,6 +25,7 @@ func clicCurrentCPU() uint32 {
 func platformInit0() {
 	interruptInit()
 	initTimer()
+	startPSRAM()
 	boardInit0()
 }
 
@@ -32,10 +33,12 @@ func platformInit0() {
 func platformInit1() {
 	EnableCPLL360()
 	boardInit1()
+	checkPSRAM()
 }
 
 //go:linkname platformSleep runtime.platformSleep
 func platformSleep(ticks uint64) {
+	FlushSerial()
 	core := clicCurrentCPU()
 	target := readTimerTicks() + ticks
 	for readTimerTicks() < target && !sleepWokenCheck(core) {

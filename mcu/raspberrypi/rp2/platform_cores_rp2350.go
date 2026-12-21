@@ -77,7 +77,10 @@ func platformCoreStackTop(core uint32) uintptr {
 
 var sioFifoInterrupt = interrupt.New(rp.IRQ_SIO_IRQ_FIFO, handleSIOFifoInterrupt)
 
-var gcSignalWait volatile.Register8
+var (
+	gcSignalWait volatile.Register8
+	core1Ready   volatile.Register8
+)
 
 func enableSIOFifoInterrupt() {
 	sioFifoInterrupt.Enable()
@@ -139,6 +142,9 @@ func platformStartSecondaryCores() {
 		}
 	}
 	enableSIOFifoInterrupt()
+	for core1Ready.Get() == 0 {
+		arm.WFE()
+	}
 	secondaryCoresStarted.Store(1)
 }
 
@@ -147,6 +153,8 @@ func runCore1() {
 	initCoreForSMP()
 	rp.SIO.FIFO_ST.Set(rp.SIO_FIFO_ST_ROE | rp.SIO_FIFO_ST_WOF)
 	enableSIOFifoInterrupt()
+	core1Ready.Set(1)
+	arm.SEV()
 	platformSecondaryCoreMain()
 }
 

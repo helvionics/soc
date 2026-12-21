@@ -44,18 +44,26 @@ func interruptInit() {
 	riscv.MSTATUS.SetBits(riscv.MSTATUS_MIE)
 }
 
+func interruptEnableLocal(num uintptr) {
+	mask := riscv.DisableInterrupts()
+	esp.CLIC.SetEnable(num, true)
+	esp.CLIC.SetAttr(num, clicAttr)
+	esp.CLIC.SetPriority(num, defaultThreshold)
+	esp.CLIC.ClearPending(num)
+	riscv.Fence()
+	riscv.EnableInterrupts(mask)
+}
+
 //go:linkname platformInterruptEnable runtime/interrupt.platformInterruptEnable
 func platformInterruptEnable(num int) int {
 	if num < 1 || num >= numCPUInterrupts {
 		return -1
 	}
-	mask := riscv.DisableInterrupts()
-	esp.CLIC.SetEnable(uintptr(num), true)
-	esp.CLIC.SetAttr(uintptr(num), clicAttr)
-	esp.CLIC.SetPriority(uintptr(num), defaultThreshold)
-	esp.CLIC.ClearPending(uintptr(num))
-	riscv.Fence()
-	riscv.EnableInterrupts(mask)
+	if clicCurrentCPU() != 0 {
+		enableInterruptOnCore0(uintptr(num))
+		return 0
+	}
+	interruptEnableLocal(uintptr(num))
 	return 0
 }
 

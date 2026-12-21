@@ -70,6 +70,10 @@ type BlockDevice interface {
 	EraseBlocks(start, len int64) error
 }
 
+func flashInRange(off, n, size int64) bool {
+	return off >= 0 && n >= 0 && off <= size && n <= size-off
+}
+
 // pad data if needed so it is long enough for correct byte alignment on writes.
 func flashPad(p []byte, writeBlockSize int) []byte {
 	overflow := len(p) % writeBlockSize

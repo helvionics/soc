@@ -4,7 +4,6 @@
     "build-tags": ["platformhooks", "platform.hwrng", "armv6m", "soc.rp2040"],
     "scheduler": "tasks",
     "serial": "usb",
-    "serial-port": ["2e8a:000A"],
     "flash-1200-bps-reset": "true",
     "flash-method": "msd",
     "msd-volume-name": ["RPI-RP2"],
@@ -16,7 +15,6 @@
     "extra-files": ["rp2040.s"],
     "ldflags": [
         "--defsym=__flash_size=2M",
-        "--defsym=__num_stacks=2",
         "--defsym=__num_cores=2"
     ],
     "linkerscript": "rp2040.ld",

@@ -32,8 +32,12 @@ func platformInit0() {
 	initTimer()
 	interruptInit()
 	initTimerInterruptESP32()
+	startPSRAM()
 	boardInit0()
 }
+
+// FlushSerial is a no-op on ESP32 (UART console has no USB FIFO to flush).
+func FlushSerial() {}
 
 func initTimerInterruptESP32() {
 	esp.TIMG0.INT_CLR.Set(esp.TIMG_INT_CLR_T0)

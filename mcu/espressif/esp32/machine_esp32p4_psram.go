@@ -692,8 +692,7 @@ func PSRAMProbe() uint32 {
 // MSPI3. It maps the given number of 64KB pages at psramVAddrBase. The runtime
 // calls it at boot with the size the target declares.
 //
-//go:linkname initPSRAM runtime.machineInitPSRAM
-func initPSRAM(pages uint32) bool {
+func machineInitPSRAM(pages uint32) bool {
 	if !enablePSRAMMPLLFreq(psram80MPLLMHz) {
 		return false
 	}

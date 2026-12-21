@@ -11,6 +11,8 @@ import (
 
 
 func initPlatformChip() {
+	// Disable FPU in case a bootloader left it enabled.
+	arm.SCB.CPACR.Set(0)
 	initClocks()
 	initRTC()
 	initSERCOMClocks()

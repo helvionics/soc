@@ -16,12 +16,19 @@ var (
 		TxAltFuncSelector: 7,
 		RxAltFuncSelector: 3,
 	}
+	DefaultUART = UART1
 
 	I2C1 = &I2C{
 		Bus:             stm32.I2C1,
 		AltFuncSelector: 4,
 	}
 	I2C0 = I2C1
+
+	SPI1 = &SPI{
+		Bus:             stm32.SPI1,
+		AltFuncSelector: 5,
+	}
+	SPI0 = SPI1
 )
 
 func init() {
