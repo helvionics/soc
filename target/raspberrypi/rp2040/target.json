@@ -1,7 +1,7 @@
 {
     "inherits": ["cortex-m0plus"],
     "inheritable-only": true,
-    "build-tags": ["platformhooks", "platform.hwrng", "soc.rp2040"],
+    "build-tags": ["platformhooks", "platform.hwrng", "armv6m", "soc.rp2040"],
     "scheduler": "tasks",
     "serial": "usb",
     "serial-port": ["2e8a:000A"],

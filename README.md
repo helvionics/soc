@@ -36,7 +36,7 @@ Requires a TinyGo compiler with `platformhooks` support ([github.com/helvionics/
 - `platform.hwrng`: Routes `runtime.initRand()` and `crypto/rand.Reader` to `runtime.platformRand() (uint32, bool)`.
 - `platform.clic`: Routes `runtime/interrupt.In()` to `platformInterruptIn()` on RISC-V CLIC chips.
 - `platform.cores.4` / `platform.cores.8`: Overrides `numCPU` (default `2`) under `-scheduler=cores`.
-- `armv6m`: Set by `cortex-m0`/`cortex-m0plus` base targets for ARMv6-M hardfault handling.
+- `armv6m`: Set by ARMv6-M SoC targets (e.g. `rp2040`, `stm32g0b1`) for ARMv6-M hardfault handling.
 
 ### SoC & Board Tags
 - `soc.<chip>`: Selects chip-specific registers and drivers (e.g., `soc.rp2040`, `soc.rp2350`, `soc.esp32s3`, `soc.esp32c3`, ...).
