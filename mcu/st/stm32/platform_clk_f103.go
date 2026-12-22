@@ -8,9 +8,7 @@ import (
 
 func initPlatformChip() {
 	initCLK()
-
-
-	initTickTimer(&TIM4)
+	initTickTimer()
 }
 
 // initCLK sets clock to 72MHz using the board's HSE crystal (defined by the xtalHz) w/ PLL.

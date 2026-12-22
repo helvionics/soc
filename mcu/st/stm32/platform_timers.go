@@ -10,11 +10,13 @@ package stm32
 // Output Comparator used for fine-grained sleeps.
 
 import (
-	stm32 "go.helvionics.tech/soc/mcu/st/stm32/reg"
-	"runtime/interrupt"
 	"device/arm"
+	"runtime/interrupt"
 	"runtime/volatile"
 	_ "unsafe"
+
+	"go.helvionics.tech/soc/hal/console"
+	stm32 "go.helvionics.tech/soc/mcu/st/stm32/reg"
 )
 
 type timerInfo struct {
@@ -47,7 +49,7 @@ var (
 	tickCount volatile.Register64
 
 	// The timer used for counting ticks
-	tickTimer *TIM
+	tickTimer TIM
 
 	// The max counter value (fractional part)
 	countMax uint32
@@ -85,7 +87,12 @@ func platformTicks() uint64 {
 // --  Ticks  ---
 //
 
-// Enable the timer used to count ticks.
+// SetTickTimer selects the timer that drives the runtime clock and sleeps. The
+// application must not use that timer for anything else.
+// Must be called from platformInit0 before InitPlatform0.
+//
+// It takes the register block and not a *TIM, because platformInit0 runs before
+// package initializers and a board's TIM variables may not be set yet.
 //
 // For precise sleeps use a timer with at least one OutputCompare
 // channel otherwise minimum reliable sleep resolution is bounded
@@ -93,8 +100,15 @@ func platformTicks() uint64 {
 //
 // Typically avoid TIM6 / TIM7 as they often do not include an
 // output comparator.
-func initTickTimer(tim *TIM) {
-	tickTimer = tim
+//
+//go:noheap
+func SetTickTimer(dev *stm32.TIM_Type) { tickTimer.Device = dev }
+
+// initTickTimer enables the timer used to count ticks.
+func initTickTimer() {
+	if tickTimer.Device == nil {
+		panic("stm32: SetTickTimer not called")
+	}
 	tickTimer.Configure(PWMConfig{Period: TICK_INTR_PERIOD_NS})
 
 	countMax = tickTimer.Top()
@@ -117,7 +131,7 @@ func platformSleep(d uint64) {
 	//
 	// The scheduler will call again if there is nothing to do and a further
 	// sleep is required.
-	if hasScheduler {
+	if console.HasScheduler {
 		timerSleep(uint64(d))
 		return
 	}

@@ -1,12 +1,16 @@
+/* A board sets its flash size with --defsym=__flash_size, and provides the
+ * FlexSPI configuration block of its flash chip in section .flash_config. */
 MEMORY
 {
   ITCM      (rwx): ORIGIN = 0x00000000, LENGTH = 0x00080000 /*  512 Kib */
   DTCM      (rwx): ORIGIN = 0x20000000, LENGTH = 0x00080000 /*  512 Kib */
   RAM       (rwx): ORIGIN = 0x20200000, LENGTH = 0x0007F000 /*  512 KiB minus 4 KiB reserved for USB DMA descriptors/buffers */
-  FLASH      (rx): ORIGIN = 0x60000000, LENGTH = 0x001FFFF0 /* 1984 Kib */
+  FLASH      (rx): ORIGIN = 0x60000000, LENGTH = __flash_size - 16
 }
 
 ENTRY(Reset_Handler);
+
+ASSERT(DEFINED(__flash_config), "the board has no .flash_config section with __flash_config")
 
 _stack_size = 4K;
 

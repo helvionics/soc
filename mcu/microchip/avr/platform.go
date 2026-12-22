@@ -10,7 +10,7 @@ import (
 	"unsafe"
 
 	"go.helvionics.tech/soc/hal"
-	"go.helvionics.tech/soc/internal/console"
+	"go.helvionics.tech/soc/hal/console"
 	avr "go.helvionics.tech/soc/mcu/microchip/avr/reg"
 )
 
@@ -28,20 +28,13 @@ func HALDeepSleep() hal.DeepSleep { return nil }
 func PSRAM() []byte               { return nil }
 func InitUSB()                    {}
 
-func boardInit0()
-func boardInit1()
-
-//go:linkname platformInit0 runtime.platformInit0
+// InitPlatform0 initializes the AVR monotonic timer and enables global interrupts.
+// Must be called from the board's runtime.platformInit0 before heap init.
+//
 //go:noheap
-func platformInit0() {
-	boardInit0()
+func InitPlatform0() {
 	initMonotonicTimer()
 	devavr.SEI()
-}
-
-//go:linkname platformInit1 runtime.platformInit1
-func platformInit1() {
-	boardInit1()
 }
 
 var (

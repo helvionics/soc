@@ -8,11 +8,6 @@ import (
 	"unsafe"
 )
 
-var (
-	I2C0 = &I2C{Bus: esp.I2C0, funcSCL: 29, funcSDA: 30}
-	I2C1 = &I2C{Bus: esp.I2C1, funcSCL: 95, funcSDA: 96}
-)
-
 type I2C struct {
 	Bus              *esp.I2C_Type
 	funcSCL, funcSDA uint32
@@ -34,11 +29,11 @@ func (i2c *I2C) Configure(config I2CConfig) error {
 	if config.Frequency == 0 {
 		config.Frequency = 400 * KHz
 	}
-	if config.SCL == 0 {
-		config.SCL = SCL_PIN
-	}
-	if config.SDA == 0 {
-		config.SDA = SDA_PIN
+	switch i2c.Bus {
+	case esp.I2C0:
+		i2c.funcSCL, i2c.funcSDA = 29, 30
+	case esp.I2C1:
+		i2c.funcSCL, i2c.funcSDA = 95, 96
 	}
 	i2c.config = config
 

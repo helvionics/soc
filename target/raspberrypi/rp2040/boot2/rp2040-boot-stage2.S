@@ -9,9 +9,9 @@
 // CircuitPython source is here:
 //   https://github.com/adafruit/circuitpython/blob/main/ports/raspberrypi/stage2.c.jinja
 //
-// This file cannot be assembled directly, instead assemble the board-specific file
-// (such as pico-boot-stage2.S) which defines the parameters specific to the flash
-// chip included on that board.
+// A board uses this file by inheriting this directory's target.json next to the
+// rp2040 target. It defines the parameters of its flash chip (BOARD_CMD_READ and
+// the other BOARD_ macros) with -D in cflags.
 //
 // Care has been taken to preserve ordering and it has been verified the generated
 // binary is byte-for-byte identical to the reference code binary when assembled for

@@ -91,7 +91,7 @@ type i2sGDMA struct {
 	inConf0, inLink, inPeriSel, inIntEna, inIntClr, inIntSt, inEOFAddr        *volatile.Register32
 }
 
-var I2S0 = I2S{Bus: esp.I2S0}
+var activeI2S *I2S
 
 var (
 	errI2SPins        = errors.New("i2s: missing pin")
@@ -101,6 +101,7 @@ var (
 
 // Configure sets up the I2S peripheral and starts it.
 func (i2s *I2S) Configure(config I2SConfig) error {
+	activeI2S = i2s
 	if i2s.configured {
 		i2s.stop()
 		i2s.configured = false

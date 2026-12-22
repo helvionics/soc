@@ -7,13 +7,18 @@ import (
 	"runtime/interrupt"
 )
 
-// PSRAMCSPin is the QMI CS1n pin wired to external PSRAM (default GPIO47).
-var PSRAMCSPin Pin = 47
+var psramCSPin = NoPin
 
-// InitPSRAM maps the PSRAM on PSRAMCSPin into QMI window 1. It returns false
-// if no chip answers. It must run after clocks.init, as the timing assumes cpuFreq.
+// SetPSRAMCSPin sets the QMI CS1n pin that is wired to the external PSRAM.
+// Must be called from platformInit0 before InitPlatform0.
+//
+//go:noheap
+func SetPSRAMCSPin(pin Pin) { psramCSPin = pin }
+
+// InitPSRAM maps the PSRAM on the SetPSRAMCSPin pin into QMI window 1. It
+// returns false if no chip answers. It must run after clocks.init, as the timing assumes cpuFreq.
 func InitPSRAM() bool {
-	PSRAMCSPin.setFunc(fnQMI)
+	psramCSPin.setFunc(fnQMI)
 	state := interrupt.Disable()
 	ok := psramSetup()
 	interrupt.Restore(state)

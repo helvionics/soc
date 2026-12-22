@@ -1,4 +1,4 @@
-//go:build soc.avr && (soc.atmega328p || atmega328pb)
+//go:build soc.avr && soc.atmega328p
 
 package avr
 
@@ -16,11 +16,12 @@ type PWM struct {
 	num uint8
 }
 
-var (
-	Timer0 = PWM{0} // 8 bit timer for PD5 and PD6
-	Timer1 = PWM{1} // 16 bit timer for PB1 and PB2
-	Timer2 = PWM{2} // 8 bit timer for PB3 and PD3
-)
+// NewPWM returns the driver for the given timer:
+//
+//   - 0: 8 bit timer for PD5 and PD6
+//   - 1: 16 bit timer for PB1 and PB2
+//   - 2: 8 bit timer for PB3 and PD3
+func NewPWM(timer uint8) PWM { return PWM{num: timer} }
 
 // Configure enables and configures this PWM.
 //

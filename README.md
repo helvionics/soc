@@ -7,8 +7,9 @@ Out-of-tree TinyGo SoC support packages built on the opt-in `platformhooks` runt
 | Package | Description |
 | :--- | :--- |
 | `hal` | Chip-agnostic hardware interfaces (`Console`, `InputPin`, `BlockDevice`, `I2C`, `SPI`, `Watchdog`, `DeepSleep`, `ResetCause`). |
+| `hal/console` | Chip-agnostic runtime console binder (`putchar`/`getchar`/`buffered`), `Null` console sink, and scheduler-aware yield helpers. |
 | `hal/usb` | Generic USB device stack (descriptors, CDC, HID keyboard/mouse, MSC, MIDI) behind `usb.Controller`. |
-| `internal/{ringbuf,console}` | Shared lock-free RX ring buffer, `Null` console sink, and scheduler-aware yield helpers. |
+| `internal/ringbuf` | Shared lock-free RX ring buffer for SoC UART drivers. |
 | `mcu/raspberrypi/rp2` | RP2040, RP2350A, and RP2350B drivers, `reg/`, `deepsleep/`, `watchdog/`, multicore (`scheduler.cores`), flash-safe, `soc.psram`, USB controller, and `-serial={usb,uart,none}` console. Targets: `target/raspberrypi/{rp2040,rp2350}`. |
 | `mcu/espressif/esp32` | ESP32, S3, C3, C5, C6, H2, and P4 drivers, `reg/`, `deepsleep/`, `watchdog/`, multicore (`esp32`, `esp32s3`, `esp32p4`), ESP32-S3 USB-OTG and Octal PSRAM (`soc.psram`), and `-serial={usb,uart,none}` console. Targets: `target/espressif/<chip>`. |
 | `mcu/nordic/nrf52` | Baremetal nRF52832, nRF52833, and nRF52840 drivers, `reg/`, 32.768 kHz RTC timer hooks, `deepsleep/`, `watchdog/`, nRF52840 USBD controller (`soc/hal/usb`), hardware RNG, and `-serial={usb,uart,none}` console. Targets: `target/nordic/{nrf52832,nrf52833,nrf52840}`. |
@@ -25,7 +26,6 @@ SoC targets are inherited by board packages via `pkg:` target resolution:
 ```json
 {
     "inherits": ["pkg:go.helvionics.tech/soc/target/raspberrypi/rp2350"],
-    "build-tags": ["soc.defaultplatform"],
     "boardpackage": "go.helvionics.tech/board/pimoroni/tiny-2350"
 }
 ```
@@ -43,7 +43,6 @@ Requires a TinyGo compiler with `platformhooks` support ([github.com/helvionics/
 
 ### SoC & Board Tags
 - `soc.<chip>`: Selects chip-specific registers and drivers (e.g., `soc.rp2040`, `soc.rp2350`, `soc.esp32s3`, `soc.esp32c3`, ...).
-- `soc.defaultplatform`: Uses the SoC's default `platformInit0`/`platformInit1` calling `boardInit0`/`boardInit1`.
 - `soc.psram`: Enables out-of-tree external PSRAM support (replaces in-tree `machine.psram`).
 - `usbotg`: Enables full USB-OTG device mode on ESP32-S3 (`-tags=usbotg`).
 - `serial.usb` / `serial.uart` / `serial.none`: Selected automatically via `-serial=`.

@@ -49,19 +49,10 @@ func platformExit(code int) {
 	returnToUBoot(code)
 }
 
-func boardInit0()
-func boardInit1()
-
-//go:linkname platformInit0 runtime.platformInit0
+// InitPlatform0 performs pre-heap BCM initialization (no-op; U-Boot initializes clocks).
+//
 //go:noheap
-func platformInit0() {
-	boardInit0()
-}
-
-//go:linkname platformInit1 runtime.platformInit1
-func platformInit1() {
-	boardInit1()
-}
+func InitPlatform0() {}
 
 func HALFlash() hal.BlockDevice       { return nil }
 func FlashDataStart() uintptr         { return 0 }
@@ -75,3 +66,20 @@ func HALDeepSleep() hal.DeepSleep     { return nil }
 func PSRAM() []byte                   { return nil }
 func InitUSB()                        {}
 func HALDefaultI2C() (hal.I2C, error) { return nil, errNotSupported }
+
+type crlfConsole struct {
+	hal.Console
+}
+
+func (c crlfConsole) WriteByte(b byte) error {
+	if b == '\n' {
+		_ = c.Console.WriteByte('\r')
+	}
+	return c.Console.WriteByte(b)
+}
+
+// CRLFConsole wraps a hal.Console so '\n' emits "\r\n", matching U-Boot serial
+// console expectations on Raspberry Pi boards.
+func CRLFConsole(c hal.Console) hal.Console {
+	return crlfConsole{Console: c}
+}

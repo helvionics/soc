@@ -80,7 +80,7 @@ type FDCAN struct {
 	TxAltFuncSelect uint8
 	RxAltFuncSelect uint8
 	Interrupt       interrupt.Interrupt
-	instance        uint8
+	Instance        uint8
 }
 
 // FDCANTransferRate represents CAN bus transfer rates
@@ -510,7 +510,7 @@ func (can *FDCAN) SetInterrupt(ie uint32, callback func(*FDCAN)) error {
 
 	can.Bus.IE.SetBits(ie)
 
-	idx := can.instance
+	idx := can.Instance
 	fdcanInstances[idx] = can
 
 	for i := uint(0); i < 32; i++ {

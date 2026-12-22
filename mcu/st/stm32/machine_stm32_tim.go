@@ -26,23 +26,47 @@ type TimerChannel struct {
 }
 
 type TIM struct {
-	EnableRegister *volatile.Register32
-	EnableFlag     uint32
-	Device         *stm32.TIM_Type
-	Channels       [4]TimerChannel
-	UpInterrupt    interrupt.Interrupt
-	OCInterrupt    interrupt.Interrupt
+	Device      *stm32.TIM_Type
+	Channels    [4]TimerChannel
+	UpInterrupt interrupt.Interrupt
+	OCInterrupt interrupt.Interrupt
 
 	wraparoundCallback TimerCallback
 	channelCallbacks   [4]ChannelCallback
+}
 
-	busFreq uint64
+// timSlot binds a hardware timer's interrupt vector to the TIM instance that
+// enabled it. Instances are created by the board, but interrupt.New needs a
+// handler that is known at compile time.
+type timSlot struct {
+	owner *TIM
+}
+
+var (
+	tim1Slot, tim2Slot, tim3Slot, tim4Slot, tim5Slot, tim6Slot    timSlot
+	tim7Slot, tim8Slot, tim9Slot, tim10Slot, tim11Slot, tim12Slot timSlot
+	tim13Slot, tim14Slot, tim15Slot, tim16Slot, tim17Slot         timSlot
+)
+
+// The owner is nil when another timer that shares the vector raised the interrupt.
+
+func (s *timSlot) handleUPInterrupt(intr interrupt.Interrupt) {
+	if s.owner != nil {
+		s.owner.handleUPInterrupt(intr)
+	}
+}
+
+func (s *timSlot) handleOCInterrupt(intr interrupt.Interrupt) {
+	if s.owner != nil {
+		s.owner.handleOCInterrupt(intr)
+	}
 }
 
 // Configure enables and configures this PWM.
 func (t *TIM) Configure(config PWMConfig) error {
 	// Enable device
-	t.EnableRegister.SetBits(t.EnableFlag)
+	enable, flag, _ := timerClock(t.Device)
+	enable.SetBits(flag)
 
 	err := t.setPeriod(config.Period, true)
 	if err != nil {
@@ -154,7 +178,8 @@ func (t *TIM) setPeriod(period uint64, updatePrescaler bool) error {
 	if period == 0 {
 		top = ARR_MAX
 	} else {
-		top = (period / 1000) * (t.busFreq / 1000) / 1000
+		_, _, busFreq := timerClock(t.Device)
+		top = (period / 1000) * (busFreq / 1000) / 1000
 	}
 
 	var psc uint64

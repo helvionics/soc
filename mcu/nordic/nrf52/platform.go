@@ -12,11 +12,11 @@ import (
 )
 
 // HasLowFrequencyCrystal controls whether LFCLK uses the external 32.768 kHz
-// crystal (set by boardInit0 via SetHasLowFrequencyCrystal).
+// crystal (set from platformInit0 via SetHasLowFrequencyCrystal).
 var hasLFXtal bool
 
 // SetHasLowFrequencyCrystal selects the external 32.768 kHz crystal for LFCLK.
-// Must be called from boardInit0 before LFCLK starts.
+// Must be called from platformInit0 before InitPlatform0 starts LFCLK.
 //
 //go:noheap
 func SetHasLowFrequencyCrystal(enable bool) {
@@ -32,24 +32,18 @@ func CPUReset() { arm.SystemReset() }
 //go:linkname systemInit SystemInit
 func systemInit()
 
-func boardInit0()
-func boardInit1()
-
-//go:linkname platformInit0 runtime.platformInit0
+// InitPlatform0 disables FPU (if present), runs SystemInit, and starts LFCLK and RTC1.
+// Call SetHasLowFrequencyCrystal(true) beforehand if the board has an external 32.768 kHz crystal.
+// Must be called from the board's runtime.platformInit0 before heap init.
+//
 //go:noheap
-func platformInit0() {
+func InitPlatform0() {
 	if nrf.FPUPresent {
 		arm.SCB.CPACR.Set(0) // disable FPU if it is enabled
 	}
 	systemInit()
-	boardInit0()
 	initLFCLK()
 	initRTC()
-}
-
-//go:linkname platformInit1 runtime.platformInit1
-func platformInit1() {
-	boardInit1()
 }
 
 //go:noheap

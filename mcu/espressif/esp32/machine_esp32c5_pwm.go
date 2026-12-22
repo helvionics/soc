@@ -17,12 +17,10 @@ const LEDC_LS_SIG_OUT0_IDX = 0
 
 const ledcChannelsC5 = 6
 
-var (
-	PWM0 = &LEDCPWM{SigOutBase: LEDC_LS_SIG_OUT0_IDX, NumChannels: ledcChannelsC5, timerNum: 0}
-	PWM1 = &LEDCPWM{SigOutBase: LEDC_LS_SIG_OUT0_IDX, NumChannels: ledcChannelsC5, timerNum: 1}
-	PWM2 = &LEDCPWM{SigOutBase: LEDC_LS_SIG_OUT0_IDX, NumChannels: ledcChannelsC5, timerNum: 2}
-	PWM3 = &LEDCPWM{SigOutBase: LEDC_LS_SIG_OUT0_IDX, NumChannels: ledcChannelsC5, timerNum: 3}
-)
+// NewLEDCPWM returns a LEDC PWM controller for timerNum (0..3).
+func NewLEDCPWM(timerNum uint8) *LEDCPWM {
+	return &LEDCPWM{SigOutBase: LEDC_LS_SIG_OUT0_IDX, NumChannels: ledcChannelsC5, timerNum: timerNum}
+}
 
 // ledcGammaRAM is LEDC_GAMMA_RAM in ESP-IDF soc/esp32c5/ld/esp32c5.peripherals.ld.
 // Each channel has 16 entries of 4 bytes.

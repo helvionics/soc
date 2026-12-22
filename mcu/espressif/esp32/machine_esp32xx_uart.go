@@ -11,10 +11,10 @@ import (
 type UART struct {
 	Bus                  *esp.UART_Type
 	Buffer               *RingBuffer
+	Interrupt            interrupt.Interrupt
 	ParityErrorDetected  bool // set when parity error detected
 	DataErrorDetected    bool // set when data corruption detected
 	DataOverflowDetected bool // set when data overflow detected in UART FIFO buffer or RingBuffer
-	interrupt            interrupt.Interrupt
 }
 
 const (
@@ -35,19 +35,7 @@ const (
 	uartCoreClocks = esp.UART_CLK_CONF_TX_SCLK_EN | esp.UART_CLK_CONF_TX_SCLK_EN<<1
 )
 
-func init() {
-	UART0.interrupt = interrupt.New(cpuInterruptFromUART0, _UART0.serveInterrupt)
-	UART1.interrupt = interrupt.New(cpuInterruptFromUART1, _UART1.serveInterrupt)
-}
-
 var (
-	DefaultUART = UART0
-
-	UART0  = &_UART0
-	_UART0 = UART{Bus: esp.UART0, Buffer: NewRingBuffer()}
-	UART1  = &_UART1
-	_UART1 = UART{Bus: esp.UART1, Buffer: NewRingBuffer()}
-
 	errSamePins         = errors.New("UART: invalid pin combination")
 	errWrongUART        = errors.New("UART: unsupported UARTn")
 	errWrongBitSize     = errors.New("UART: invalid data size")
@@ -58,9 +46,8 @@ func (uart *UART) Configure(config UARTConfig) error {
 	if config.BaudRate == 0 {
 		config.BaudRate = 115200
 	}
-	if uart.Bus == esp.UART0 && config.TX == 0 && config.RX == 0 {
-		config.TX = UART0_TX_PIN
-		config.RX = UART0_RX_PIN
+	if uart.Buffer == nil {
+		uart.Buffer = NewRingBuffer()
 	}
 	if config.TX == config.RX {
 		return errSamePins
@@ -154,7 +141,7 @@ func (uart *UART) configureInterrupt(regs registerSet) {
 	uart.Bus.INT_ENA.ClearBits(0x0ffff)
 
 	regs.interruptMapReg.Set(regs.cpuInterrupt)
-	uart.interrupt.Enable()
+	uart.Interrupt.Enable()
 }
 
 func (uart *UART) enableTransmitter() {
@@ -174,7 +161,8 @@ func (uart *UART) enableReceiver() {
 	uart.Bus.SetINT_ENA_RXFIFO_OVF(1)
 }
 
-func (uart *UART) serveInterrupt(interrupt.Interrupt) {
+// HandleInterrupt should be called from the UART interrupt handler.
+func (uart *UART) HandleInterrupt(interrupt.Interrupt) {
 	// get interrupt status
 	interruptFlag := uart.Bus.INT_ST.Get()
 	if (interruptFlag & uartInterrupts) == 0 {

@@ -25,9 +25,6 @@ var (
 	interruptPending volatile.Register8
 )
 
-func boardInit0()
-func boardInit1()
-
 //go:linkname platformInterruptIn runtime/interrupt.platformInterruptIn
 func platformInterruptIn() bool {
 	return interruptDepth[clicCurrentCPU()&1] != 0

@@ -1,4 +1,4 @@
-//go:build soc.nrf51_unused || soc.nrf52832
+//go:build soc.nrf52832
 
 package nrf52
 
@@ -9,12 +9,6 @@ type I2C struct {
 	Bus  *nrf.TWI_Type
 	mode I2CMode
 }
-
-// There are 2 I2C interfaces on the NRF.
-var (
-	I2C0 = &I2C{Bus: nrf.TWI0}
-	I2C1 = &I2C{Bus: nrf.TWI1}
-)
 
 func (i2c *I2C) enableAsController() {
 	i2c.Bus.ENABLE.Set(nrf.TWI_ENABLE_ENABLE_Enabled)

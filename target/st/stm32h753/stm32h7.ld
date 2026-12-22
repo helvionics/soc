@@ -9,7 +9,7 @@ MEMORY
  * D2 SRAM (0x30000000, 288K on H753) and D3 SRAM (0x38000000, 64K) are not
  * mapped here and unused by the runtime. If a future driver places DMA
  * buffers there, add MPU regions for them in initMPU()
- * (src/runtime/runtime_stm32h7_mpu.go) — they currently fall through to the
+ * (mcu/st/stm32/platform_clk_h7_mpu.go) — they currently fall through to the
  * default privileged WBWA map, so cache maintenance via DCacheClean/
  * DCacheInvalidate/DCacheFlush would silently miss those addresses.
  */

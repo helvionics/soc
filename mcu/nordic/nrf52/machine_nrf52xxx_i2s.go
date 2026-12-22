@@ -47,7 +47,7 @@ const (
 	i2sBufferCount = 4
 )
 
-var I2S0 = I2S{Bus: nrf.I2S}
+var activeI2S *I2S
 
 var (
 	errI2SPins        = errors.New("i2s: missing pin")
@@ -133,8 +133,11 @@ func (i2s *I2S) Configure(config I2SConfig) error {
 	}
 	i2s.Bus.RXTXD.MAXCNT.Set(i2sBufferWords)
 
+	activeI2S = i2s
 	intr := interrupt.New(nrf.IRQ_I2S, func(interrupt.Interrupt) {
-		I2S0.handleInterrupt()
+		if activeI2S != nil {
+			activeI2S.handleInterrupt()
+		}
 	})
 	intr.SetPriority(0xc0) // low priority
 	intr.Enable()

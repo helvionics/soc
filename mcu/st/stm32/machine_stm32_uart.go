@@ -37,10 +37,8 @@ func (uart *UART) Configure(config UARTConfig) {
 		config.BaudRate = 115200
 	}
 
-	// Set the GPIO pins to defaults if they're not set
-	if config.TX == 0 && config.RX == 0 {
-		config.TX = UART_TX_PIN
-		config.RX = UART_RX_PIN
+	if uart.Buffer == nil {
+		uart.Buffer = NewRingBuffer()
 	}
 
 	// STM32 families have different, but compatible, registers for
@@ -67,9 +65,9 @@ func (uart *UART) Configure(config UARTConfig) {
 	uart.Interrupt.Enable()
 }
 
-// handleInterrupt should be called from the appropriate interrupt handler for
+// HandleInterrupt should be called from the appropriate interrupt handler for
 // this UART instance.
-func (uart *UART) handleInterrupt(interrupt.Interrupt) {
+func (uart *UART) HandleInterrupt(interrupt.Interrupt) {
 	s := uart.statusReg.Get()
 
 	// Only read data when RXNE/RXFNE (bit 5) is set. On all STM32 families,

@@ -8,33 +8,10 @@ import (
 	"runtime/volatile"
 )
 
-// Always use UART0 as the serial output.
-var DefaultUART = UART0
-
-// UART
-var (
-	// UART0 is the hardware serial port on the AVR.
-	UART0  = &_UART0
-	_UART0 = UART{
-		Buffer: NewRingBuffer(),
-
-		dataReg:    avr.UDR0,
-		baudRegH:   avr.UBRR0H,
-		baudRegL:   avr.UBRR0L,
-		statusRegA: avr.UCSR0A,
-		statusRegB: avr.UCSR0B,
-		statusRegC: avr.UCSR0C,
-	}
-)
-
-func init() {
-	UART0.interrupt = interrupt.New(irq_USART0_RX, _UART0.handleInterrupt)
-}
-
 // UART on the AVR.
 type UART struct {
 	Buffer    *RingBuffer
-	interrupt interrupt.Interrupt
+	Interrupt interrupt.Interrupt
 
 	dataReg  *volatile.Register8
 	baudRegH *volatile.Register8
@@ -45,10 +22,34 @@ type UART struct {
 	statusRegC *volatile.Register8
 }
 
+// NewUART0 returns a statically-initialized UART0 peripheral for ATmega.
+func NewUART0() UART {
+	return UART{
+		Buffer:     NewRingBuffer(),
+		dataReg:    avr.UDR0,
+		baudRegH:   avr.UBRR0H,
+		baudRegL:   avr.UBRR0L,
+		statusRegA: avr.UCSR0A,
+		statusRegB: avr.UCSR0B,
+		statusRegC: avr.UCSR0C,
+	}
+}
+
 // Configure the UART on the AVR. Defaults to 9600 baud on Arduino.
 func (uart *UART) Configure(config UARTConfig) {
 	if config.BaudRate == 0 {
 		config.BaudRate = 9600
+	}
+	if uart.Buffer == nil {
+		uart.Buffer = NewRingBuffer()
+	}
+	if uart.dataReg == nil {
+		uart.dataReg = avr.UDR0
+		uart.baudRegH = avr.UBRR0H
+		uart.baudRegL = avr.UBRR0L
+		uart.statusRegA = avr.UCSR0A
+		uart.statusRegB = avr.UCSR0B
+		uart.statusRegC = avr.UCSR0C
 	}
 
 	// Prescale formula for u2x mode from AVR MiniCore source code.
@@ -67,14 +68,15 @@ func (uart *UART) Configure(config UARTConfig) {
 	uart.baudRegL.Set(uint8(ps & 0xff))
 
 	// enable RX, TX and RX interrupt
-	uart.interrupt.Enable()
+	uart.Interrupt.Enable()
 	uart.statusRegB.Set(avr.UCSR0B_RXEN0 | avr.UCSR0B_TXEN0 | avr.UCSR0B_RXCIE0)
 
 	// 8-bits data
 	uart.statusRegC.Set(avr.UCSR0C_UCSZ01 | avr.UCSR0C_UCSZ00)
 }
 
-func (uart *UART) handleInterrupt(intr interrupt.Interrupt) {
+// HandleInterrupt should be called from the USART RX interrupt handler.
+func (uart *UART) HandleInterrupt(intr interrupt.Interrupt) {
 	// Read register to clear it.
 	data := uart.dataReg.Get()
 

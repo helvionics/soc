@@ -47,14 +47,18 @@ type SPI struct {
 	busID uint8
 }
 
-var (
-	SPI0 = &SPI{Bus: esp.SPI2, busID: 2} // Primary SPI (FSPI)
-	SPI1 = &SPI{Bus: esp.SPI3, busID: 3} // Secondary SPI (HSPI)
-)
-
 // Configure and make the SPI peripheral ready to use.
 // Implementation following ESP-IDF HAL with GPIO Matrix routing
 func (spi *SPI) Configure(config SPIConfig) error {
+	if spi.busID == 0 {
+		switch spi.Bus {
+		case esp.SPI2:
+			spi.busID = 2
+		case esp.SPI3:
+			spi.busID = 3
+		}
+	}
+
 	// Set default
 	if config.Frequency == 0 {
 		config.Frequency = SPI_DEFAULT_FREQUENCY
@@ -64,30 +68,6 @@ func (spi *SPI) Configure(config SPIConfig) error {
 	// does not accidentally configure GPIO0 as the chip select output.
 	if config.CS == 0 {
 		config.CS = NoPin
-	}
-
-	switch spi.busID {
-	case 2: // SPI2 (FSPI)
-		if config.SCK == 0 {
-			config.SCK = SPI1_SCK_PIN
-		}
-		if config.SDO == 0 {
-			config.SDO = SPI1_MOSI_PIN
-		}
-		if config.SDI == 0 {
-			config.SDI = SPI1_MISO_PIN
-		}
-	case 3: // SPI3 (HSPI)
-		if config.SCK == 0 {
-			config.SCK = SPI2_SCK_PIN
-		}
-		if config.SDO == 0 {
-			config.SDO = SPI2_MOSI_PIN
-		}
-		if config.SDI == 0 {
-			config.SDI = SPI2_MISO_PIN
-		}
-	default:
 	}
 
 	// Get GPIO Matrix signal indices for this SPI bus

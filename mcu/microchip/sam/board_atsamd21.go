@@ -1,4 +1,4 @@
-//go:build (soc.sam && soc.atsamd21) || arduino_nano33 || circuitplay_express
+//go:build soc.sam && soc.atsamd21
 
 package sam
 

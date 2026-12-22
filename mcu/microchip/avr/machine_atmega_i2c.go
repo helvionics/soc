@@ -26,21 +26,23 @@ type I2C struct {
 	scl Pin
 }
 
-// I2C0 is the TWI peripheral. The atmega328pb also has I2C1.
-var I2C0 = &I2C{
-	srReg: avr.TWSR,
-	brReg: avr.TWBR,
-	crReg: avr.TWCR,
-	drReg: avr.TWDR,
-	srPS0: avr.TWSR_TWPS0,
-	srPS1: avr.TWSR_TWPS1,
-	crEN:  avr.TWCR_TWEN,
-	crINT: avr.TWCR_TWINT,
-	crSTO: avr.TWCR_TWSTO,
-	crEA:  avr.TWCR_TWEA,
-	crSTA: avr.TWCR_TWSTA,
-	sda:   twi0SDA,
-	scl:   twi0SCL,
+// NewI2C0 returns a statically-initialized TWI (I2C0) peripheral for ATmega.
+func NewI2C0() *I2C {
+	return &I2C{
+		srReg: avr.TWSR,
+		brReg: avr.TWBR,
+		crReg: avr.TWCR,
+		drReg: avr.TWDR,
+		srPS0: avr.TWSR_TWPS0,
+		srPS1: avr.TWSR_TWPS1,
+		crEN:  avr.TWCR_TWEN,
+		crINT: avr.TWCR_TWINT,
+		crSTO: avr.TWCR_TWSTO,
+		crEA:  avr.TWCR_TWEA,
+		crSTA: avr.TWCR_TWSTA,
+		sda:   twi0SDA,
+		scl:   twi0SCL,
+	}
 }
 
 // I2CConfig is used to store config info for I2C.
@@ -50,6 +52,21 @@ type I2CConfig struct {
 
 // Configure is intended to setup the I2C interface.
 func (i2c *I2C) Configure(config I2CConfig) error {
+	if i2c.srReg == nil {
+		i2c.srReg = avr.TWSR
+		i2c.brReg = avr.TWBR
+		i2c.crReg = avr.TWCR
+		i2c.drReg = avr.TWDR
+		i2c.srPS0 = avr.TWSR_TWPS0
+		i2c.srPS1 = avr.TWSR_TWPS1
+		i2c.crEN = avr.TWCR_TWEN
+		i2c.crINT = avr.TWCR_TWINT
+		i2c.crSTO = avr.TWCR_TWSTO
+		i2c.crEA = avr.TWCR_TWEA
+		i2c.crSTA = avr.TWCR_TWSTA
+		i2c.sda = twi0SDA
+		i2c.scl = twi0SCL
+	}
 	// Default I2C bus speed is 100 kHz.
 	if config.Frequency == 0 {
 		config.Frequency = 100 * KHz

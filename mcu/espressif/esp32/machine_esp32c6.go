@@ -18,8 +18,8 @@ const cpuInterruptFromPin = 6
 // CPU interrupts 3, 4 and 7 are bound to the CLINT and cannot be used.
 // See ESP-IDF esp_hw_support/port/esp32c6/esp_cpu_intr.c.
 const (
-	cpuInterruptFromUART0 = 13
-	cpuInterruptFromUART1 = 14
+	CPUInterruptFromUART0 = 13
+	CPUInterruptFromUART1 = 14
 )
 
 // CPUFrequency returns the current CPU frequency of the chip.
@@ -177,13 +177,13 @@ func busFor(bus *esp.UART_Type) registerSet {
 	switch bus {
 	case esp.UART0:
 		return registerSet{
-			cpuInterrupt:     cpuInterruptFromUART0,
+			cpuInterrupt:     CPUInterruptFromUART0,
 			interruptMapReg:  &esp.INTERRUPT_CORE0.CORE_0_INTR_MAP[esp.IRQ_UART0],
 			gpioMatrixSignal: 6,
 		}
 	case esp.UART1:
 		return registerSet{
-			cpuInterrupt:     cpuInterruptFromUART1,
+			cpuInterrupt:     CPUInterruptFromUART1,
 			interruptMapReg:  &esp.INTERRUPT_CORE0.CORE_0_INTR_MAP[esp.IRQ_UART1],
 			gpioMatrixSignal: 9,
 		}

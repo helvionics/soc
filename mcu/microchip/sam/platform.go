@@ -21,19 +21,12 @@ func CPUReset() { arm.SystemReset() }
 // HALDeepSleep returns nil (no upstream deep sleep driver for SAMD).
 func HALDeepSleep() hal.DeepSleep { return nil }
 
-func boardInit0()
-func boardInit1()
-
-//go:linkname platformInit0 runtime.platformInit0
+// InitPlatform0 initializes SAMD clocks and RTC.
+// Must be called from the board's runtime.platformInit0 before heap init.
+//
 //go:noheap
-func platformInit0() {
-	boardInit0()
+func InitPlatform0() {
 	initPlatformChip()
-}
-
-//go:linkname platformInit1 runtime.platformInit1
-func platformInit1() {
-	boardInit1()
 }
 
 //go:linkname platformTickNS runtime.platformTickNS

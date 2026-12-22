@@ -13,11 +13,9 @@
     "uf2-family-id": "0xe48bff59",
     "extra-files": ["rp2350.s", "embedded_block.s"],
     "ldflags": [
-        "--defsym=__flash_size=2M",
         "--defsym=__num_cores=2"
     ],
     "linkerscript": "rp2350.ld",
-    "openocd-interface": "picoprobe",
     "openocd-transport": "swd",
     "openocd-target": "rp2350"
 }

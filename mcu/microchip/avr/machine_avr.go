@@ -1,5 +1,4 @@
-//go:build soc.avr && !avrtiny
-
+//go:build soc.avr
 package avr
 
 import (

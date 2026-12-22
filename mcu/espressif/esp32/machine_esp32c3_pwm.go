@@ -16,12 +16,10 @@ const (
 
 const ledcChannelsC3 = 6
 
-var (
-	PWM0 = &LEDCPWM{SigOutBase: LEDC_LS_SIG_OUT0_IDX, NumChannels: ledcChannelsC3, timerNum: 0}
-	PWM1 = &LEDCPWM{SigOutBase: LEDC_LS_SIG_OUT0_IDX, NumChannels: ledcChannelsC3, timerNum: 1}
-	PWM2 = &LEDCPWM{SigOutBase: LEDC_LS_SIG_OUT0_IDX, NumChannels: ledcChannelsC3, timerNum: 2}
-	PWM3 = &LEDCPWM{SigOutBase: LEDC_LS_SIG_OUT0_IDX, NumChannels: ledcChannelsC3, timerNum: 3}
-)
+// NewLEDCPWM returns a LEDC PWM controller for timerNum (0..3).
+func NewLEDCPWM(timerNum uint8) *LEDCPWM {
+	return &LEDCPWM{SigOutBase: LEDC_LS_SIG_OUT0_IDX, NumChannels: ledcChannelsC3, timerNum: timerNum}
+}
 
 // chanDisable stops a channel from driving its pin.
 func chanDisable(ch uint8) {

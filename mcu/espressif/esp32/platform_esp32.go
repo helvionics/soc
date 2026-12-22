@@ -15,9 +15,11 @@ const (
 	timerConfig  = esp.TIMG_T_CONFIG_EN | esp.TIMG_T_CONFIG_INCREASE | timerDivider<<esp.TIMG_T_CONFIG_DIVIDER_Pos
 )
 
-//go:linkname platformInit0 runtime.platformInit0
+// InitPlatform0 disables watchdogs, configures clocks/timers/interrupts, and starts PSRAM.
+// Must be called from the board's runtime.platformInit0 before heap init.
+//
 //go:noheap
-func platformInit0() {
+func InitPlatform0() {
 	esp.RTC_CNTL.WDTWPROTECT.Set(0x050D83AA1)
 	esp.RTC_CNTL.WDTCONFIG0.Set(0)
 	esp.TIMG0.WDTWPROTECT.Set(0x50D83AA1)
@@ -33,7 +35,6 @@ func platformInit0() {
 	interruptInit()
 	initTimerInterruptESP32()
 	startPSRAM()
-	boardInit0()
 }
 
 // FlushSerial is a no-op on ESP32 (UART console has no USB FIFO to flush).

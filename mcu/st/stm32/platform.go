@@ -4,7 +4,6 @@ package stm32
 
 import (
 	"device/arm"
-	_ "unsafe"
 )
 
 // PSRAM returns nil on STM32.
@@ -13,17 +12,10 @@ func PSRAM() []byte { return nil }
 // CPUReset performs a Cortex-M system reset.
 func CPUReset() { arm.SystemReset() }
 
-func boardInit0()
-func boardInit1()
-
-//go:linkname platformInit0 runtime.platformInit0
+// InitPlatform0 initializes chip clocks, timers, and flash wait states.
+// Must be called from the board's runtime.platformInit0 before heap init.
+//
 //go:noheap
-func platformInit0() {
-	boardInit0()
+func InitPlatform0() {
 	initPlatformChip()
-}
-
-//go:linkname platformInit1 runtime.platformInit1
-func platformInit1() {
-	boardInit1()
 }

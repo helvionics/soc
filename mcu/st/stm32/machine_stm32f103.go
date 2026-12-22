@@ -288,7 +288,7 @@ func (uart *UART) configurePins(config UARTConfig) {
 
 	// pins
 	switch config.TX {
-	case UART_ALT_TX_PIN:
+	case PB6, PD5:
 		// use alternate TX/RX pins via AFIO mapping
 		stm32.RCC.APB2ENR.SetBits(stm32.RCC_APB2ENR_AFIOEN)
 		if uart.Bus == stm32.USART1 {
@@ -331,14 +331,6 @@ func (uart *UART) setRegisters() {
 type SPI struct {
 	Bus *stm32.SPI_Type
 }
-
-// There are 3 SPI interfaces on the STM32F103xx.
-// Since the first interface is named SPI1, both SPI0 and SPI1 refer to SPI1.
-// TODO: implement SPI2 and SPI3.
-var (
-	SPI1 = &SPI{Bus: stm32.SPI1}
-	SPI0 = SPI1
-)
 
 func (spi *SPI) config8Bits() {
 	// no-op on this series
@@ -386,11 +378,6 @@ func (spi *SPI) configurePins(config SPIConfig) {
 type I2C struct {
 	Bus *stm32.I2C_Type
 }
-
-var (
-	I2C1 = &I2C{Bus: stm32.I2C1}
-	I2C0 = I2C1
-)
 
 func (i2c *I2C) configurePins(config I2CConfig) {
 	if config.SDA == PB9 {
@@ -470,231 +457,280 @@ func (i2c *I2C) getSpeed(config I2CConfig) uint32 {
 // level to ensure valid combinations of pins are used.
 //
 
-var (
-	TIM1 = TIM{
-		EnableRegister: &stm32.RCC.APB2ENR,
-		EnableFlag:     stm32.RCC_APB2ENR_TIM1EN,
-		Device:         stm32.TIM1,
+// NewTIM1 returns a driver instance for TIM1.
+func NewTIM1() *TIM {
+	return &TIM{
+		Device: stm32.TIM1,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{{PE9, 0b11}, {PA8, 0b00}}},
 			TimerChannel{Pins: []PinFunction{{PE11, 0b11}, {PA9, 0b00}}},
 			TimerChannel{Pins: []PinFunction{{PE13, 0b11}, {PA10, 0b00}}},
 			TimerChannel{Pins: []PinFunction{{PE14, 0b11}, {PA11, 0b00}}},
 		},
-		busFreq: APB2_TIM_FREQ,
 	}
+}
 
-	TIM2 = TIM{
-		EnableRegister: &stm32.RCC.APB1ENR,
-		EnableFlag:     stm32.RCC_APB1ENR_TIM2EN,
-		Device:         stm32.TIM2,
+// NewTIM2 returns a driver instance for TIM2.
+func NewTIM2() *TIM {
+	return &TIM{
+		Device: stm32.TIM2,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{{PA0, 0b00}, {PA15, 0b01}}},
 			TimerChannel{Pins: []PinFunction{{PA1, 0b00}, {PB3, 0b01}}},
 			TimerChannel{Pins: []PinFunction{{PA2, 0b00}, {PB10, 0b10}}},
 			TimerChannel{Pins: []PinFunction{{PA3, 0b00}, {PB11, 0b10}}},
 		},
-		busFreq: APB1_TIM_FREQ,
 	}
+}
 
-	TIM3 = TIM{
-		EnableRegister: &stm32.RCC.APB1ENR,
-		EnableFlag:     stm32.RCC_APB1ENR_TIM3EN,
-		Device:         stm32.TIM3,
+// NewTIM3 returns a driver instance for TIM3.
+func NewTIM3() *TIM {
+	return &TIM{
+		Device: stm32.TIM3,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{{PA6, 0b00}, {PC6, 0b11}, {PB4, 0b10}}},
 			TimerChannel{Pins: []PinFunction{{PA7, 0b00}, {PC7, 0b11}, {PB5, 0b10}}},
 			TimerChannel{Pins: []PinFunction{{PB0, 0b00}, {PC8, 0b11}}},
 			TimerChannel{Pins: []PinFunction{{PB1, 0b00}, {PC9, 0b11}}},
 		},
-		busFreq: APB1_TIM_FREQ,
 	}
+}
 
-	TIM4 = TIM{
-		EnableRegister: &stm32.RCC.APB1ENR,
-		EnableFlag:     stm32.RCC_APB1ENR_TIM4EN,
-		Device:         stm32.TIM4,
+// NewTIM4 returns a driver instance for TIM4.
+func NewTIM4() *TIM {
+	return &TIM{
+		Device: stm32.TIM4,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{{PD12, 0b1}, {PB6, 0}}},
 			TimerChannel{Pins: []PinFunction{{PD13, 0b1}, {PB7, 0}}},
 			TimerChannel{Pins: []PinFunction{{PD14, 0b1}, {PB8, 0}}},
 			TimerChannel{Pins: []PinFunction{{PD15, 0b1}, {PB9, 0}}},
 		},
-		busFreq: APB1_TIM_FREQ,
 	}
+}
 
-	TIM5 = TIM{
-		EnableRegister: &stm32.RCC.APB1ENR,
-		EnableFlag:     stm32.RCC_APB1ENR_TIM5EN,
-		Device:         stm32.TIM5,
+// NewTIM5 returns a driver instance for TIM5.
+func NewTIM5() *TIM {
+	return &TIM{
+		Device: stm32.TIM5,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{{PA3, 0b0}}},
 		},
-		busFreq: APB1_TIM_FREQ,
 	}
+}
 
-	TIM6 = TIM{
-		EnableRegister: &stm32.RCC.APB1ENR,
-		EnableFlag:     stm32.RCC_APB1ENR_TIM6EN,
-		Device:         stm32.TIM6,
+// NewTIM6 returns a driver instance for TIM6.
+func NewTIM6() *TIM {
+	return &TIM{
+		Device: stm32.TIM6,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 		},
-		busFreq: APB1_TIM_FREQ,
 	}
+}
 
-	TIM7 = TIM{
-		EnableRegister: &stm32.RCC.APB1ENR,
-		EnableFlag:     stm32.RCC_APB1ENR_TIM7EN,
-		Device:         stm32.TIM7,
+// NewTIM7 returns a driver instance for TIM7.
+func NewTIM7() *TIM {
+	return &TIM{
+		Device: stm32.TIM7,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 		},
-		busFreq: APB1_TIM_FREQ,
 	}
+}
 
-	TIM8 = TIM{
-		EnableRegister: &stm32.RCC.APB2ENR,
-		EnableFlag:     stm32.RCC_APB2ENR_TIM8EN,
-		Device:         stm32.TIM8,
+// NewTIM8 returns a driver instance for TIM8.
+func NewTIM8() *TIM {
+	return &TIM{
+		Device: stm32.TIM8,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 		},
-		busFreq: APB2_TIM_FREQ,
 	}
+}
 
-	TIM9 = TIM{
-		EnableRegister: &stm32.RCC.APB2ENR,
-		EnableFlag:     stm32.RCC_APB2ENR_TIM9EN,
-		Device:         stm32.TIM9,
+// NewTIM9 returns a driver instance for TIM9.
+func NewTIM9() *TIM {
+	return &TIM{
+		Device: stm32.TIM9,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{{PA2, 0b0}, {PE5, 0b1}}},
 			TimerChannel{Pins: []PinFunction{{PA3, 0b0}, {PE6, 0b1}}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 		},
-		busFreq: APB2_TIM_FREQ,
 	}
+}
 
-	TIM10 = TIM{
-		EnableRegister: &stm32.RCC.APB2ENR,
-		EnableFlag:     stm32.RCC_APB2ENR_TIM10EN,
-		Device:         stm32.TIM10,
+// NewTIM10 returns a driver instance for TIM10.
+func NewTIM10() *TIM {
+	return &TIM{
+		Device: stm32.TIM10,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{{PB8, 0b0}, {PF6, 0b1}}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 		},
-		busFreq: APB2_TIM_FREQ,
 	}
+}
 
-	TIM11 = TIM{
-		EnableRegister: &stm32.RCC.APB2ENR,
-		EnableFlag:     stm32.RCC_APB2ENR_TIM11EN,
-		Device:         stm32.TIM11,
+// NewTIM11 returns a driver instance for TIM11.
+func NewTIM11() *TIM {
+	return &TIM{
+		Device: stm32.TIM11,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{{PB9, 0b0}, {PF7, 0b1}}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 		},
-		busFreq: APB2_TIM_FREQ,
 	}
+}
 
-	TIM12 = TIM{
-		EnableRegister: &stm32.RCC.APB1ENR,
-		EnableFlag:     stm32.RCC_APB1ENR_TIM12EN,
-		Device:         stm32.TIM12,
+// NewTIM12 returns a driver instance for TIM12.
+func NewTIM12() *TIM {
+	return &TIM{
+		Device: stm32.TIM12,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{{}}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 		},
-		busFreq: APB1_TIM_FREQ,
 	}
+}
 
-	TIM13 = TIM{
-		EnableRegister: &stm32.RCC.APB1ENR,
-		EnableFlag:     stm32.RCC_APB1ENR_TIM13EN,
-		Device:         stm32.TIM13,
+// NewTIM13 returns a driver instance for TIM13.
+func NewTIM13() *TIM {
+	return &TIM{
+		Device: stm32.TIM13,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{{PA6, 0b0}, {PF8, 0b1}}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 		},
-		busFreq: APB1_TIM_FREQ,
 	}
+}
 
-	TIM14 = TIM{
-		EnableRegister: &stm32.RCC.APB1ENR,
-		EnableFlag:     stm32.RCC_APB1ENR_TIM14EN,
-		Device:         stm32.TIM14,
+// NewTIM14 returns a driver instance for TIM14.
+func NewTIM14() *TIM {
+	return &TIM{
+		Device: stm32.TIM14,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{{PA7, 0b0}, {PF9, 0b1}}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 		},
-		busFreq: APB1_TIM_FREQ,
 	}
-)
+}
+
+// timerClock returns the RCC clock enable bit and the input clock of a timer.
+func timerClock(dev *stm32.TIM_Type) (enable *volatile.Register32, flag uint32, freq uint64) {
+	switch dev {
+	case stm32.TIM1:
+		return &stm32.RCC.APB2ENR, stm32.RCC_APB2ENR_TIM1EN, APB2_TIM_FREQ
+	case stm32.TIM2:
+		return &stm32.RCC.APB1ENR, stm32.RCC_APB1ENR_TIM2EN, APB1_TIM_FREQ
+	case stm32.TIM3:
+		return &stm32.RCC.APB1ENR, stm32.RCC_APB1ENR_TIM3EN, APB1_TIM_FREQ
+	case stm32.TIM4:
+		return &stm32.RCC.APB1ENR, stm32.RCC_APB1ENR_TIM4EN, APB1_TIM_FREQ
+	case stm32.TIM5:
+		return &stm32.RCC.APB1ENR, stm32.RCC_APB1ENR_TIM5EN, APB1_TIM_FREQ
+	case stm32.TIM6:
+		return &stm32.RCC.APB1ENR, stm32.RCC_APB1ENR_TIM6EN, APB1_TIM_FREQ
+	case stm32.TIM7:
+		return &stm32.RCC.APB1ENR, stm32.RCC_APB1ENR_TIM7EN, APB1_TIM_FREQ
+	case stm32.TIM8:
+		return &stm32.RCC.APB2ENR, stm32.RCC_APB2ENR_TIM8EN, APB2_TIM_FREQ
+	case stm32.TIM9:
+		return &stm32.RCC.APB2ENR, stm32.RCC_APB2ENR_TIM9EN, APB2_TIM_FREQ
+	case stm32.TIM10:
+		return &stm32.RCC.APB2ENR, stm32.RCC_APB2ENR_TIM10EN, APB2_TIM_FREQ
+	case stm32.TIM11:
+		return &stm32.RCC.APB2ENR, stm32.RCC_APB2ENR_TIM11EN, APB2_TIM_FREQ
+	case stm32.TIM12:
+		return &stm32.RCC.APB1ENR, stm32.RCC_APB1ENR_TIM12EN, APB1_TIM_FREQ
+	case stm32.TIM13:
+		return &stm32.RCC.APB1ENR, stm32.RCC_APB1ENR_TIM13EN, APB1_TIM_FREQ
+	case stm32.TIM14:
+		return &stm32.RCC.APB1ENR, stm32.RCC_APB1ENR_TIM14EN, APB1_TIM_FREQ
+	}
+	panic("stm32: unknown timer")
+}
 
 func (t *TIM) registerUPInterrupt() interrupt.Interrupt {
-	switch t {
-	case &TIM1:
-		return interrupt.New(stm32.IRQ_TIM1_UP, TIM1.handleUPInterrupt)
-	case &TIM2:
-		return interrupt.New(stm32.IRQ_TIM2, TIM2.handleUPInterrupt)
-	case &TIM3:
-		return interrupt.New(stm32.IRQ_TIM3, TIM3.handleUPInterrupt)
-	case &TIM4:
-		return interrupt.New(stm32.IRQ_TIM4, TIM4.handleUPInterrupt)
-	case &TIM5:
-		return interrupt.New(stm32.IRQ_TIM5, TIM5.handleUPInterrupt)
-	case &TIM6:
-		return interrupt.New(stm32.IRQ_TIM6, TIM6.handleUPInterrupt)
-	case &TIM7:
-		return interrupt.New(stm32.IRQ_TIM7, TIM7.handleUPInterrupt)
-	case &TIM8:
-		return interrupt.New(stm32.IRQ_TIM8_UP, TIM8.handleUPInterrupt)
+	switch t.Device {
+	case stm32.TIM1:
+		tim1Slot.owner = t
+		return interrupt.New(stm32.IRQ_TIM1_UP, tim1Slot.handleUPInterrupt)
+	case stm32.TIM2:
+		tim2Slot.owner = t
+		return interrupt.New(stm32.IRQ_TIM2, tim2Slot.handleUPInterrupt)
+	case stm32.TIM3:
+		tim3Slot.owner = t
+		return interrupt.New(stm32.IRQ_TIM3, tim3Slot.handleUPInterrupt)
+	case stm32.TIM4:
+		tim4Slot.owner = t
+		return interrupt.New(stm32.IRQ_TIM4, tim4Slot.handleUPInterrupt)
+	case stm32.TIM5:
+		tim5Slot.owner = t
+		return interrupt.New(stm32.IRQ_TIM5, tim5Slot.handleUPInterrupt)
+	case stm32.TIM6:
+		tim6Slot.owner = t
+		return interrupt.New(stm32.IRQ_TIM6, tim6Slot.handleUPInterrupt)
+	case stm32.TIM7:
+		tim7Slot.owner = t
+		return interrupt.New(stm32.IRQ_TIM7, tim7Slot.handleUPInterrupt)
+	case stm32.TIM8:
+		tim8Slot.owner = t
+		return interrupt.New(stm32.IRQ_TIM8_UP, tim8Slot.handleUPInterrupt)
 	}
 
 	return interrupt.Interrupt{}
 }
 
 func (t *TIM) registerOCInterrupt() interrupt.Interrupt {
-	switch t {
-	case &TIM1:
-		return interrupt.New(stm32.IRQ_TIM1_CC, TIM1.handleOCInterrupt)
-	case &TIM2:
-		return interrupt.New(stm32.IRQ_TIM2, TIM2.handleOCInterrupt)
-	case &TIM3:
-		return interrupt.New(stm32.IRQ_TIM3, TIM3.handleOCInterrupt)
-	case &TIM4:
-		return interrupt.New(stm32.IRQ_TIM4, TIM4.handleOCInterrupt)
-	case &TIM5:
-		return interrupt.New(stm32.IRQ_TIM5, TIM5.handleOCInterrupt)
-	case &TIM6:
-		return interrupt.New(stm32.IRQ_TIM6, TIM6.handleOCInterrupt)
-	case &TIM7:
-		return interrupt.New(stm32.IRQ_TIM7, TIM7.handleOCInterrupt)
-	case &TIM8:
-		return interrupt.New(stm32.IRQ_TIM8_CC, TIM8.handleOCInterrupt)
+	switch t.Device {
+	case stm32.TIM1:
+		tim1Slot.owner = t
+		return interrupt.New(stm32.IRQ_TIM1_CC, tim1Slot.handleOCInterrupt)
+	case stm32.TIM2:
+		tim2Slot.owner = t
+		return interrupt.New(stm32.IRQ_TIM2, tim2Slot.handleOCInterrupt)
+	case stm32.TIM3:
+		tim3Slot.owner = t
+		return interrupt.New(stm32.IRQ_TIM3, tim3Slot.handleOCInterrupt)
+	case stm32.TIM4:
+		tim4Slot.owner = t
+		return interrupt.New(stm32.IRQ_TIM4, tim4Slot.handleOCInterrupt)
+	case stm32.TIM5:
+		tim5Slot.owner = t
+		return interrupt.New(stm32.IRQ_TIM5, tim5Slot.handleOCInterrupt)
+	case stm32.TIM6:
+		tim6Slot.owner = t
+		return interrupt.New(stm32.IRQ_TIM6, tim6Slot.handleOCInterrupt)
+	case stm32.TIM7:
+		tim7Slot.owner = t
+		return interrupt.New(stm32.IRQ_TIM7, tim7Slot.handleOCInterrupt)
+	case stm32.TIM8:
+		tim8Slot.owner = t
+		return interrupt.New(stm32.IRQ_TIM8_CC, tim8Slot.handleOCInterrupt)
 	}
 
 	return interrupt.Interrupt{}
@@ -703,26 +739,26 @@ func (t *TIM) registerOCInterrupt() interrupt.Interrupt {
 func (t *TIM) configurePin(channel uint8, pf PinFunction) {
 	remap := uint32(pf.AltFunc)
 
-	switch t {
-	case &TIM1:
+	switch t.Device {
+	case stm32.TIM1:
 		stm32.AFIO.MAPR.ReplaceBits(remap<<stm32.AFIO_MAPR_TIM1_REMAP_Pos, stm32.AFIO_MAPR_TIM1_REMAP_Msk, 0)
-	case &TIM2:
+	case stm32.TIM2:
 		stm32.AFIO.MAPR.ReplaceBits(remap<<stm32.AFIO_MAPR_TIM2_REMAP_Pos, stm32.AFIO_MAPR_TIM2_REMAP_Msk, 0)
-	case &TIM3:
+	case stm32.TIM3:
 		stm32.AFIO.MAPR.ReplaceBits(remap<<stm32.AFIO_MAPR_TIM3_REMAP_Pos, stm32.AFIO_MAPR_TIM3_REMAP_Msk, 0)
-	case &TIM4:
+	case stm32.TIM4:
 		stm32.AFIO.MAPR.ReplaceBits(remap<<stm32.AFIO_MAPR_TIM4_REMAP_Pos, stm32.AFIO_MAPR_TIM4_REMAP_Msk, 0)
-	case &TIM5:
+	case stm32.TIM5:
 		stm32.AFIO.MAPR.ReplaceBits(remap<<stm32.AFIO_MAPR_TIM5CH4_IREMAP_Pos, stm32.AFIO_MAPR_TIM5CH4_IREMAP_Msk, 0)
-	case &TIM9:
+	case stm32.TIM9:
 		stm32.AFIO.MAPR.ReplaceBits(remap<<stm32.AFIO_MAPR2_TIM9_REMAP_Pos, stm32.AFIO_MAPR2_TIM9_REMAP_Msk, 0)
-	case &TIM10:
+	case stm32.TIM10:
 		stm32.AFIO.MAPR.ReplaceBits(remap<<stm32.AFIO_MAPR2_TIM10_REMAP_Pos, stm32.AFIO_MAPR2_TIM10_REMAP_Msk, 0)
-	case &TIM11:
+	case stm32.TIM11:
 		stm32.AFIO.MAPR.ReplaceBits(remap<<stm32.AFIO_MAPR2_TIM11_REMAP_Pos, stm32.AFIO_MAPR2_TIM11_REMAP_Msk, 0)
-	case &TIM13:
+	case stm32.TIM13:
 		stm32.AFIO.MAPR.ReplaceBits(remap<<stm32.AFIO_MAPR2_TIM13_REMAP_Pos, stm32.AFIO_MAPR2_TIM13_REMAP_Msk, 0)
-	case &TIM14:
+	case stm32.TIM14:
 		stm32.AFIO.MAPR.ReplaceBits(remap<<stm32.AFIO_MAPR2_TIM14_REMAP_Pos, stm32.AFIO_MAPR2_TIM14_REMAP_Msk, 0)
 	}
 

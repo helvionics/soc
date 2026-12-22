@@ -159,15 +159,15 @@ func setupPinInterrupt() error {
 const uartClockFreq = 80_000_000 // APB_CLK, SCLK_SEL 1. See ESP-IDF hal/esp32c3/include/hal/uart_ll.h uart_ll_set_sclk.
 
 const (
-	cpuInterruptFromUART0 = 7
-	cpuInterruptFromUART1 = 8
+	CPUInterruptFromUART0 = 7
+	CPUInterruptFromUART1 = 8
 )
 
 func busFor(bus *esp.UART_Type) registerSet {
 	switch bus {
 	case esp.UART0:
 		return registerSet{
-			cpuInterrupt:     cpuInterruptFromUART0,
+			cpuInterrupt:     CPUInterruptFromUART0,
 			interruptMapReg:  &esp.INTERRUPT_CORE0.CORE_0_INTR_MAP[esp.IRQ_UART0],
 			clockReg:         &esp.SYSTEM.PERIP_CLK_EN0,
 			resetReg:         &esp.SYSTEM.PERIP_RST_EN0,
@@ -176,7 +176,7 @@ func busFor(bus *esp.UART_Type) registerSet {
 		}
 	case esp.UART1:
 		return registerSet{
-			cpuInterrupt:     cpuInterruptFromUART1,
+			cpuInterrupt:     CPUInterruptFromUART1,
 			interruptMapReg:  &esp.INTERRUPT_CORE0.CORE_0_INTR_MAP[esp.IRQ_UART1],
 			clockReg:         &esp.SYSTEM.PERIP_CLK_EN0,
 			resetReg:         &esp.SYSTEM.PERIP_RST_EN0,

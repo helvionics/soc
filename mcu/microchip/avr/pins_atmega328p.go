@@ -4,7 +4,7 @@ package avr
 
 var cpuFreq uint32
 
-// SetCPUFrequency overrides the default 16 MHz CPU frequency. Call from boardInit0.
+// SetCPUFrequency overrides the default 16 MHz CPU frequency. Call from platformInit0 before InitPlatform0.
 //
 //go:noheap
 func SetCPUFrequency(hz uint32) { cpuFreq = hz }

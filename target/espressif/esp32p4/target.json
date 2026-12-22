@@ -6,8 +6,7 @@
     "build-tags": [
         "platformhooks",
         "platform.clic",
-        "soc.esp32p4",
-        "soc.psram"
+        "soc.esp32p4"
     ],
     "scheduler": "tasks",
     "serial": "uart",
@@ -16,7 +15,6 @@
     "default-stack-size": 8192,
     "linkerscript": "esp32p4.ld",
     "ldflags": [
-        "--defsym=__psram_size=32M",
         "--defsym=__num_cores=2"
     ],
     "extra-files": ["esp32p4.S", "esp32p4_psram.S"],

@@ -519,12 +519,8 @@ func (uart *UART) Configure(config UARTConfig) error {
 	if config.BaudRate == 0 {
 		config.BaudRate = 115200
 	}
-
-	// Use default pins if pins are not set.
-	if config.TX == 0 && config.RX == 0 {
-		// use default pins
-		config.TX = UART_TX_PIN
-		config.RX = UART_RX_PIN
+	if uart.Buffer == nil {
+		uart.Buffer = NewRingBuffer()
 	}
 
 	// Determine transmit pinout.
@@ -663,9 +659,9 @@ func (uart *UART) writeByte(c byte) error {
 
 func (uart *UART) flush() {}
 
-// handleInterrupt should be called from the appropriate interrupt handler for
+// HandleInterrupt should be called from the appropriate interrupt handler for
 // this UART instance.
-func (uart *UART) handleInterrupt(interrupt.Interrupt) {
+func (uart *UART) HandleInterrupt(interrupt.Interrupt) {
 	// should reset IRQ
 	uart.Receive(byte((uart.Bus.DATA.Get() & 0xFF)))
 	uart.Bus.INTFLAG.SetBits(sam.SERCOM_USART_INTFLAG_RXC)
@@ -708,10 +704,6 @@ func (i2c *I2C) Configure(config I2CConfig) error {
 	// Default I2C bus speed is 100 kHz.
 	if config.Frequency == 0 {
 		config.Frequency = 100 * KHz
-	}
-	if config.SDA == 0 && config.SCL == 0 {
-		config.SDA = SDA_PIN
-		config.SCL = SCL_PIN
 	}
 
 	sclPinMode, sclPad, ok := findPinPadMapping(i2c.SERCOM, config.SCL)
@@ -942,8 +934,6 @@ type I2S struct {
 	compact    bool
 }
 
-var I2S0 = I2S{Bus: sam.I2S}
-
 var errI2SUnsupported = errors.New("i2s: unsupported configuration")
 
 func i2sSerializer(pin Pin) uint8 {
@@ -959,14 +949,6 @@ func (i2s *I2S) Configure(config I2SConfig) error {
 	// Full duplex needs a second serializer, and MCK would equal SCK here.
 	if config.Mode == I2SModeSourceReceiver || config.MainClockOutput {
 		return errI2SUnsupported
-	}
-
-	// handle defaults
-	if config.SCK == 0 {
-		config.SCK = I2S_SCK_PIN
-		config.WS = I2S_WS_PIN
-		config.SDO = I2S_SDO_PIN
-		config.SDI = I2S_SDI_PIN
 	}
 
 	if config.AudioFrequency == 0 {
@@ -1261,13 +1243,6 @@ type SPIConfig struct {
 
 // Configure is intended to setup the SPI interface.
 func (spi *SPI) Configure(config SPIConfig) error {
-	// Use default pins if not set.
-	if config.SCK == 0 && config.SDO == 0 && config.SDI == 0 {
-		config.SCK = SPI0_SCK_PIN
-		config.SDO = SPI0_SDO_PIN
-		config.SDI = SPI0_SDI_PIN
-	}
-
 	// set default frequency
 	if config.Frequency == 0 {
 		config.Frequency = 4000000
@@ -1484,13 +1459,6 @@ func (spi *SPI) txrx(tx, rx []byte) {
 // frequency using SetPeriod, but only for all the channels in this TCC
 // peripheral at once.
 type TCC sam.TCC_Type
-
-// The SAM D21 has three TCC peripherals, which have PWM as one feature.
-var (
-	TCC0 = (*TCC)(sam.TCC0)
-	TCC1 = (*TCC)(sam.TCC1)
-	TCC2 = (*TCC)(sam.TCC2)
-)
 
 func (tcc *TCC) timer() *sam.TCC_Type {
 	return (*sam.TCC_Type)(tcc)
@@ -1851,10 +1819,6 @@ func (tcc *TCC) Set(channel uint8, value uint32) {
 // DAC on the SAMD21.
 type DAC struct {
 }
-
-var (
-	DAC0 = DAC{}
-)
 
 // DACConfig placeholder for future expansion.
 type DACConfig struct {

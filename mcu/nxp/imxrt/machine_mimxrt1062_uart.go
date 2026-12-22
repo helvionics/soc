@@ -56,12 +56,6 @@ func (uart *UART) Configure(config UARTConfig) {
 		config.BaudRate = defaultUartFreq
 	}
 
-	// use default UART pins if not specified
-	if config.RX == 0 && config.TX == 0 {
-		config.RX = UART_RX_PIN
-		config.TX = UART_TX_PIN
-	}
-
 	uart.baud = config.BaudRate
 	uart.rx = config.RX
 	uart.tx = config.TX

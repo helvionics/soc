@@ -22,8 +22,8 @@ const maxPin = 29
 // See ESP-IDF esp_hw_support/port/esp32c5/esp_cpu_intr.c.
 const (
 	cpuInterruptFromPin   = 11
-	cpuInterruptFromUART0 = 13
-	cpuInterruptFromUART1 = 14
+	CPUInterruptFromUART0 = 13
+	CPUInterruptFromUART1 = 14
 )
 
 // The interrupt matrix takes the CLIC source, which is the CPU interrupt plus 16.
@@ -183,13 +183,13 @@ func busFor(bus *esp.UART_Type) registerSet {
 	switch bus {
 	case esp.UART0:
 		return registerSet{
-			cpuInterrupt:     cpuInterruptFromUART0 + cpuInterruptMapOffset,
+			cpuInterrupt:     CPUInterruptFromUART0 + cpuInterruptMapOffset,
 			interruptMapReg:  &esp.INTERRUPT_CORE0.CORE_0_INTR_MAP[esp.IRQ_UART0],
 			gpioMatrixSignal: 6,
 		}
 	case esp.UART1:
 		return registerSet{
-			cpuInterrupt:     cpuInterruptFromUART1 + cpuInterruptMapOffset,
+			cpuInterrupt:     CPUInterruptFromUART1 + cpuInterruptMapOffset,
 			interruptMapReg:  &esp.INTERRUPT_CORE0.CORE_0_INTR_MAP[esp.IRQ_UART1],
 			gpioMatrixSignal: 9,
 		}

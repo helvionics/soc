@@ -21,12 +21,8 @@ var (
 	timerAlarmInterrupt interrupt.Interrupt
 )
 
-func boardInit0()
-func boardInit1()
-
-//go:linkname platformInit1 runtime.platformInit1
-func platformInit1() {
-	boardInit1()
+// InitPlatform1 verifies external PSRAM after heap initialization.
+func InitPlatform1() {
 	checkPSRAM()
 }
 

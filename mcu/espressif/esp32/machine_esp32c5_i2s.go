@@ -73,7 +73,9 @@ func i2sEnableInterrupt() {
 	esp.INTERRUPT_CORE0.CORE_0_INTR_MAP[esp.IRQ_DMA_OUT_CH0].Set(cpuInterruptFromI2S + cpuInterruptMapOffset)
 	esp.INTERRUPT_CORE0.CORE_0_INTR_MAP[esp.IRQ_DMA_IN_CH0].Set(cpuInterruptFromI2S + cpuInterruptMapOffset)
 	interrupt.New(cpuInterruptFromI2S, func(interrupt.Interrupt) {
-		I2S0.handleInterrupt()
+		if activeI2S != nil {
+			activeI2S.handleInterrupt()
+		}
 	}).Enable()
 }
 

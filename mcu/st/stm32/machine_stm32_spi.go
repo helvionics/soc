@@ -50,11 +50,6 @@ func (spi *SPI) Configure(config SPIConfig) error {
 	enableAltFuncClock(unsafe.Pointer(spi.Bus))
 
 	// init pins
-	if config.SCK == 0 && config.SDO == 0 && config.SDI == 0 {
-		config.SCK = SPI0_SCK_PIN
-		config.SDO = SPI0_SDO_PIN
-		config.SDI = SPI0_SDI_PIN
-	}
 	spi.configurePins(config)
 
 	// Get SPI baud rate based on the bus speed it's attached to

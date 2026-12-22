@@ -27,14 +27,16 @@ const (
 	pl011FR_TXFF = 1 << 5 // transmit FIFO full
 )
 
-var (
-	DefaultUART = UART0
-	UART0       = &_UART0
-	_UART0      = UART{Bus: (*pl011Regs)(unsafe.Pointer(uintptr(reg.PeripheralBase + 0x201000)))}
-)
+// NewUART constructs a PL011 UART driver for the BCM283x peripheral base.
+func NewUART() *UART {
+	return &UART{Bus: (*pl011Regs)(unsafe.Pointer(uintptr(reg.PeripheralBase + 0x201000)))}
+}
 
 // Configure accepts only the configuration of U-Boot, 115200 baud, 8N1.
 func (uart *UART) Configure(config UARTConfig) error {
+	if uart.Bus == nil {
+		uart.Bus = (*pl011Regs)(unsafe.Pointer(uintptr(reg.PeripheralBase + 0x201000)))
+	}
 	if !(config.BaudRate == 115200 || config.BaudRate == 0) {
 		return errors.New("uart: only 115200 baud rate is supported")
 	}

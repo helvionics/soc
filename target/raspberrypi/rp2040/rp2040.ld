@@ -1,5 +1,6 @@
 MEMORY
 {
+    /* A board sets its flash size with --defsym=__flash_size. */
     /* Reserve exactly 256 bytes at start of flash for second stage bootloader */
     BOOT2_TEXT (rx) : ORIGIN = 0x10000000, LENGTH = 256
     FLASH_TEXT (rx) : ORIGIN = 0x10000000 + 256, LENGTH = __flash_size - 256
@@ -16,6 +17,7 @@ SECTIONS
     .boot2 : {
         __boot2_start__ = .;
         KEEP (*(.boot2));
+        ASSERT(. > __boot2_start__, "the board has no second stage bootloader, see boot2/");
 
         /* Explicitly allocate space for CRC32 checksum at end of second stage
            bootloader

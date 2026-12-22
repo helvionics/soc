@@ -6,8 +6,8 @@
 package rp2
 
 import (
-	rp "go.helvionics.tech/soc/mcu/raspberrypi/rp2/reg"
 	"errors"
+	rp "go.helvionics.tech/soc/mcu/raspberrypi/rp2/reg"
 	"runtime/interrupt"
 	"unsafe"
 )
@@ -24,7 +24,8 @@ type rtcTime struct {
 	Sec   int8
 }
 
-var RTC = (*rtcType)(unsafe.Pointer(rp.RTC))
+// NewRTC returns the driver for the on-chip real-time clock.
+func NewRTC() *rtcType { return (*rtcType)(unsafe.Pointer(rp.RTC)) }
 
 const (
 	second = 1
@@ -225,7 +226,8 @@ func rtcHandleInterrupt(itr interrupt.Interrupt) {
 	// Always disable the alarm to clear the current IRQ.
 	// Even if it is a repeatable alarm, we don't want it to keep firing.
 	// If it matches on a second it can keep firing for that second.
-	RTC.disableInterruptMatch()
+	rtc := NewRTC()
+	rtc.disableInterruptMatch()
 
 	// Call user callback function
 	if rtcCallback != nil {
@@ -234,7 +236,7 @@ func rtcHandleInterrupt(itr interrupt.Interrupt) {
 
 	if rtcAlarmRepeats {
 		// If it is a repeatable alarm, reset time and re-enable the alarm.
-		RTC.setTime(rtcEpoch)
-		RTC.enableInterruptMatch()
+		rtc.setTime(rtcEpoch)
+		rtc.enableInterruptMatch()
 	}
 }

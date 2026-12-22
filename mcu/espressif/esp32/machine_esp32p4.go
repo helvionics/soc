@@ -223,21 +223,21 @@ const (
 const uartClockFreq = 40_000_000 // XTAL_CLK, CLK_SRC_SEL 0. See ESP-IDF hal/esp32p4/include/hal/uart_ll.h uart_ll_set_sclk.
 
 const (
-	cpuInterruptFromUART0 = 7
-	cpuInterruptFromUART1 = 8
+	CPUInterruptFromUART0 = 7
+	CPUInterruptFromUART1 = 8
 )
 
 func busFor(bus *esp.UART_Type) registerSet {
 	switch bus {
 	case esp.UART0:
 		return registerSet{
-			cpuInterrupt:     cpuInterruptFromUART0 + cpuInterruptMapOffset,
+			cpuInterrupt:     CPUInterruptFromUART0 + cpuInterruptMapOffset,
 			interruptMapReg:  &esp.INTERRUPT_CORE0.CORE_0_INTR_MAP[esp.IRQ_UART0],
 			gpioMatrixSignal: uartSignalU0,
 		}
 	case esp.UART1:
 		return registerSet{
-			cpuInterrupt:     cpuInterruptFromUART1 + cpuInterruptMapOffset,
+			cpuInterrupt:     CPUInterruptFromUART1 + cpuInterruptMapOffset,
 			interruptMapReg:  &esp.INTERRUPT_CORE0.CORE_0_INTR_MAP[esp.IRQ_UART1],
 			gpioMatrixSignal: uartSignalU1,
 		}

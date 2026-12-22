@@ -470,38 +470,6 @@ func handleGPIOInterrupt(interrupt.Interrupt) {
 	}
 }
 
-var DefaultUART = UART0
-
-var (
-	UART0  = &_UART0
-	_UART0 = UART{
-		Bus:          esp.UART0,
-		Buffer:       NewRingBuffer(),
-		txrxSignal:   14,
-		rtsctsSignal: 15,
-	}
-	UART1  = &_UART1
-	_UART1 = UART{
-		Bus:          esp.UART1,
-		Buffer:       NewRingBuffer(),
-		txrxSignal:   17,
-		rtsctsSignal: 18,
-	}
-	UART2  = &_UART2
-	_UART2 = UART{
-		Bus:          esp.UART2,
-		Buffer:       NewRingBuffer(),
-		txrxSignal:   198,
-		rtsctsSignal: 199,
-	}
-)
-
-func init() {
-	UART0.interrupt = interrupt.New(cpuInterruptFromUART0, _UART0.serveInterrupt)
-	UART1.interrupt = interrupt.New(cpuInterruptFromUART1, _UART1.serveInterrupt)
-	UART2.interrupt = interrupt.New(cpuInterruptFromUART2, _UART2.serveInterrupt)
-}
-
 // CPU interrupt lines used for the UART peripherals.
 //
 // On the ESP32 (Xtensa LX6) the 32 CPU interrupt lines have fixed hardware
@@ -512,9 +480,9 @@ func init() {
 // 17 and 18. 3 is the cross-core interrupt, 9 is the timer alarm and 10 is
 // GPIO. espradio uses 12, 13 and 17.
 const (
-	cpuInterruptFromUART0 = 8
-	cpuInterruptFromUART1 = 2
-	cpuInterruptFromUART2 = 5
+	CPUInterruptFromUART0 = 8
+	CPUInterruptFromUART1 = 2
+	CPUInterruptFromUART2 = 5
 )
 
 // uartInterrupts is the set of UART interrupt flags we care about for RX.
@@ -526,10 +494,9 @@ const uartInterrupts = esp.UART_INT_ENA_RXFIFO_FULL |
 	esp.UART_INT_ENA_GLITCH_DET
 
 type UART struct {
-	Bus    *esp.UART_Type
-	Buffer *RingBuffer
-
-	interrupt interrupt.Interrupt
+	Bus       *esp.UART_Type
+	Buffer    *RingBuffer
+	Interrupt interrupt.Interrupt
 
 	txrxSignal           uint32
 	rtsctsSignal         uint32
@@ -541,6 +508,17 @@ type UART struct {
 func (uart *UART) Configure(config UARTConfig) error {
 	if config.BaudRate == 0 {
 		config.BaudRate = 115200
+	}
+	if uart.Buffer == nil {
+		uart.Buffer = NewRingBuffer()
+	}
+	switch uart.Bus {
+	case esp.UART0:
+		uart.txrxSignal, uart.rtsctsSignal = 14, 15
+	case esp.UART1:
+		uart.txrxSignal, uart.rtsctsSignal = 17, 18
+	case esp.UART2:
+		uart.txrxSignal, uart.rtsctsSignal = 198, 199
 	}
 
 	// If no pins are specified (the zero value is GPIO0, which is never a
@@ -619,16 +597,17 @@ func (uart *UART) configureInterrupt() {
 	// Map this UART's peripheral interrupt to a CPU interrupt line via DPORT.
 	switch uart.Bus {
 	case esp.UART0:
-		esp.DPORT.CORE_0_INTR_MAP[esp.IRQ_UART0].Set(cpuInterruptFromUART0)
+		esp.DPORT.CORE_0_INTR_MAP[esp.IRQ_UART0].Set(CPUInterruptFromUART0)
 	case esp.UART1:
-		esp.DPORT.CORE_0_INTR_MAP[esp.IRQ_UART1].Set(cpuInterruptFromUART1)
+		esp.DPORT.CORE_0_INTR_MAP[esp.IRQ_UART1].Set(CPUInterruptFromUART1)
 	case esp.UART2:
-		esp.DPORT.CORE_0_INTR_MAP[esp.IRQ_UART2].Set(cpuInterruptFromUART2)
+		esp.DPORT.CORE_0_INTR_MAP[esp.IRQ_UART2].Set(CPUInterruptFromUART2)
 	}
-	uart.interrupt.Enable()
+	uart.Interrupt.Enable()
 }
 
-func (uart *UART) serveInterrupt(interrupt.Interrupt) {
+// HandleInterrupt should be called from the UART interrupt handler.
+func (uart *UART) HandleInterrupt(interrupt.Interrupt) {
 	// Check masked interrupt status.
 	interruptFlag := uart.Bus.INT_ST.Get()
 	if (interruptFlag & uartInterrupts) == 0 {
@@ -720,12 +699,6 @@ func (uart *UART) flush() {
 type SPI struct {
 	Bus *esp.SPI_Type
 }
-
-var (
-	// SPI0 and SPI1 are reserved for use by the caching system etc.
-	SPI2 = &SPI{esp.SPI2}
-	SPI3 = &SPI{esp.SPI3}
-)
 
 // SPIConfig configures a SPI peripheral on the ESP32. Make sure to set at least
 // SCK, SDO and SDI (possibly to NoPin if not in use). The default for LSBFirst

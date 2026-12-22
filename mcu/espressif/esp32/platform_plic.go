@@ -25,13 +25,8 @@ var (
 	timerAlarmInterrupt interrupt.Interrupt
 )
 
-func boardInit0()
-func boardInit1()
-
-//go:linkname platformInit1 runtime.platformInit1
-func platformInit1() {
-	boardInit1()
-}
+// InitPlatform1 performs post-heap SoC initialization (no-op on ESP32-C6/H2).
+func InitPlatform1() {}
 
 func interruptInit() {
 	riscv.DisableInterrupts()

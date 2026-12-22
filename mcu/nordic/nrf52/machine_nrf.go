@@ -162,15 +162,9 @@ func (p Pin) SetInterrupt(change PinChange, callback func(Pin)) error {
 
 // UART on the NRF.
 type UART struct {
-	Buffer *RingBuffer
+	Buffer    *RingBuffer
+	Interrupt interrupt.Interrupt
 }
-
-// UART
-var (
-	// UART0 is the hardware UART on the NRF SoC.
-	_UART0 = UART{Buffer: NewRingBuffer()}
-	UART0  = &_UART0
-)
 
 // Configure the UART.
 func (uart *UART) Configure(config UARTConfig) error {
@@ -178,16 +172,14 @@ func (uart *UART) Configure(config UARTConfig) error {
 	if config.BaudRate == 0 {
 		config.BaudRate = 115200
 	}
+	if uart.Buffer == nil {
+		uart.Buffer = NewRingBuffer()
+	}
 
 	uart.SetBaudRate(config.BaudRate)
 
 	// Set TX and RX pins
-	if config.TX == 0 && config.RX == 0 {
-		// Use default pins
-		uart.setPins(UART_TX_PIN, UART_RX_PIN)
-	} else {
-		uart.setPins(config.TX, config.RX)
-	}
+	uart.setPins(config.TX, config.RX)
 
 	nrf.UART0.ENABLE.Set(nrf.UART_ENABLE_ENABLE_Enabled)
 	nrf.UART0.TASKS_STARTTX.Set(1)
@@ -195,9 +187,8 @@ func (uart *UART) Configure(config UARTConfig) error {
 	nrf.UART0.INTENSET.Set(nrf.UART_INTENSET_RXDRDY_Msk)
 
 	// Enable RX IRQ.
-	intr := interrupt.New(nrf.IRQ_UART0, _UART0.handleInterrupt)
-	intr.SetPriority(0xc0) // low priority
-	intr.Enable()
+	uart.Interrupt.SetPriority(0xc0) // low priority
+	uart.Interrupt.Enable()
 	return nil
 }
 
@@ -237,7 +228,8 @@ func (uart *UART) writeByte(c byte) error {
 
 func (uart *UART) flush() {}
 
-func (uart *UART) handleInterrupt(interrupt.Interrupt) {
+// HandleInterrupt should be called from the UART0 interrupt handler.
+func (uart *UART) HandleInterrupt(interrupt.Interrupt) {
 	if nrf.UART0.EVENTS_RXDRDY.Get() != 0 {
 		uart.Receive(byte(nrf.UART0.RXD.Get()))
 		nrf.UART0.EVENTS_RXDRDY.Set(0x0)
@@ -262,11 +254,6 @@ func (i2c *I2C) Configure(config I2CConfig) error {
 	// Default I2C bus speed is 100 kHz.
 	if config.Frequency == 0 {
 		config.Frequency = 100 * KHz
-	}
-	// Default I2C pins if not set.
-	if config.SDA == 0 && config.SCL == 0 {
-		config.SDA = SDA_PIN
-		config.SCL = SCL_PIN
 	}
 
 	// do config

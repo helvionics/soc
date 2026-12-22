@@ -41,31 +41,48 @@ type SPI struct {
 	cs  Pin
 }
 
-// SPI0 is the SPI peripheral. The atmega328pb also has SPI1.
-var SPI0 = &SPI{
-	spcr: avr.SPCR,
-	spdr: avr.SPDR,
-	spsr: avr.SPSR,
-
-	spcrR0:   avr.SPCR_SPR0,
-	spcrR1:   avr.SPCR_SPR1,
-	spcrCPHA: avr.SPCR_CPHA,
-	spcrCPOL: avr.SPCR_CPOL,
-	spcrDORD: avr.SPCR_DORD,
-	spcrSPE:  avr.SPCR_SPE,
-	spcrMSTR: avr.SPCR_MSTR,
-
-	spsrI2X:  avr.SPSR_SPI2X,
-	spsrSPIF: avr.SPSR_SPIF,
-
-	sck: spi0SCK,
-	sdo: spi0SDO,
-	sdi: spi0SDI,
-	cs:  spi0CS,
+// NewSPI0 returns a statically-initialized SPI0 peripheral for ATmega.
+func NewSPI0() *SPI {
+	return &SPI{
+		spcr:     avr.SPCR,
+		spdr:     avr.SPDR,
+		spsr:     avr.SPSR,
+		spcrR0:   avr.SPCR_SPR0,
+		spcrR1:   avr.SPCR_SPR1,
+		spcrCPHA: avr.SPCR_CPHA,
+		spcrCPOL: avr.SPCR_CPOL,
+		spcrDORD: avr.SPCR_DORD,
+		spcrSPE:  avr.SPCR_SPE,
+		spcrMSTR: avr.SPCR_MSTR,
+		spsrI2X:  avr.SPSR_SPI2X,
+		spsrSPIF: avr.SPSR_SPIF,
+		sck:      spi0SCK,
+		sdo:      spi0SDO,
+		sdi:      spi0SDI,
+		cs:       spi0CS,
+	}
 }
 
 // Configure is intended to setup the SPI interface.
 func (s *SPI) Configure(config SPIConfig) error {
+	if s.spcr == nil {
+		s.spcr = avr.SPCR
+		s.spdr = avr.SPDR
+		s.spsr = avr.SPSR
+		s.spcrR0 = avr.SPCR_SPR0
+		s.spcrR1 = avr.SPCR_SPR1
+		s.spcrCPHA = avr.SPCR_CPHA
+		s.spcrCPOL = avr.SPCR_CPOL
+		s.spcrDORD = avr.SPCR_DORD
+		s.spcrSPE = avr.SPCR_SPE
+		s.spcrMSTR = avr.SPCR_MSTR
+		s.spsrI2X = avr.SPSR_SPI2X
+		s.spsrSPIF = avr.SPSR_SPIF
+		s.sck = spi0SCK
+		s.sdo = spi0SDO
+		s.sdi = spi0SDI
+		s.cs = spi0CS
+	}
 
 	// This is only here to help catch a bug with the configuration
 	// where a machine missed a value.

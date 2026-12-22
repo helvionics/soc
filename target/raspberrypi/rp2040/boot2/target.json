@@ -1,0 +1,4 @@
+{
+    "inheritable-only": true,
+    "extra-files": ["rp2040-boot-stage2.S"]
+}

@@ -1,5 +1,4 @@
-//go:build soc.rp2040 || soc.rp2350 || gopher_badge || pico
-
+//go:build soc.rp2040 || soc.rp2350
 package rp2
 
 const (

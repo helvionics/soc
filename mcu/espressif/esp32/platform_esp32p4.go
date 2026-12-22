@@ -20,19 +20,19 @@ func clicCurrentCPU() uint32 {
 	return uint32(riscv.MHARTID.Get() % 2)
 }
 
-//go:linkname platformInit0 runtime.platformInit0
+// InitPlatform0 configures interrupts, timers, and starts PSRAM.
+// Must be called from the board's runtime.platformInit0 before heap init.
+//
 //go:noheap
-func platformInit0() {
+func InitPlatform0() {
 	interruptInit()
 	initTimer()
 	startPSRAM()
-	boardInit0()
 }
 
-//go:linkname platformInit1 runtime.platformInit1
-func platformInit1() {
+// InitPlatform1 switches to CPLL 360 MHz and verifies PSRAM.
+func InitPlatform1() {
 	EnableCPLL360()
-	boardInit1()
 	checkPSRAM()
 }
 

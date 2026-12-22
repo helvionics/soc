@@ -28,12 +28,7 @@ func (i2c *I2C) setPins(scl, sda Pin) {
 }
 
 // PWM
-var (
-	PWM0 = &PWM{PWM: nrf.PWM0}
-	PWM1 = &PWM{PWM: nrf.PWM1}
-	PWM2 = &PWM{PWM: nrf.PWM2}
-	PWM3 = &PWM{PWM: nrf.PWM3}
-)
+// PWM peripherals on nRF52840: nrf.PWM0, nrf.PWM1, nrf.PWM2, nrf.PWM3.
 
 // PDM represents a PDM device
 type PDM struct {

@@ -33,9 +33,7 @@ const (
 
 func initPlatformChip() {
 	initCLK()
-
-
-	initTickTimer(&TIM15)
+	initTickTimer()
 }
 
 func initCLK() {

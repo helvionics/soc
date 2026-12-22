@@ -47,7 +47,8 @@ MEMORY
     FLASH (rx)  : ORIGIN = 0x40000000, LENGTH = 64M
 
     /* External PSRAM, mapped at runtime by machine_esp32p4_psram.go.
-     * The PSRAM is in the chip package, esp32p4.json sets its size. */
+     * The PSRAM is in the chip package and its size depends on the part number.
+     * A board sets it with --defsym=__psram_size. */
     PSRAM (rw)  : ORIGIN = 0x48000000, LENGTH = DEFINED(__psram_size) ? __psram_size : 0
 }
 

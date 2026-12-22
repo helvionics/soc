@@ -1,5 +1,4 @@
-//go:build soc.sam && soc.atsamd21 && !arduino_m0
-
+//go:build soc.sam && soc.atsamd21
 package sam
 
 import (

@@ -68,16 +68,10 @@ func getPWMGroup(index uintptr) *pwmGroup {
 // The default behaviour of a PWM slice is to count upward until the wrap value (\ref pwm_config_set_wrap) is reached, and then
 // immediately wrap to 0. PWM slices also offer a phase-correct mode, where the counter starts to count downward after
 // reaching TOP, until it reaches 0 again.
-var (
-	PWM0 = getPWMGroup(0)
-	PWM1 = getPWMGroup(1)
-	PWM2 = getPWMGroup(2)
-	PWM3 = getPWMGroup(3)
-	PWM4 = getPWMGroup(4)
-	PWM5 = getPWMGroup(5)
-	PWM6 = getPWMGroup(6)
-	PWM7 = getPWMGroup(7)
-)
+// NewPWM returns the PWM slice controller for the given slice index (0..7 on RP2040, 0..11 on RP2350).
+func NewPWM(slice uintptr) *pwmGroup {
+	return getPWMGroup(slice)
+}
 
 // Configure enables and configures this PWM.
 func (pwm *pwmGroup) Configure(config PWMConfig) error {

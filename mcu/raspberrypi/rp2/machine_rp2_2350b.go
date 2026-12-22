@@ -41,14 +41,6 @@ const (
 	thermADC = 48
 )
 
-// Additional PWMs on the RP2350B.
-var (
-	PWM8  = getPWMGroup(8)
-	PWM9  = getPWMGroup(9)
-	PWM10 = getPWMGroup(10)
-	PWM11 = getPWMGroup(11)
-)
-
 // validPins confirms that the SPI pin selection is a legitimate one
 // for the the 2350b chip.
 func (spi *SPI) validPins(config SPIConfig) error {

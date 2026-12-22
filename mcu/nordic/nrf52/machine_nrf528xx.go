@@ -14,12 +14,6 @@ type I2C struct {
 	mode I2CMode
 }
 
-// There are 2 I2C interfaces on the NRF.
-var (
-	I2C0 = &I2C{Bus: nrf.TWIM0, BusT: nrf.TWIS0}
-	I2C1 = &I2C{Bus: nrf.TWIM1, BusT: nrf.TWIS1}
-)
-
 func (i2c *I2C) enableAsController() {
 	i2c.Bus.ENABLE.Set(nrf.TWIM_ENABLE_ENABLE_Enabled)
 }

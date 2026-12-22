@@ -14,11 +14,9 @@
     "rp2040-boot-patch": true,
     "extra-files": ["rp2040.s"],
     "ldflags": [
-        "--defsym=__flash_size=2M",
         "--defsym=__num_cores=2"
     ],
     "linkerscript": "rp2040.ld",
-    "openocd-interface": "picoprobe",
     "openocd-transport": "swd",
     "openocd-target": "rp2040"
 }

@@ -5,9 +5,9 @@ package stm32
 // Peripheral abstraction layer for the stm32f4
 
 import (
-	stm32 "go.helvionics.tech/soc/mcu/st/stm32/reg"
-	"errors"
 	"encoding/binary"
+	"errors"
+	stm32 "go.helvionics.tech/soc/mcu/st/stm32/reg"
 	"math/bits"
 	"runtime/interrupt"
 	"runtime/volatile"
@@ -241,111 +241,109 @@ func (p Pin) registerInterrupt() interrupt.Interrupt {
 
 //---------- Timer related code
 
-var (
-	TIM1 = TIM{
-		EnableRegister: &stm32.RCC.APB2ENR,
-		EnableFlag:     stm32.RCC_APB2ENR_TIM1EN,
-		Device:         stm32.TIM1,
+// NewTIM1 returns a driver instance for TIM1.
+func NewTIM1() *TIM {
+	return &TIM{
+		Device: stm32.TIM1,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{{PA8, AF1_TIM1_2}, {PE9, AF1_TIM1_2}}},
 			TimerChannel{Pins: []PinFunction{{PA9, AF1_TIM1_2}, {PE11, AF1_TIM1_2}}},
 			TimerChannel{Pins: []PinFunction{{PA10, AF1_TIM1_2}, {PE13, AF1_TIM1_2}}},
 			TimerChannel{Pins: []PinFunction{{PA11, AF1_TIM1_2}, {PE14, AF1_TIM1_2}}},
 		},
-		busFreq: APB2_TIM_FREQ,
 	}
+}
 
-	TIM2 = TIM{
-		EnableRegister: &stm32.RCC.APB1ENR,
-		EnableFlag:     stm32.RCC_APB1ENR_TIM2EN,
-		Device:         stm32.TIM2,
+// NewTIM2 returns a driver instance for TIM2.
+func NewTIM2() *TIM {
+	return &TIM{
+		Device: stm32.TIM2,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{{PA0, AF1_TIM1_2}, {PA5, AF1_TIM1_2}, {PA15, AF1_TIM1_2}}},
 			TimerChannel{Pins: []PinFunction{{PA1, AF1_TIM1_2}, {PB3, AF1_TIM1_2}}},
 			TimerChannel{Pins: []PinFunction{{PA2, AF1_TIM1_2}, {PB10, AF1_TIM1_2}}},
 			TimerChannel{Pins: []PinFunction{{PA3, AF1_TIM1_2}, {PB11, AF1_TIM1_2}}},
 		},
-		busFreq: APB1_TIM_FREQ,
 	}
+}
 
-	TIM3 = TIM{
-		EnableRegister: &stm32.RCC.APB1ENR,
-		EnableFlag:     stm32.RCC_APB1ENR_TIM3EN,
-		Device:         stm32.TIM3,
+// NewTIM3 returns a driver instance for TIM3.
+func NewTIM3() *TIM {
+	return &TIM{
+		Device: stm32.TIM3,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{{PA6, AF2_TIM3_4_5}, {PB4, AF2_TIM3_4_5}, {PC6, AF2_TIM3_4_5}}},
 			TimerChannel{Pins: []PinFunction{{PA7, AF2_TIM3_4_5}, {PB5, AF2_TIM3_4_5}, {PC7, AF2_TIM3_4_5}}},
 			TimerChannel{Pins: []PinFunction{{PB0, AF2_TIM3_4_5}, {PC8, AF2_TIM3_4_5}}},
 			TimerChannel{Pins: []PinFunction{{PB1, AF2_TIM3_4_5}, {PC9, AF2_TIM3_4_5}}},
 		},
-		busFreq: APB1_TIM_FREQ,
 	}
+}
 
-	TIM4 = TIM{
-		EnableRegister: &stm32.RCC.APB1ENR,
-		EnableFlag:     stm32.RCC_APB1ENR_TIM4EN,
-		Device:         stm32.TIM4,
+// NewTIM4 returns a driver instance for TIM4.
+func NewTIM4() *TIM {
+	return &TIM{
+		Device: stm32.TIM4,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{{PB6, AF2_TIM3_4_5}, {PD12, AF2_TIM3_4_5}}},
 			TimerChannel{Pins: []PinFunction{{PB7, AF2_TIM3_4_5}, {PD13, AF2_TIM3_4_5}}},
 			TimerChannel{Pins: []PinFunction{{PB8, AF2_TIM3_4_5}, {PD14, AF2_TIM3_4_5}}},
 			TimerChannel{Pins: []PinFunction{{PB9, AF2_TIM3_4_5}, {PD15, AF2_TIM3_4_5}}},
 		},
-		busFreq: APB1_TIM_FREQ,
 	}
+}
 
-	TIM5 = TIM{
-		EnableRegister: &stm32.RCC.APB1ENR,
-		EnableFlag:     stm32.RCC_APB1ENR_TIM5EN,
-		Device:         stm32.TIM5,
+// NewTIM5 returns a driver instance for TIM5.
+func NewTIM5() *TIM {
+	return &TIM{
+		Device: stm32.TIM5,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{{PH10, AF2_TIM3_4_5}}},
 			TimerChannel{Pins: []PinFunction{{PH11, AF2_TIM3_4_5}}},
 			TimerChannel{Pins: []PinFunction{{PH12, AF2_TIM3_4_5}}},
 			TimerChannel{Pins: []PinFunction{{PI0, AF2_TIM3_4_5}}},
 		},
-		busFreq: APB1_TIM_FREQ,
 	}
+}
 
-	TIM9 = TIM{
-		EnableRegister: &stm32.RCC.APB2ENR,
-		EnableFlag:     stm32.RCC_APB2ENR_TIM9EN,
-		Device:         stm32.TIM9,
+// NewTIM9 returns a driver instance for TIM9.
+func NewTIM9() *TIM {
+	return &TIM{
+		Device: stm32.TIM9,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{{PA2, AF3_TIM8_9_10_11}, {PE5, AF3_TIM8_9_10_11}}},
 			TimerChannel{Pins: []PinFunction{{PA3, AF3_TIM8_9_10_11}, {PE6, AF3_TIM8_9_10_11}}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 		},
-		busFreq: APB2_TIM_FREQ,
 	}
+}
 
-	TIM10 = TIM{
-		EnableRegister: &stm32.RCC.APB2ENR,
-		EnableFlag:     stm32.RCC_APB2ENR_TIM10EN,
-		Device:         stm32.TIM10,
+// NewTIM10 returns a driver instance for TIM10.
+func NewTIM10() *TIM {
+	return &TIM{
+		Device: stm32.TIM10,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{{PB8, AF3_TIM8_9_10_11}, {PF6, AF3_TIM8_9_10_11}}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 		},
-		busFreq: APB2_TIM_FREQ,
 	}
+}
 
-	TIM11 = TIM{
-		EnableRegister: &stm32.RCC.APB2ENR,
-		EnableFlag:     stm32.RCC_APB2ENR_TIM11EN,
-		Device:         stm32.TIM11,
+// NewTIM11 returns a driver instance for TIM11.
+func NewTIM11() *TIM {
+	return &TIM{
+		Device: stm32.TIM11,
 		Channels: [4]TimerChannel{
 			TimerChannel{Pins: []PinFunction{{PB9, AF3_TIM8_9_10_11}, {PF7, AF3_TIM8_9_10_11}}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 			TimerChannel{Pins: []PinFunction{}},
 		},
-		busFreq: APB2_TIM_FREQ,
 	}
-)
+}
 
 func (t *TIM) enableMainOutput() {
 	t.Device.BDTR.SetBits(stm32.TIM_BDTR_MOE)

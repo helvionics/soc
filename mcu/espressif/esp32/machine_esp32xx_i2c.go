@@ -44,12 +44,6 @@ func (i2c *I2C) configure(config I2CConfig, bus i2cBus) error {
 	if config.Frequency == 0 {
 		config.Frequency = 400 * KHz
 	}
-	if config.SCL == 0 {
-		config.SCL = SCL_PIN
-	}
-	if config.SDA == 0 {
-		config.SDA = SDA_PIN
-	}
 
 	i2c.initClock(config)
 	i2c.initNoiseFilter()

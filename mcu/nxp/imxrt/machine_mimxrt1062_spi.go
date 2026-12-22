@@ -5,9 +5,9 @@ package imxrt
 // SPI peripheral abstraction layer for the MIMXRT1062
 
 import (
-	nxp "go.helvionics.tech/soc/mcu/nxp/imxrt/reg"
 	"errors"
-	"unsafe"
+
+	nxp "go.helvionics.tech/soc/mcu/nxp/imxrt/reg"
 )
 
 // SPIConfig is used to store config info for SPI.
@@ -22,10 +22,6 @@ type SPIConfig struct {
 }
 
 func (c SPIConfig) getPins() (di, do, ck, cs Pin) {
-	if 0 == c.SDI && 0 == c.SDO && 0 == c.SCK && 0 == c.CS {
-		// default pins if none specified
-		return SPI_SDI_PIN, SPI_SDO_PIN, SPI_SCK_PIN, SPI_CS_PIN
-	}
 	return c.SDI, c.SDO, c.SCK, c.CS
 }
 
@@ -187,14 +183,6 @@ func (spi *SPI) Transfer(w byte) (byte, error) {
 }
 
 func (spi *SPI) isHardwareCSPin(pin Pin) bool {
-	switch unsafe.Pointer(spi.Bus) {
-	case unsafe.Pointer(nxp.LPSPI1):
-		return SPI1_CS_PIN == pin
-	case unsafe.Pointer(nxp.LPSPI2):
-		return SPI2_CS_PIN == pin
-	case unsafe.Pointer(nxp.LPSPI3):
-		return SPI3_CS_PIN == pin
-	}
 	return false
 }
 

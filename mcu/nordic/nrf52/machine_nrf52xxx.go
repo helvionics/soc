@@ -206,12 +206,10 @@ type SPI struct {
 	buf *[1]byte // 1-byte buffer for the Transfer method
 }
 
-// There are 3 SPI interfaces on the NRF528xx.
-var (
-	SPI0 = &SPI{Bus: nrf.SPIM0, buf: new([1]byte)}
-	SPI1 = &SPI{Bus: nrf.SPIM1, buf: new([1]byte)}
-	SPI2 = &SPI{Bus: nrf.SPIM2, buf: new([1]byte)}
-)
+// NewSPI constructs a statically-initialized SPI driver for bus.
+func NewSPI(bus *nrf.SPIM_Type) *SPI {
+	return &SPI{Bus: bus, buf: new([1]byte)}
+}
 
 // SPIConfig is used to store config info for SPI.
 type SPIConfig struct {
@@ -225,6 +223,9 @@ type SPIConfig struct {
 
 // Configure is intended to set up the SPI interface.
 func (spi *SPI) Configure(config SPIConfig) error {
+	if spi.buf == nil {
+		spi.buf = new([1]byte)
+	}
 	// Disable bus to configure it
 	spi.Bus.ENABLE.Set(nrf.SPIM_ENABLE_ENABLE_Disabled)
 
@@ -281,11 +282,6 @@ func (spi *SPI) Configure(config SPIConfig) error {
 	spi.Bus.CONFIG.Set(conf)
 
 	// set pins
-	if config.SCK == 0 && config.SDO == 0 && config.SDI == 0 {
-		config.SCK = SPI0_SCK_PIN
-		config.SDO = SPI0_SDO_PIN
-		config.SDI = SPI0_SDI_PIN
-	}
 	spi.Bus.PSEL.SCK.Set(uint32(config.SCK))
 	spi.Bus.PSEL.MOSI.Set(uint32(config.SDO))
 	spi.Bus.PSEL.MISO.Set(uint32(config.SDI))

@@ -128,10 +128,6 @@ func (i2c *I2C) Configure(config I2CConfig) error {
 	enableAltFuncClock(unsafe.Pointer(i2c.Bus))
 
 	// init pins
-	if config.SCL == 0 && config.SDA == 0 {
-		config.SCL = I2C0_SCL_PIN
-		config.SDA = I2C0_SDA_PIN
-	}
 	i2c.configurePins(config)
 
 	// default to 100 kHz (Sm, standard mode) if no frequency is set

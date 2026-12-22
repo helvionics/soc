@@ -32,12 +32,11 @@ var (
 	timerAlarmInterrupt interrupt.Interrupt
 )
 
-func boardInit0()
-func boardInit1()
-
-//go:linkname platformInit0 runtime.platformInit0
+// InitPlatform0 disables watchdogs and configures clocks, interrupts, and timers.
+// Must be called from the board's runtime.platformInit0 before heap init.
+//
 //go:noheap
-func platformInit0() {
+func InitPlatform0() {
 	// Disable Timer 0 watchdog.
 	esp.TIMG0.WDTWPROTECT.Set(0x50D83AA1)
 	esp.TIMG0.WDTCONFIG0.Set(0)
@@ -59,13 +58,10 @@ func platformInit0() {
 	interruptInit()
 	initTimer()
 	initTimerInterrupt()
-	boardInit0()
 }
 
-//go:linkname platformInit1 runtime.platformInit1
-func platformInit1() {
-	boardInit1()
-}
+// InitPlatform1 performs post-heap SoC initialization (no-op on ESP32-C3).
+func InitPlatform1() {}
 
 func interruptInit() {
 	mie := riscv.DisableInterrupts()

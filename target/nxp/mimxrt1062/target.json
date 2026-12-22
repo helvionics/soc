@@ -3,13 +3,10 @@
     "inheritable-only": true,
     "build-tags": ["platformhooks", "soc.nxp", "soc.mimxrt1062"],
     "serial": "usb",
-    "serial-port": ["16c0:0483"],
-    "flash-1200-bps-reset": "true",
     "automatic-stack-size": false,
-    "linkerscript": "mimxrt1062-teensy40.ld",
+    "linkerscript": "mimxrt1062.ld",
     "extra-files": [
         "mimxrt1062.s",
-        "teensy40.s"
-    ],
-    "flash-command": "teensy_loader_cli -mmcu=imxrt1062 -v -w {hex}"
+        "boot_data.s"
+    ]
 }

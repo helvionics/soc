@@ -37,6 +37,12 @@ func PSRAM() []byte {
 }
 
 func startPSRAM() {
+	if psramCSPin == NoPin {
+		// A board bug, so report it even if nothing is placed in .psram.
+		psramInitErr = "SetPSRAMCSPin not called"
+		volatile.StoreUint8(&psramInitFailed, 1)
+		return
+	}
 	var err string
 	if !InitPSRAM() {
 		err = "no PSRAM found"

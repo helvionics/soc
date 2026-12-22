@@ -34,12 +34,10 @@ const LEDC_HS_SIG_OUT0_IDX = 71
 
 const ledcChannelsESP32 = 8
 
-var (
-	PWM0 = &LEDCPWM{SigOutBase: LEDC_HS_SIG_OUT0_IDX, NumChannels: ledcChannelsESP32, timerNum: 0}
-	PWM1 = &LEDCPWM{SigOutBase: LEDC_HS_SIG_OUT0_IDX, NumChannels: ledcChannelsESP32, timerNum: 1}
-	PWM2 = &LEDCPWM{SigOutBase: LEDC_HS_SIG_OUT0_IDX, NumChannels: ledcChannelsESP32, timerNum: 2}
-	PWM3 = &LEDCPWM{SigOutBase: LEDC_HS_SIG_OUT0_IDX, NumChannels: ledcChannelsESP32, timerNum: 3}
-)
+// NewLEDCPWM returns a LEDC PWM controller for timerNum (0..3).
+func NewLEDCPWM(timerNum uint8) *LEDCPWM {
+	return &LEDCPWM{SigOutBase: LEDC_HS_SIG_OUT0_IDX, NumChannels: ledcChannelsESP32, timerNum: timerNum}
+}
 
 // enableClock turns the LEDC hardware on and picks its clock.
 func (pwm *LEDCPWM) enableClock() {

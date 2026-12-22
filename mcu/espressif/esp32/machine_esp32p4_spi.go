@@ -20,11 +20,6 @@ type SPI struct {
 	Bus *esp.SPI2_Type
 }
 
-var (
-	// SPI0 and SPI1 are used for flash and PSRAM.
-	SPI2 = &SPI{esp.SPI2}
-)
-
 func spiBusFor(bus *esp.SPI2_Type) (spiBus, bool) {
 	switch bus {
 	case esp.SPI2:

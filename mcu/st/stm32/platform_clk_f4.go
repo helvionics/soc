@@ -8,9 +8,7 @@ import (
 
 func initPlatformChip() {
 	initCLK()
-
-
-	initTickTimer(&TIM2)
+	initTickTimer()
 }
 
 func initCLK() {

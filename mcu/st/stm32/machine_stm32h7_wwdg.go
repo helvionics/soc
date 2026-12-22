@@ -7,11 +7,11 @@ import (
 	"unsafe"
 )
 
-// WindowWatchdog provides access to the Window Watchdog (WWDG) peripheral.
+// NewWindowWatchdog provides access to the Window Watchdog (WWDG) peripheral.
 // Unlike IWDG, WWDG must be refreshed within a specific window - not too early
 // and not too late. This provides protection against both runaway code and
 // code that gets stuck in a loop refreshing the watchdog.
-var WindowWatchdog = &windowWatchdogImpl{}
+func NewWindowWatchdog() *windowWatchdogImpl { return &windowWatchdogImpl{} }
 
 // WindowWatchdogConfig holds configuration for the window watchdog timer.
 // The timeout (in microseconds) before the watchdog fires.

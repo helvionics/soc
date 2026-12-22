@@ -13,12 +13,6 @@ type SPI struct {
 	Bus *esp.SPI2_Type
 }
 
-var (
-	// SPI0 and SPI1 are reserved for use by the caching system etc.
-	SPI2 = &SPI{esp.SPI2}
-	SPI0 = SPI2
-)
-
 func spiBusFor(bus *esp.SPI2_Type) (spiBus, bool) {
 	switch bus {
 	case esp.SPI2:

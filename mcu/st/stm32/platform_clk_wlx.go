@@ -21,7 +21,7 @@ func initPlatformChip() {
 	initCLK()
 
 	// Timers init
-	initTickTimer(&TIM1)
+	initTickTimer()
 
 	// UART init
 }

@@ -1,5 +1,4 @@
-//go:build soc.sam && !atsam3x
-
+//go:build soc.sam
 package sam
 
 import (

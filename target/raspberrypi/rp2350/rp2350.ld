@@ -1,7 +1,7 @@
 /* See Rust for a more complete reference: https://github.com/rp-rs/rp-hal/blob/main/rp235x-hal-examples/memory.x */
 MEMORY
 {
-   /* 2MiB safe default.  */
+    /* A board sets its flash size with --defsym=__flash_size. */
     FLASH : ORIGIN = 0x10000000, LENGTH = __flash_size
     /* RAM consists of 8 banks, SRAM0..SRAM7 with striped mapping. */
     SRAM : ORIGIN = 0x20000000, LENGTH = 512k
@@ -13,7 +13,7 @@ MEMORY
     FLASH_TEXT (rx) : ORIGIN = 0x10000000, LENGTH = __flash_size
     RAM (rwx)       : ORIGIN = 0x20000000, LENGTH = 512k
     /* Uncached alias of QMI window 1 (CS1), XIP_NOCACHE_NOALLOC_BASE + 16M.
-       See RP2350 datasheet section 4.4.1. A board with PSRAM sets machine.psram and __psram_size. */
+       See RP2350 datasheet section 4.4.1. A board with PSRAM sets soc.psram and __psram_size. */
     PSRAM (rw)      : ORIGIN = 0x15000000, LENGTH = DEFINED(__psram_size) ? __psram_size : 0
 }
 

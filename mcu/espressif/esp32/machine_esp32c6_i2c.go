@@ -14,10 +14,6 @@ const (
 	I2CEXT0_SDA_OUT_IDX = 46
 )
 
-var (
-	I2C0 = &I2C{Bus: esp.I2C0}
-)
-
 func i2cBusFor(bus *esp.I2C_Type) i2cBus {
 	switch bus {
 	case esp.I2C0:

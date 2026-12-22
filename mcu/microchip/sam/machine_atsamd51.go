@@ -973,24 +973,6 @@ type UART struct {
 	Interrupt interrupt.Interrupt // RXC interrupt
 }
 
-var (
-	sercomUSART0 = UART{Buffer: NewRingBuffer(), Bus: sam.SERCOM0_USART_INT, SERCOM: 0}
-	sercomUSART1 = UART{Buffer: NewRingBuffer(), Bus: sam.SERCOM1_USART_INT, SERCOM: 1}
-	sercomUSART2 = UART{Buffer: NewRingBuffer(), Bus: sam.SERCOM2_USART_INT, SERCOM: 2}
-	sercomUSART3 = UART{Buffer: NewRingBuffer(), Bus: sam.SERCOM3_USART_INT, SERCOM: 3}
-	sercomUSART4 = UART{Buffer: NewRingBuffer(), Bus: sam.SERCOM4_USART_INT, SERCOM: 4}
-	sercomUSART5 = UART{Buffer: NewRingBuffer(), Bus: sam.SERCOM5_USART_INT, SERCOM: 5}
-)
-
-func init() {
-	sercomUSART0.Interrupt = interrupt.New(sam.IRQ_SERCOM0_2, sercomUSART0.handleInterrupt)
-	sercomUSART1.Interrupt = interrupt.New(sam.IRQ_SERCOM1_2, sercomUSART1.handleInterrupt)
-	sercomUSART2.Interrupt = interrupt.New(sam.IRQ_SERCOM2_2, sercomUSART2.handleInterrupt)
-	sercomUSART3.Interrupt = interrupt.New(sam.IRQ_SERCOM3_2, sercomUSART3.handleInterrupt)
-	sercomUSART4.Interrupt = interrupt.New(sam.IRQ_SERCOM4_2, sercomUSART4.handleInterrupt)
-	sercomUSART5.Interrupt = interrupt.New(sam.IRQ_SERCOM5_2, sercomUSART5.handleInterrupt)
-}
-
 const (
 	sampleRate16X = 16
 	lsbFirst      = 1
@@ -1002,13 +984,11 @@ func (uart *UART) Configure(config UARTConfig) error {
 	if config.BaudRate == 0 {
 		config.BaudRate = 115200
 	}
+	if uart.Buffer == nil {
+		uart.Buffer = NewRingBuffer()
+	}
 
 	// determine pins
-	if config.TX == 0 && config.RX == 0 {
-		// use default pins
-		config.TX = UART_TX_PIN
-		config.RX = UART_RX_PIN
-	}
 
 	// Determine transmit pinout.
 	txPinMode, txPad, ok := findPinPadMapping(uart.SERCOM, config.TX)
@@ -1150,7 +1130,8 @@ func (uart *UART) writeByte(c byte) error {
 
 func (uart *UART) flush() {}
 
-func (uart *UART) handleInterrupt(interrupt.Interrupt) {
+// HandleInterrupt should be called from the SERCOM RXC interrupt handler.
+func (uart *UART) HandleInterrupt(interrupt.Interrupt) {
 	// should reset IRQ
 	uart.Receive(byte((uart.Bus.DATA.Get() & 0xFF)))
 	uart.Bus.INTFLAG.SetBits(sam.SERCOM_USART_INT_INTFLAG_RXC)
@@ -1197,12 +1178,6 @@ func (i2c *I2C) Configure(config I2CConfig) error {
 	// Default I2C bus speed is 100 kHz.
 	if config.Frequency == 0 {
 		config.Frequency = 100 * KHz
-	}
-
-	// Use default I2C pins if not set.
-	if config.SDA == 0 && config.SCL == 0 {
-		config.SDA = SDA_PIN
-		config.SCL = SCL_PIN
 	}
 
 	sclPinMode, sclPad, ok := findPinPadMapping(i2c.SERCOM, config.SCL)
@@ -1443,13 +1418,6 @@ type SPIConfig struct {
 
 // Configure is intended to setup the SPI interface.
 func (spi *SPI) Configure(config SPIConfig) error {
-	// Use default pins if not set.
-	if config.SCK == 0 && config.SDO == 0 && config.SDI == 0 {
-		config.SCK = SPI0_SCK_PIN
-		config.SDO = SPI0_SDO_PIN
-		config.SDI = SPI0_SDI_PIN
-	}
-
 	// set default frequency
 	if config.Frequency == 0 {
 		config.Frequency = 4000000
@@ -2054,11 +2022,6 @@ func EnterBootloader() {
 type DAC struct {
 	Channel uint8
 }
-
-var (
-	DAC0 = DAC{Channel: 0}
-	DAC1 = DAC{Channel: 1}
-)
 
 // DACConfig placeholder for future expansion.
 type DACConfig struct {
