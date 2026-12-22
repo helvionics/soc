@@ -3,10 +3,21 @@
 package imxrt
 
 import (
-	nxp "go.helvionics.tech/soc/mcu/nxp/imxrt/reg"
+	"math/bits"
 	"unsafe"
+
+	nxp "go.helvionics.tech/soc/mcu/nxp/imxrt/reg"
 )
 
+//go:extern __flash_size
+var _flash_size [0]byte
+
+// flashRegionSize returns the smallest MPU region that covers the flash. The
+// linker flags of the board set __flash_size.
+func flashRegionSize() nxp.RegionSize {
+	size := uint32(uintptr(unsafe.Pointer(&_flash_size)))
+	return nxp.RegionSize(bits.Len32(size-1) - 1)
+}
 
 func initCache() {
 
@@ -45,9 +56,9 @@ func initCache() {
 	nxp.MPU.SetRBAR(6, 0x70000000)
 	nxp.MPU.SetRASR(nxp.RGNSZ_512MB, nxp.PERM_FULL, nxp.EXTN_NORMAL, true, false, true, true, false)
 
-	// [7] QSPI flash: 2 MiB, +ACCESS, #NORMAL, +EXEC, -share, +CACHE, +BUFFER, -subregion
+	// [7] QSPI flash: flash size of the board, +ACCESS, #NORMAL, +EXEC, -share, +CACHE, +BUFFER, -subregion
 	nxp.MPU.SetRBAR(7, 0x60000000)
-	nxp.MPU.SetRASR(nxp.RGNSZ_2MB, nxp.PERM_FULL, nxp.EXTN_NORMAL, true, false, true, true, false)
+	nxp.MPU.SetRASR(flashRegionSize(), nxp.PERM_FULL, nxp.EXTN_NORMAL, true, false, true, true, false)
 
 	// [8] USB DMA region, top 4 KiB of OCRAM, #NORMAL non cacheable, -EXEC.
 	// It holds the USB dQH and dTD descriptors and the endpoint buffers.
