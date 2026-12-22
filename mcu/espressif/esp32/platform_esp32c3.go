@@ -118,39 +118,28 @@ func platformSleep(ticks uint64) {
 	}
 }
 
-//export handleInterrupt
-func handleInterrupt() {
-	mcause := riscv.MCAUSE.Get()
-	exception := mcause&(1<<31) == 0
-	interruptNumber := uint32(mcause & 0x1f)
+func (intc) Number(mcause uintptr) uint32 { return uint32(mcause & 0x1f) }
 
-	if !exception && interruptNumber > 0 {
-		mstatus := riscv.MSTATUS.Get()
-		mepc := riscv.MEPC.Get()
-		reg := &esp.INTERRUPT_CORE0.CPU_INT_PRI[interruptNumber]
-		thresholdSave := reg.Get()
-		reg.Set(disableThreshold)
-		riscv.Fence()
-
-		interruptBit := uint32(1 << interruptNumber)
-		if esp.INTERRUPT_CORE0.CPU_INT_TYPE.Get()&interruptBit != 0 {
-			esp.INTERRUPT_CORE0.CPU_INT_CLEAR.SetBits(interruptBit)
-			esp.INTERRUPT_CORE0.CPU_INT_CLEAR.ClearBits(interruptBit)
-		} else {
-			esp.INTERRUPT_CORE0.CPU_INT_CLEAR.ClearBits(interruptBit)
-		}
-
-		riscv.MSTATUS.SetBits(riscv.MSTATUS_MIE)
-		callHandler(int(interruptNumber))
-		interruptPending.Set(1)
-		riscv.MSTATUS.ClearBits(riscv.MSTATUS_MIE)
-
-		reg.Set(thresholdSave)
-		riscv.Fence()
-		riscv.MCAUSE.Set(0)
-		riscv.MSTATUS.Set(mstatus)
-		riscv.MEPC.Set(mepc)
-	} else {
-		handleException(mcause)
-	}
+func (intc) Mask(num uint32) (priority uint32) {
+	priority = esp.INTERRUPT_CORE0.CPU_INT_PRI[num].Get()
+	esp.INTERRUPT_CORE0.CPU_INT_PRI[num].Set(disableThreshold)
+	return priority
 }
+
+func (intc) Clear(num uint32) {
+	bit := uint32(1 << num)
+	if esp.INTERRUPT_CORE0.CPU_INT_TYPE.Get()&bit != 0 {
+		// Edge triggered.
+		esp.INTERRUPT_CORE0.CPU_INT_CLEAR.SetBits(bit)
+	}
+	esp.INTERRUPT_CORE0.CPU_INT_CLEAR.ClearBits(bit)
+}
+
+func (intc) Handle(num uint32) {
+	callHandler(int(num))
+	interruptPending.Set(1)
+}
+
+func (intc) Unmask(num, priority uint32) { esp.INTERRUPT_CORE0.CPU_INT_PRI[num].Set(priority) }
+
+func (intc) ReturnCause(uintptr) uintptr { return 0 }

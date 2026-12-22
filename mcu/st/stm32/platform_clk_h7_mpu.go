@@ -4,20 +4,8 @@ package stm32
 
 import (
 	"device/arm"
-	"runtime/volatile"
-	"unsafe"
-)
 
-// Cortex-M7 cache size registers (ARM TRM Table 4-2, within SCB address space).
-var (
-	scbCCSIDR = (*volatile.Register32)(unsafe.Pointer(uintptr(0xE000ED80))) // Cache Size ID Register (R)
-	scbCSELR  = (*volatile.Register32)(unsafe.Pointer(uintptr(0xE000ED84))) // Cache Size Selection Register (R/W)
-)
-
-// Cortex-M7 cache maintenance registers (ARMv7-M Architecture Ref Manual Table B3-7).
-var (
-	scbICIALLU = (*volatile.Register32)(unsafe.Pointer(uintptr(0xE000EF50))) // Invalidate all I-cache (W)
-	scbDCISW   = (*volatile.Register32)(unsafe.Pointer(uintptr(0xE000EF60))) // Invalidate D-cache by set/way (W)
+	"go.helvionics.tech/soc/cpu/cortexm"
 )
 
 // RASR region attribute presets for this chip's memory map (ARMv7-M
@@ -86,43 +74,6 @@ func initMPU() {
 	arm.ISB()
 
 	// Enable L1 caches now that the MPU defines cacheability for each region.
-	initICache()
-	initDCache()
-}
-
-// initICache invalidates then enables the L1 instruction cache.
-func initICache() {
-	arm.DSB()
-	arm.ISB()
-	scbICIALLU.Set(0) // Invalidate all I-cache lines.
-	arm.DSB()
-	arm.ISB()
-	arm.SCB.CCR.SetBits(arm.SCB_CCR_IC)
-	arm.DSB()
-	arm.ISB()
-}
-
-// initDCache invalidates all D-cache lines by set/way then enables the cache.
-// Iterates over sets and ways read from CCSIDR so it works for any M7 cache
-// size (8–64 KB, always 4-way, 32-byte lines on STM32H743).
-func initDCache() {
-	scbCSELR.Set(0) // Select L1 D-cache.
-	arm.DSB()
-
-	ccsidr := scbCCSIDR.Get()
-	numSets := (ccsidr >> 13) & 0x7FFF // NUMSETS field (value = sets-1)
-	assoc := (ccsidr >> 3) & 0x3FF     // ASSOCIATIVITY field (value = ways-1)
-
-	// Invalidate every set/way. For a 4-way cache the way index occupies
-	// bits[31:30] of DCISW; the set index starts at bit 5 (32-byte line = 2^5).
-	for set := uint32(0); set <= numSets; set++ {
-		for way := uint32(0); way <= assoc; way++ {
-			scbDCISW.Set((way << 30) | (set << 5))
-		}
-	}
-	arm.DSB()
-
-	arm.SCB.CCR.SetBits(arm.SCB_CCR_DC)
-	arm.DSB()
-	arm.ISB()
+	cortexm.EnableICache()
+	cortexm.EnableDCache()
 }

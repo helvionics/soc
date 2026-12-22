@@ -10,6 +10,8 @@ import (
 	"device/arm"
 	"runtime/volatile"
 	"unsafe"
+
+	"go.helvionics.tech/soc/cpu/cortexm"
 )
 
 type MPU_Type struct {
@@ -79,20 +81,6 @@ const (
 )
 
 const (
-	SCB_DCISW_WAY_Pos = 30                         // SCB DCISW: Way Position
-	SCB_DCISW_WAY_Msk = 3 << SCB_DCISW_WAY_Pos     // SCB DCISW: Way Mask
-	SCB_DCISW_SET_Pos = 5                          // SCB DCISW: Set Position
-	SCB_DCISW_SET_Msk = 0x1FF << SCB_DCISW_SET_Pos // SCB DCISW: Set Mask
-)
-
-const (
-	SCB_DCCISW_WAY_Pos = 30                          // SCB DCCISW: Way Position
-	SCB_DCCISW_WAY_Msk = 3 << SCB_DCCISW_WAY_Pos     // SCB DCCISW: Way Mask
-	SCB_DCCISW_SET_Pos = 5                           // SCB DCCISW: Set Position
-	SCB_DCCISW_SET_Msk = 0x1FF << SCB_DCCISW_SET_Pos // SCB DCCISW: Set Mask
-)
-
-const (
 	RGNSZ_32B   RegionSize = 0x04 // MPU Region Size 32 Bytes
 	RGNSZ_64B   RegionSize = 0x05 // MPU Region Size 64 Bytes
 	RGNSZ_128B  RegionSize = 0x06 // MPU Region Size 128 Bytes
@@ -143,11 +131,11 @@ func (mpu *MPU_Type) Enable(enable bool) {
 		SystemControl.SHCSR.SetBits(SCB_SHCSR_MEMFAULTENA_Msk)
 		arm.DSB()
 		arm.ISB()
-		enableDcache(true)
-		enableIcache(true)
+		cortexm.EnableDCache()
+		cortexm.EnableICache()
 	} else {
-		enableIcache(false)
-		enableDcache(false)
+		cortexm.DisableICache()
+		cortexm.DisableDCache()
 		arm.DMB()
 		SystemControl.SHCSR.ClearBits(SCB_SHCSR_MEMFAULTENA_Msk)
 		mpu.CTRL.ClearBits(MPU_CTRL_ENABLE_Msk)
@@ -178,76 +166,4 @@ func (mpu *MPU_Type) SetRASR(size RegionSize, access AccessPerms, ext Extension,
 		((boolBit(disable) << MPU_RASR_SRD_Pos) & MPU_RASR_SRD_Msk) |
 		((uint32(size) << MPU_RASR_SIZE_Pos) & MPU_RASR_SIZE_Msk) |
 		MPU_RASR_ENABLE_Msk)
-}
-
-func enableIcache(enable bool) {
-	if enable != SystemControl.CCR.HasBits(SCB_CCR_IC_Msk) {
-		if enable {
-			arm.DSB()
-			arm.ISB()
-			SystemControl.ICIALLU.Set(0)
-			arm.DSB()
-			arm.ISB()
-			SystemControl.CCR.SetBits(SCB_CCR_IC_Msk)
-			arm.DSB()
-			arm.ISB()
-		} else {
-			arm.DSB()
-			arm.ISB()
-			SystemControl.CCR.ClearBits(SCB_CCR_IC_Msk)
-			SystemControl.ICIALLU.Set(0)
-			arm.DSB()
-			arm.ISB()
-		}
-	}
-}
-
-var (
-	dcacheCcsidr volatile.Register32
-	dcacheSets   volatile.Register32
-	dcacheWays   volatile.Register32
-)
-
-func enableDcache(enable bool) {
-	if enable != SystemControl.CCR.HasBits(SCB_CCR_DC_Msk) {
-		if enable {
-			SystemControl.CSSELR.Set(0)
-			arm.DSB()
-			ccsidr := SystemControl.CCSIDR.Get()
-			sets := (ccsidr & SCB_CCSIDR_NUMSETS_Msk) >> SCB_CCSIDR_NUMSETS_Pos
-			for sets != 0 {
-				ways := (ccsidr & SCB_CCSIDR_ASSOCIATIVITY_Msk) >> SCB_CCSIDR_ASSOCIATIVITY_Pos
-				for ways != 0 {
-					SystemControl.DCISW.Set(
-						((sets << SCB_DCISW_SET_Pos) & SCB_DCISW_SET_Msk) |
-							((ways << SCB_DCISW_WAY_Pos) & SCB_DCISW_WAY_Msk))
-					ways--
-				}
-				sets--
-			}
-			arm.DSB()
-			SystemControl.CCR.SetBits(SCB_CCR_DC_Msk)
-			arm.DSB()
-			arm.ISB()
-		} else {
-			SystemControl.CSSELR.Set(0)
-			arm.DSB()
-			SystemControl.CCR.ClearBits(SCB_CCR_DC_Msk)
-			arm.DSB()
-			dcacheCcsidr.Set(SystemControl.CCSIDR.Get())
-			dcacheSets.Set((dcacheCcsidr.Get() & SCB_CCSIDR_NUMSETS_Msk) >> SCB_CCSIDR_NUMSETS_Pos)
-			for dcacheSets.Get() != 0 {
-				dcacheWays.Set((dcacheCcsidr.Get() & SCB_CCSIDR_ASSOCIATIVITY_Msk) >> SCB_CCSIDR_ASSOCIATIVITY_Pos)
-				for dcacheWays.Get() != 0 {
-					SystemControl.DCCISW.Set(
-						((dcacheSets.Get() << SCB_DCCISW_SET_Pos) & SCB_DCCISW_SET_Msk) |
-							((dcacheWays.Get() << SCB_DCCISW_WAY_Pos) & SCB_DCCISW_WAY_Msk))
-					dcacheWays.Set(dcacheWays.Get() - 1)
-				}
-				dcacheSets.Set(dcacheSets.Get() - 1)
-			}
-			arm.DSB()
-			arm.ISB()
-		}
-	}
 }

@@ -2,30 +2,13 @@
 
 package esp32
 
-import (
-	"device/riscv"
-	_ "unsafe"
-)
+import cpu "go.helvionics.tech/soc/cpu/riscv"
 
-//go:extern tinygo_saved_ra
-var tinygo_saved_ra uintptr
+// intc implements cpu.InterruptController for the interrupt controller of the
+// chip.
+type intc struct{}
 
-func handleException(mcause uintptr) {
-	println("*** Exception:     pc:", riscv.MEPC.Get())
-	println("*** Exception:   code:", uint32(mcause&0x1f))
-	println("*** Exception: mcause:", mcause)
-	println("*** Exception:     ra:", tinygo_saved_ra)
-	switch uint32(mcause & 0x1f) {
-	case riscv.InstructionAccessFault:
-		println("***    virtual address:", riscv.MTVAL.Get())
-	case riscv.IllegalInstruction:
-		println("***            opcode:", riscv.MTVAL.Get())
-	case riscv.LoadAccessFault:
-		println("***      read address:", riscv.MTVAL.Get())
-	case riscv.StoreOrAMOAccessFault:
-		println("***     write address:", riscv.MTVAL.Get())
-	}
-	for {
-		riscv.Asm("wfi")
-	}
+//export handleInterrupt
+func handleInterrupt() {
+	cpu.HandleTrap(intc{})
 }

@@ -64,35 +64,31 @@ func platformInterruptEnable(num int) int {
 	return 0
 }
 
-//export handleInterrupt
-func handleInterrupt() {
-	mcause := riscv.MCAUSE.Get()
-	exception := mcause&(1<<31) == 0
-	interruptNumber := mcause&0x3f - esp.CLICExtIntrNumOffset
-
-	if !exception && interruptNumber > 0 && interruptNumber < numCPUInterrupts {
-		mstatus := riscv.MSTATUS.Get()
-		mepc := riscv.MEPC.Get()
-
-		thresholdSave := esp.CLIC.Priority(interruptNumber)
-		esp.CLIC.SetPriority(interruptNumber, disableThreshold)
-		riscv.Fence()
-		esp.CLIC.ClearPending(interruptNumber)
-
-		riscv.MSTATUS.SetBits(riscv.MSTATUS_MIE)
-		core := clicCurrentCPU() & 1
-		interruptDepth[core]++
-		callHandler(int(interruptNumber))
-		interruptDepth[core]--
-		interruptPending.Set(1)
-		riscv.MSTATUS.ClearBits(riscv.MSTATUS_MIE)
-
-		esp.CLIC.SetPriority(interruptNumber, thresholdSave)
-		riscv.Fence()
-		riscv.MCAUSE.Set(mcause)
-		riscv.MSTATUS.Set(mstatus)
-		riscv.MEPC.Set(mepc)
-	} else {
-		handleException(mcause)
+func (intc) Number(mcause uintptr) uint32 {
+	num := mcause&0x3f - esp.CLICExtIntrNumOffset
+	if num >= numCPUInterrupts {
+		return 0
 	}
+	return uint32(num)
 }
+
+func (intc) Mask(num uint32) (priority uint32) {
+	priority = uint32(esp.CLIC.Priority(uintptr(num)))
+	esp.CLIC.SetPriority(uintptr(num), disableThreshold)
+	return priority
+}
+
+func (intc) Clear(num uint32) { esp.CLIC.ClearPending(uintptr(num)) }
+
+func (intc) Handle(num uint32) {
+	core := clicCurrentCPU() & 1
+	interruptDepth[core]++
+	callHandler(int(num))
+	interruptDepth[core]--
+	interruptPending.Set(1)
+}
+
+func (intc) Unmask(num, priority uint32) { esp.CLIC.SetPriority(uintptr(num), uint8(priority)) }
+
+// The CLIC keeps the previous interrupt level in mcause.
+func (intc) ReturnCause(mcause uintptr) uintptr { return mcause }

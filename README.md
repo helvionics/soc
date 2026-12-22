@@ -10,6 +10,7 @@ Out-of-tree TinyGo SoC support packages built on the opt-in `platformhooks` runt
 | `hal/console` | Chip-agnostic runtime console binder (`putchar`/`getchar`/`buffered`), `Null` console sink, and scheduler-aware yield helpers. |
 | `hal/usb` | Generic USB device stack (descriptors, CDC, HID keyboard/mouse, MSC, MIDI) behind `usb.Controller`. |
 | `internal/ringbuf` | Shared lock-free RX ring buffer for SoC UART drivers. |
+| `cpu/{cortexm,riscv,xtensa}` | CPU core support shared by the SoC packages: Cortex-M7 L1 caches, the RISC-V trap handler, and the Xtensa vector table. |
 | `mcu/raspberrypi/rp2` | RP2040, RP2350A, and RP2350B drivers, `reg/`, `deepsleep/`, `watchdog/`, multicore (`scheduler.cores`), flash-safe, `soc.psram`, USB controller, and `-serial={usb,uart,none}` console. Targets: `target/raspberrypi/{rp2040,rp2350}`. |
 | `mcu/espressif/esp32` | ESP32, S3, C3, C5, C6, H2, and P4 drivers, `reg/`, `deepsleep/`, `watchdog/`, multicore (`esp32`, `esp32s3`, `esp32p4`), ESP32-S3 USB-OTG and Octal PSRAM (`soc.psram`), and `-serial={usb,uart,none}` console. Targets: `target/espressif/<chip>`. |
 | `mcu/nordic/nrf52` | Baremetal nRF52832, nRF52833, and nRF52840 drivers, `reg/`, 32.768 kHz RTC timer hooks, `deepsleep/`, `watchdog/`, nRF52840 USBD controller (`soc/hal/usb`), hardware RNG, and `-serial={usb,uart,none}` console. Targets: `target/nordic/{nrf52832,nrf52833,nrf52840}`. |
