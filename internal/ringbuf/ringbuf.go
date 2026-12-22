@@ -2,19 +2,21 @@
 // shared across out-of-tree SoC UART drivers.
 package ringbuf
 
-import "runtime/volatile"
+import "sync/atomic"
 
 const (
 	// Size is the capacity in bytes of a RingBuffer.
 	Size       = 64
 	bufferSize = Size
+	bufferMask = bufferSize - 1
 )
 
-// RingBuffer is a fixed-size byte ring buffer safe for ISR producer / task consumer use.
+// RingBuffer is a fixed-size byte ring buffer safe for a single producer and a
+// single consumer (e.g. ISR producer / task consumer or task producer / ISR consumer).
 type RingBuffer struct {
-	rxbuffer [bufferSize]volatile.Register8
-	head     volatile.Register8
-	tail     volatile.Register8
+	buf  [bufferSize]byte
+	head atomic.Uint32
+	tail atomic.Uint32
 }
 
 // New returns a new empty RingBuffer.
@@ -24,30 +26,35 @@ func New() *RingBuffer {
 
 // Used returns how many bytes in the buffer have been used.
 func (rb *RingBuffer) Used() uint8 {
-	return uint8(rb.head.Get() - rb.tail.Get())
+	return uint8(rb.head.Load() - rb.tail.Load())
 }
 
 // Put stores a byte in the buffer. If the buffer is already full, returns false.
 func (rb *RingBuffer) Put(val byte) bool {
-	if rb.Used() != bufferSize {
-		rb.head.Set(rb.head.Get() + 1)
-		rb.rxbuffer[rb.head.Get()%bufferSize].Set(val)
-		return true
+	head := rb.head.Load()
+	tail := rb.tail.Load()
+	if head-tail >= bufferSize {
+		return false
 	}
-	return false
+	rb.buf[head&bufferMask] = val
+	rb.head.Store(head + 1)
+	return true
 }
 
 // Get returns a byte from the buffer. If the buffer is empty, returns (0, false).
 func (rb *RingBuffer) Get() (byte, bool) {
-	if rb.Used() != 0 {
-		rb.tail.Set(rb.tail.Get() + 1)
-		return rb.rxbuffer[rb.tail.Get()%bufferSize].Get(), true
+	head := rb.head.Load()
+	tail := rb.tail.Load()
+	if head == tail {
+		return 0, false
 	}
-	return 0, false
+	val := rb.buf[tail&bufferMask]
+	rb.tail.Store(tail + 1)
+	return val, true
 }
 
-// Clear resets the state of the buffer.
+// Clear resets the state of the buffer. Must not be called concurrently with Put or Get.
 func (rb *RingBuffer) Clear() {
-	rb.head.Set(0)
-	rb.tail.Set(0)
+	rb.head.Store(0)
+	rb.tail.Store(0)
 }
