@@ -4,6 +4,7 @@
     "features": "+32bit,+a,+c,+m,+zaamo,+zalrsc,+zmmul,-relax",
     "build-tags": [
         "platformhooks",
+        "platform.preinit",
         "platform.hwrng",
         "soc.esp32c6"
     ],

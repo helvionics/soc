@@ -5,6 +5,9 @@ package esp32
 //go:noheap
 func startPSRAM() {}
 
+// CheckPSRAM is a no-op when external PSRAM is not enabled on this target.
+func CheckPSRAM() {}
+
 func checkPSRAM() {}
 
 // PSRAM returns nil when external PSRAM is not enabled on this target.

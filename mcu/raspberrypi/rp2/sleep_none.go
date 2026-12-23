@@ -4,11 +4,6 @@ package rp2
 
 func sleepPlatform(ticks uint64) {
 	deadline := Ticks() + ticks
-	for {
-		now := Ticks()
-		if now >= deadline {
-			return
-		}
-		LightSleep(deadline - now)
+	for Ticks() < deadline {
 	}
 }

@@ -16,9 +16,10 @@ const (
 	rp2FlashSafeRelease
 )
 
+const flashSafeSpinlockID = 24
+
 var (
 	rp2FlashSafeState     volatile.Register8
-	flashSafeLock         atomic.Uint32
 	secondaryCoresStarted atomic.Uint32
 )
 
@@ -28,16 +29,14 @@ func rp2EnterFlashSafeSection() (interrupt.State, bool) {
 		return interrupt.Disable(), false
 	}
 
-	for !flashSafeLock.CompareAndSwap(0, 1) {
-		arm.Asm("nop")
-	}
+	rp2SpinLock(flashSafeSpinlockID)
 
 	state := interrupt.Disable()
 	rp2FlashSafeState.Set(rp2FlashSafeIdle)
 	sioFifoPushBlocking(rp2SIOFIFOCommandFlashSafe)
 
 	for rp2FlashSafeState.Get() != rp2FlashSafeLocked {
-		arm.Asm("nop")
+		arm.WFE()
 	}
 	return state, true
 }
@@ -48,9 +47,9 @@ func rp2ExitFlashSafeSection(state interrupt.State, multicore bool) {
 		arm.SEV()
 
 		for rp2FlashSafeState.Get() != rp2FlashSafeIdle {
-			arm.Asm("nop")
+			arm.WFE()
 		}
-		flashSafeLock.Store(0)
+		rp2SpinUnlock(flashSafeSpinlockID)
 	}
 	interrupt.Restore(state)
 }

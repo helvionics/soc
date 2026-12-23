@@ -5,6 +5,7 @@
     "features": "+atomctl,+bool,+clamps,+coprocessor,+debug,+density,+div32,+esp32s3,+exception,+fp,+highpriinterrupts,+interrupt,+loop,+mac16,+memctl,+minmax,+miscsr,+mul32,+mul32high,+nsa,+prid,+regprotect,+rvector,+s32c1i,+sext,+threadptr,+timerint,+windowed",
     "build-tags": [
         "platformhooks",
+        "platform.preinit",
         "platform.hwrng",
         "soc.esp32s3"
     ],

@@ -55,6 +55,12 @@ func startPSRAM() {
 	volatile.StoreUint8(&psramInitFailed, 1)
 }
 
+// CheckPSRAM panics if PSRAM initialization failed and the binary places static
+// variables in .psram. Call after console initialization so panics are visible.
+func CheckPSRAM() {
+	checkPSRAM()
+}
+
 func checkPSRAM() {
 	if volatile.LoadUint8(&psramInitFailed) != 0 {
 		panic("PSRAM initialization failed: " + psramInitErr)

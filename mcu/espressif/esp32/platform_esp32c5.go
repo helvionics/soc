@@ -20,11 +20,9 @@ const (
 
 func clicCurrentCPU() uint32 { return 0 }
 
-// InitPlatform0 disables watchdogs and configures clocks, interrupts, and timers.
-// Must be called from the board's runtime.platformInit0 before heap init.
-//
+//go:linkname platformPreinit runtime.platformPreinit
 //go:noheap
-func InitPlatform0() {
+func platformPreinit() {
 	esp.TIMG0.WDTWPROTECT.Set(0x50D83AA1)
 	esp.TIMG0.WDTCONFIG0.Set(0)
 	esp.TIMG1.WDTWPROTECT.Set(0x50D83AA1)
@@ -38,7 +36,13 @@ func InitPlatform0() {
 	setCPUClock(0, 0, 0)
 	initBBPLL()
 	setCPUClock(3, 0, 5)
+}
 
+// InitPlatform0 configures interrupts and timers.
+// Must be called from the board's runtime.platformInit0 before heap init.
+//
+//go:noheap
+func InitPlatform0() {
 	esp.PCR.TIMERGROUP[0].SetCONF_CLK_EN(1)
 	esp.PCR.TIMERGROUP[0].SetTIMER_CLK_CONF_TIMER_CLK_SEL(0)
 	esp.PCR.TIMERGROUP[0].SetTIMER_CLK_CONF_TIMER_CLK_EN(1)

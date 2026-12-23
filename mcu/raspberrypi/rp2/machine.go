@@ -2,6 +2,7 @@ package rp2
 
 import (
 	"errors"
+	"runtime"
 	"unsafe"
 )
 
@@ -86,9 +87,7 @@ func unsafeNoEscape(ptr unsafe.Pointer) uintptr {
 	return uintptr(ptr)
 }
 
-// Make sure the given pointer stays alive until this point. This is similar to
-// runtime.KeepAlive, with the difference that it won't let the pointer escape.
-// This is typically used together with unsafeNoEscape.
-//
-// This is a compiler intrinsic.
-func keepAliveNoEscape(ptr unsafe.Pointer)
+// Make sure the given pointer stays alive until this point.
+func keepAliveNoEscape(ptr unsafe.Pointer) {
+	runtime.KeepAlive(ptr)
+}

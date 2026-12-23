@@ -20,11 +20,14 @@ type USBDevice struct {
 
 var USBDev = &USBDevice{}
 
-var (
-	udd_ep_control_cache_buffer [256]byte
-	udd_ep_in_cache_buffer      [NumberOfUSBEndpoints][64]byte
-	udd_ep_out_cache_buffer     [NumberOfUSBEndpoints][64]byte
-)
+//go:align 4
+var udd_ep_control_cache_buffer [256]byte
+
+//go:align 4
+var udd_ep_in_cache_buffer [NumberOfUSBEndpoints][64]byte
+
+//go:align 4
+var udd_ep_out_cache_buffer [NumberOfUSBEndpoints][64]byte
 
 
 var (

@@ -1,4 +1,4 @@
-//go:build baremetal && platformhooks
+//go:build baremetal && !qemu && platformhooks
 
 package console
 
@@ -6,7 +6,7 @@ import _ "unsafe"
 
 //go:linkname putchar runtime.putchar
 func putchar(c byte) {
-	if ready.Get() == 0 {
+	if ready.Load() == 0 {
 		return
 	}
 	_ = active.WriteByte(c)
@@ -15,7 +15,7 @@ func putchar(c byte) {
 //go:linkname getchar runtime.getchar
 func getchar() byte {
 	for {
-		if ready.Get() != 0 {
+		if ready.Load() != 0 {
 			if b, err := active.ReadByte(); err == nil {
 				return b
 			}
@@ -26,7 +26,7 @@ func getchar() byte {
 
 //go:linkname buffered runtime.buffered
 func buffered() int {
-	if ready.Get() == 0 {
+	if ready.Load() == 0 {
 		return 0
 	}
 	return active.Buffered()

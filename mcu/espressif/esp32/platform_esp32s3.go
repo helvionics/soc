@@ -15,11 +15,9 @@ const (
 	timerConfig  = esp.TIMG_T_CONFIG_EN | esp.TIMG_T_CONFIG_INCREASE | timerDivider<<esp.TIMG_T_CONFIG_DIVIDER_Pos
 )
 
-// InitPlatform0 disables watchdogs, configures clocks/timers/interrupts, and starts PSRAM.
-// Must be called from the board's runtime.platformInit0 before heap init.
-//
+//go:linkname platformPreinit runtime.platformPreinit
 //go:noheap
-func InitPlatform0() {
+func platformPreinit() {
 	esp.RTC_CNTL.WDTWPROTECT.Set(0x50D83AA1)
 	esp.RTC_CNTL.WDTCONFIG0.Set(0)
 	esp.RTC_CNTL.WDTWPROTECT.Set(0x0)
@@ -47,7 +45,13 @@ func InitPlatform0() {
 		_ = esp.SYSTEM.CPU_PER_CONF.Get()
 	}
 	esp.SYSTEM.SetCPU_PER_CONF_CPU_WAIT_MODE_FORCE_ON(0)
+}
 
+// InitPlatform0 starts PSRAM and configures timers and interrupts.
+// Must be called from the board's runtime.platformInit0 before heap init.
+//
+//go:noheap
+func InitPlatform0() {
 	startPSRAM()
 	initTimer()
 	interruptInit()

@@ -8,4 +8,4 @@ import "device/avr"
 const HasScheduler = false
 
 // Yield sleeps until an interrupt when no scheduler is active on AVR.
-func Yield() { avr.Asm("sleep") }
+func Yield() { avr.Sleep() }

@@ -8,4 +8,4 @@ import "device/arm"
 const HasScheduler = false
 
 // Yield waits for an event when no scheduler is active.
-func Yield() { arm.Asm("wfe") }
+func Yield() { arm.WFE() }

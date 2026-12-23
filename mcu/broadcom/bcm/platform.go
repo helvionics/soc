@@ -78,6 +78,15 @@ func (c crlfConsole) WriteByte(b byte) error {
 	return c.Console.WriteByte(b)
 }
 
+func (c crlfConsole) Write(p []byte) (int, error) {
+	for i, b := range p {
+		if err := c.WriteByte(b); err != nil {
+			return i, err
+		}
+	}
+	return len(p), nil
+}
+
 // CRLFConsole wraps a hal.Console so '\n' emits "\r\n", matching U-Boot serial
 // console expectations on Raspberry Pi boards.
 func CRLFConsole(c hal.Console) hal.Console {

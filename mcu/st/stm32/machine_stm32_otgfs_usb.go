@@ -477,7 +477,7 @@ func handleRxFIFO() {
 // readFIFO reads bcnt bytes from the shared RX FIFO (DFIFO 0) into udd_ep_out_cache_buffer[ep].
 func readFIFO(ep, bcnt uint32) {
 	words := (bcnt + 3) / 4
-	if int(ep) >= len(udd_ep_out_cache_buffer) {
+	if int(ep) >= len(udd_ep_out_cache_buffer) || bcnt > uint32(len(udd_ep_out_cache_buffer[0])) {
 		for i := uint32(0); i < words; i++ {
 			otgDFIFO(0).Get()
 		}

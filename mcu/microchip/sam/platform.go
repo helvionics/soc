@@ -41,7 +41,7 @@ func platformTicks() uint64 {
 func platformSleep(ns uint64) {
 	d := (ns/1953125)*64 + ((ns%1953125)*64)/1953125
 	if d == 0 {
-		d = 1
+		return
 	}
 	sleepRTCTicks(d)
 }

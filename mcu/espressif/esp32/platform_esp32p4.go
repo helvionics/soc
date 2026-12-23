@@ -20,25 +20,34 @@ func clicCurrentCPU() uint32 {
 	return uint32(riscv.MHARTID.Get() % 2)
 }
 
-// InitPlatform0 configures interrupts, timers, and starts PSRAM.
+// InitPlatform0 configures interrupts and timers.
 // Must be called from the board's runtime.platformInit0 before heap init.
 //
 //go:noheap
 func InitPlatform0() {
 	interruptInit()
 	initTimer()
+}
+
+// InitPlatform1 switches to CPLL 360 MHz and starts PSRAM (which allocates and
+// therefore runs after heap init). Boards should call CheckPSRAM() after
+// initConsole() so any PSRAM failure panic is visible.
+func InitPlatform1() {
+	EnableCPLL360()
 	startPSRAM()
 }
 
-// InitPlatform1 switches to CPLL 360 MHz and verifies PSRAM.
-func InitPlatform1() {
-	EnableCPLL360()
-	checkPSRAM()
-}
+//go:linkname printlock runtime.printlock
+func printlock()
+
+//go:linkname printunlock runtime.printunlock
+func printunlock()
 
 //go:linkname platformSleep runtime.platformSleep
 func platformSleep(ticks uint64) {
+	printlock()
 	FlushSerial()
+	printunlock()
 	core := clicCurrentCPU()
 	target := readTimerTicks() + ticks
 	for readTimerTicks() < target && !sleepWokenCheck(core) {

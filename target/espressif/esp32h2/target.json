@@ -4,6 +4,7 @@
     "features": "+32bit,+a,+c,+m,+zaamo,+zalrsc,+zmmul,-relax",
     "build-tags": [
         "platformhooks",
+        "platform.preinit",
         "soc.esp32h2"
     ],
     "scheduler": "tasks",

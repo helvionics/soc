@@ -9,6 +9,7 @@ import _ "unsafe"
 //
 //go:noheap
 func InitPlatform0() {
+	resetSpinLocks()
 	initCoreForSMP()
 	Init()
 	startPSRAM()

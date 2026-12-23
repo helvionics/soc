@@ -27,15 +27,20 @@ func HALWatchdog() hal.Watchdog  { return nil }
 func HALDeepSleep() hal.DeepSleep { return nil }
 func PSRAM() []byte              { return nil }
 
-// InitPlatform0 initializes system, clocks, caches, and peripherals.
+//go:linkname platformPreinit runtime.platformPreinit
+//go:noheap
+func platformPreinit() {
+	arm.DisableInterrupts()
+	initSystem()
+	initClocks()
+}
+
+// InitPlatform0 initializes caches and peripherals after preinit (.data/.bss).
 // Must be called from the board's runtime.platformInit0 before heap init.
 //
 //go:noheap
 func InitPlatform0() {
-	irq := arm.DisableInterrupts()
-	initSystem()
-	initClocks()
 	initCache()
 	initPeripherals()
-	arm.EnableInterrupts(irq)
+	arm.EnableInterrupts(0)
 }

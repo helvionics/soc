@@ -53,8 +53,8 @@ func (rb *RingBuffer) Get() (byte, bool) {
 	return val, true
 }
 
-// Clear resets the state of the buffer. Must not be called concurrently with Put or Get.
+// Clear discards all unread bytes by advancing tail to head.
+// Safe to call from consumer context while an ISR concurrently calls Put.
 func (rb *RingBuffer) Clear() {
-	rb.head.Store(0)
-	rb.tail.Store(0)
+	rb.tail.Store(rb.head.Load())
 }

@@ -14,11 +14,9 @@ const (
 	timerConfig  = esp.TIMG_T_CONFIG_EN | esp.TIMG_T_CONFIG_INCREASE | timerDivider<<esp.TIMG_T_CONFIG_DIVIDER_Pos
 )
 
-// InitPlatform0 disables watchdogs and configures clocks, interrupts, and timers.
-// Must be called from the board's runtime.platformInit0 before heap init.
-//
+//go:linkname platformPreinit runtime.platformPreinit
 //go:noheap
-func InitPlatform0() {
+func platformPreinit() {
 	esp.TIMG0.WDTWPROTECT.Set(0x50D83AA1)
 	esp.TIMG0.WDTCONFIG0.Set(0)
 	esp.TIMG1.WDTWPROTECT.Set(0x50D83AA1)
@@ -36,7 +34,13 @@ func InitPlatform0() {
 	esp.PCR.AHB_FREQ_CONF.Set(3 << 8)
 	esp.PCR.APB_FREQ_CONF.Set(0 << 8)
 	esp.PCR.SYSCLK_CONF.Set(1<<16 | 2<<8)
+}
 
+// InitPlatform0 configures interrupts and timers.
+// Must be called from the board's runtime.platformInit0 before heap init.
+//
+//go:noheap
+func InitPlatform0() {
 	esp.PCR.TIMERGROUP[0].SetCONF_CLK_EN(1)
 	esp.PCR.TIMERGROUP[0].SetTIMER_CLK_CONF_TIMER_CLK_SEL(1)
 	esp.PCR.TIMERGROUP[0].SetTIMER_CLK_CONF_TIMER_CLK_EN(1)

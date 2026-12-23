@@ -1,7 +1,7 @@
 {
     "inherits": ["cortex-m7"],
     "inheritable-only": true,
-    "build-tags": ["platformhooks", "soc.nxp", "soc.mimxrt1062"],
+    "build-tags": ["platformhooks", "platform.preinit", "soc.nxp", "soc.mimxrt1062"],
     "serial": "usb",
     "automatic-stack-size": false,
     "linkerscript": "mimxrt1062.ld",

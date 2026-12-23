@@ -32,11 +32,9 @@ var (
 	timerAlarmInterrupt interrupt.Interrupt
 )
 
-// InitPlatform0 disables watchdogs and configures clocks, interrupts, and timers.
-// Must be called from the board's runtime.platformInit0 before heap init.
-//
+//go:linkname platformPreinit runtime.platformPreinit
 //go:noheap
-func InitPlatform0() {
+func platformPreinit() {
 	// Disable Timer 0 watchdog.
 	esp.TIMG0.WDTWPROTECT.Set(0x50D83AA1)
 	esp.TIMG0.WDTCONFIG0.Set(0)
@@ -54,7 +52,13 @@ func InitPlatform0() {
 	esp.SYSTEM.CPU_PER_CONF.Set(esp.SYSTEM_CPU_PER_CONF_CPU_WAIT_MODE_FORCE_ON |
 		esp.SYSTEM_CPU_PER_CONF_PLL_FREQ_SEL |
 		1<<esp.SYSTEM_CPU_PER_CONF_CPUPERIOD_SEL_Pos)
+}
 
+// InitPlatform0 configures interrupts and timers.
+// Must be called from the board's runtime.platformInit0 before heap init.
+//
+//go:noheap
+func InitPlatform0() {
 	interruptInit()
 	initTimer()
 	initTimerInterrupt()

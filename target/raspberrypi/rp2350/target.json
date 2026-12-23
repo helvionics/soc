@@ -1,7 +1,7 @@
 {
     "inherits": ["cortex-m33"],
     "inheritable-only": true,
-    "build-tags": ["platformhooks", "platform.hwrng", "soc.rp2350"],
+    "build-tags": ["platformhooks", "platform.hwrng", "platform.hwspinlock", "soc.rp2350"],
     "scheduler": "tasks",
     "serial": "usb",
     "flash-1200-bps-reset": "true",

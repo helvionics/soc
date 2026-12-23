@@ -49,9 +49,17 @@ func timerAlarmHandler(interrupt.Interrupt) {
 	esp.TIMG0.INT_CLR.Set(esp.TIMG_INT_CLR_T0)
 }
 
+//go:linkname printlock runtime.printlock
+func printlock()
+
+//go:linkname printunlock runtime.printunlock
+func printunlock()
+
 //go:linkname platformSleep runtime.platformSleep
 func platformSleep(ticks uint64) {
+	printlock()
 	FlushSerial()
+	printunlock()
 	core := xtensaCurrentCPU()
 	target := readTimerTicks() + ticks
 	for readTimerTicks() < target {

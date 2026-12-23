@@ -5,6 +5,7 @@
     "arch": "rv32imc",
     "build-tags": [
         "platformhooks",
+        "platform.preinit",
         "platform.hwrng",
         "soc.esp32c3"
     ],
