@@ -314,3 +314,30 @@ func uartEnableTX(pin Pin) {
 		esp.GPIO.ENABLE1_W1TS.Set(1 << (pin - 32))
 	}
 }
+
+// ResetReasonRaw returns the HP core 0 reset cause code.
+func ResetReasonRaw() uint32 {
+	return esp.LP_AON_CLKRST.GetLP_AONCLKRST_RESET_CAUSE_LP_AONCLKRST_HPCORE0_RESET_CAUSE()
+}
+
+// cpuReset switches the CPU back to XTAL and triggers a system software reset.
+func cpuReset() {
+	esp.LP_AON_CLKRST.SetLP_AONCLKRST_HP_CLK_CTRL_LP_AONCLKRST_HP_ROOT_CLK_SRC_SEL(0)
+	esp.LP_SYS.SetSYS_CTRL_SYS_SW_RST(1)
+}
+
+// GetRNG returns 32 bits from the ESP32-P4 hardware random number generator.
+func GetRNG() (uint32, error) {
+	if esp.LP_SYS.GetRNG_CFG_RNG_TIMER_EN() == 0 {
+		esp.HP_SYS.SetRNG_CFG_RNG_SAMPLE_ENABLE(1)
+		esp.LP_SYS.SetRNG_CFG_RNG_TIMER_PSCALE(1)
+		esp.LP_SYS.SetRNG_CFG_RNG_TIMER_EN(1)
+		esp.LP_SYS.SetRNG_CFG_RNG_SAR_ENABLE(1)
+	}
+	// Mix a few reads spaced by a short delay so fresh entropy shifts in.
+	v := esp.LP_SYS.GetRNG_DATA()
+	for i := 0; i < 64; i++ {
+		riscv.Asm("nop")
+	}
+	return v ^ esp.LP_SYS.GetRNG_DATA(), nil
+}

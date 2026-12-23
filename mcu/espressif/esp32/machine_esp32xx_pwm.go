@@ -1,4 +1,4 @@
-//go:build soc.esp32 || soc.esp32c3 || soc.esp32c5 || soc.esp32c6 || soc.esp32s3
+//go:build soc.esp32 || soc.esp32c3 || soc.esp32c5 || soc.esp32c6 || soc.esp32s3 || soc.esp32p4
 
 // PWM on ESP32 chips uses the LEDC peripheral. LEDC means "LED Control", but it
 // works for any PWM job, not only LEDs.

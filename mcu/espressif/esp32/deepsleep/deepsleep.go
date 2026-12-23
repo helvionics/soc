@@ -1,4 +1,4 @@
-//go:build soc.esp32 || soc.esp32s3 || soc.esp32c3 || soc.esp32c5 || soc.esp32c6
+//go:build soc.esp32 || soc.esp32s3 || soc.esp32c3 || soc.esp32c5 || soc.esp32c6 || soc.esp32p4
 
 // Package deepsleep powers the chip down until a timer or a pin wakes it.
 //

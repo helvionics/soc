@@ -171,6 +171,122 @@ call_start_cpu1:
     wfi
     j 1b
 
+// SPI1 flash operations in IRAM so no XIP flash fetch occurs while flash is busy.
+// SPI0 base = 0x5008C000, SPI1 base = 0x5008D000.
+// SPI1 offsets: CMD=0x00, ADDR=0x04, RD_STATUS=0x2C, W0=0x58.
+// SPI1 CMD bits: FLASH_SE=1<<24, FLASH_PP=1<<25, FLASH_RDSR=1<<27, FLASH_WREN=1<<30.
+
+// esp32p4_spi1_wait_idle: waits until SPI0 and SPI1 FSMs are idle and flash WIP=0.
+// Clobbers t2, t3. Expects t0 = 0x5008D000 (SPI1), t1 = 0x5008C000 (SPI0).
+.section .iram.esp32p4_flash,"ax",@progbits
+esp32p4_spi1_wait_ready:
+1:
+    lw   t2, 0x00(t1)       // SPI0.CMD
+    andi t2, t2, 0xff
+    bnez t2, 1b
+2:
+    lw   t2, 0x00(t0)       // SPI1.CMD
+    andi t2, t2, 0xff
+    bnez t2, 2b
+    // Poll flash status register (RDSR) until WIP (bit 0) == 0.
+3:
+    sw   zero, 0x2c(t0)     // SPI1.RD_STATUS = 0
+    lui  t2, 0x08000        // FLASH_RDSR (1 << 27)
+    sw   t2, 0x00(t0)       // SPI1.CMD = FLASH_RDSR
+4:
+    lw   t3, 0x00(t0)
+    and  t3, t3, t2
+    bnez t3, 4b
+    lw   t3, 0x2c(t0)       // SPI1.RD_STATUS
+    andi t3, t3, 1          // WIP bit
+    bnez t3, 3b
+    ret
+
+// void esp32p4_spi1_erase_sector(uint32_t addr)
+.global esp32p4_spi1_erase_sector
+.type esp32p4_spi1_erase_sector,@function
+esp32p4_spi1_erase_sector:
+    addi sp, sp, -16
+    sw   ra, 12(sp)
+    li   t0, 0x5008D000     // SPI1
+    li   t1, 0x5008C000     // SPI0
+    call esp32p4_spi1_wait_ready
+
+    // WREN
+    lui  t2, 0x40000        // FLASH_WREN (1 << 30)
+    sw   t2, 0x00(t0)
+1:
+    lw   t3, 0x00(t0)
+    and  t3, t3, t2
+    bnez t3, 1b
+
+    // SE (4 KB sector erase)
+    li   t3, 0x00ffffff
+    and  t3, a0, t3
+    sw   t3, 0x04(t0)       // SPI1.ADDR = addr & 0x00ffffff
+    lui  t2, 0x01000        // FLASH_SE (1 << 24)
+    sw   t2, 0x00(t0)
+2:
+    lw   t3, 0x00(t0)
+    and  t3, t3, t2
+    bnez t3, 2b
+
+    call esp32p4_spi1_wait_ready
+    lw   ra, 12(sp)
+    addi sp, sp, 16
+    ret
+
+// void esp32p4_spi1_write_chunk(uint32_t addr, const uint32_t *words, uint32_t nbytes)
+// nbytes must be 1..64 and must not cross a 256-byte flash page boundary.
+.global esp32p4_spi1_write_chunk
+.type esp32p4_spi1_write_chunk,@function
+esp32p4_spi1_write_chunk:
+    addi sp, sp, -16
+    sw   ra, 12(sp)
+    li   t0, 0x5008D000     // SPI1
+    li   t1, 0x5008C000     // SPI0
+    call esp32p4_spi1_wait_ready
+
+    // Copy ceil(nbytes/4) words from SRAM buffer (a1) into SPI1.W[0..15] (0x58..0x94).
+    addi t4, a2, 3
+    srli t4, t4, 2          // word count
+    addi t5, t0, 0x58       // &SPI1.W[0]
+    mv   t6, a1
+1:
+    beqz t4, 2f
+    lw   t2, 0(t6)
+    sw   t2, 0(t5)
+    addi t6, t6, 4
+    addi t5, t5, 4
+    addi t4, t4, -1
+    j    1b
+2:
+    // WREN
+    lui  t2, 0x40000        // FLASH_WREN (1 << 30)
+    sw   t2, 0x00(t0)
+3:
+    lw   t3, 0x00(t0)
+    and  t3, t3, t2
+    bnez t3, 3b
+
+    // PP: SPI1.ADDR = (nbytes << 24) | (addr & 0x00ffffff)
+    li   t3, 0x00ffffff
+    and  t3, a0, t3
+    slli t4, a2, 24
+    or   t3, t3, t4
+    sw   t3, 0x04(t0)
+    lui  t2, 0x02000        // FLASH_PP (1 << 25)
+    sw   t2, 0x00(t0)
+4:
+    lw   t3, 0x00(t0)
+    and  t3, t3, t2
+    bnez t3, 4b
+
+    call esp32p4_spi1_wait_ready
+    lw   ra, 12(sp)
+    addi sp, sp, 16
+    ret
+
 .section .text.exception_vectors
 .global _vector_table
 .type _vector_table,@function

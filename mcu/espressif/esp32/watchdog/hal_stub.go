@@ -1,4 +1,4 @@
-//go:build soc.esp32h2 || soc.esp32p4
+//go:build soc.esp32h2
 
 package watchdog
 

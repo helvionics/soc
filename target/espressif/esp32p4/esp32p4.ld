@@ -165,7 +165,12 @@ SECTIONS
     {
         *(.rodata*)
         . = ALIGN (4);
+        _erodata = ABSOLUTE(.);
     } > FLASH
+
+    PROVIDE(__flash_data_start = ALIGN(_erodata, 4096));
+    PROVIDE(__flash_data_end = MAX(__flash_data_start, ORIGIN(FLASH) + 4M));
+    PROVIDE(__flash_data_phys = __flash_data_start - ORIGIN(FLASH));
 
     .psram (NOLOAD) : ALIGN(4)
     {
