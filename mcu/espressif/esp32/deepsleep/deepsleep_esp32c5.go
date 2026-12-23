@@ -3,8 +3,8 @@
 package deepsleep
 
 import (
-	esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 	"go.helvionics.tech/soc/mcu/espressif/esp32"
+	esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 	"runtime/volatile"
 )
 

@@ -5,7 +5,8 @@ MEMORY
   ITCM      (rwx): ORIGIN = 0x00000000, LENGTH = 0x00080000 /*  512 Kib */
   DTCM      (rwx): ORIGIN = 0x20000000, LENGTH = 0x00080000 /*  512 Kib */
   RAM       (rwx): ORIGIN = 0x20200000, LENGTH = 0x0007F000 /*  512 KiB minus 4 KiB reserved for USB DMA descriptors/buffers */
-  FLASH      (rx): ORIGIN = 0x60000000, LENGTH = __flash_size - 16
+  /* The last 64 KiB of the flash are reserved for Flash data. */
+  FLASH      (rx): ORIGIN = 0x60000000, LENGTH = __flash_size - 0x10000
 }
 
 ENTRY(Reset_Handler);
@@ -54,6 +55,19 @@ SECTIONS
 
   } > FLASH
 
+  /* Code that runs from OCRAM2. The flash gives no data during an erase
+     or a program operation. See machine_mimxrt1062_flash.go. */
+  .ramfuncs : ALIGN(8) {
+
+    _sramfuncs = .;
+    *(.ramfuncs .ramfuncs.*);
+    . = ALIGN(16);
+    _eramfuncs = .;
+
+  } > RAM AT > FLASH
+
+  _framfuncs = LOADADDR(.ramfuncs);
+
   .text.padding (NOLOAD) : {
 
     . = ALIGN(32768);
@@ -97,14 +111,18 @@ SECTIONS
 
   _sidata = LOADADDR(.data);
 
-  _heap_start = ORIGIN(RAM);
+  _heap_start = _eramfuncs;
   _heap_end = ORIGIN(RAM) + LENGTH(RAM);
 
   /* USB DMA region, the 4 KiB reserved above RAM. */
   _usb_dma_start = ORIGIN(RAM) + LENGTH(RAM);
   ASSERT((_usb_dma_start & 0x7FF) == 0, "_usb_dma_start must be 2 KiB aligned for ENDPTLISTADDR")
 
-  _image_size = SIZEOF(.text) + SIZEOF(.tinygo_stacksizes) + SIZEOF(.data);
+  /* Fixed data area for Flash. The Teensy bootloader does not erase it. */
+  __flash_data_start = ORIGIN(FLASH) + LENGTH(FLASH);
+  __flash_data_end = ORIGIN(FLASH) + __flash_size - 0x1000;
+
+  _image_size = SIZEOF(.text) + SIZEOF(.tinygo_stacksizes) + SIZEOF(.ramfuncs) + SIZEOF(.data);
 
   /* TODO: link .text to ITCM */
   _itcm_blocks = (0 + 0x7FFF) >> 15;

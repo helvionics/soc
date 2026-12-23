@@ -691,7 +691,6 @@ func PSRAMProbe() uint32 {
 // x16 hex mode, 2048-byte pages, DLL enabled, then chip mode-register init over
 // MSPI3. It maps the given number of 64KB pages at psramVAddrBase. The runtime
 // calls it at boot with the size the target declares.
-//
 func machineInitPSRAM(pages uint32) bool {
 	if !enablePSRAMMPLLFreq(psram80MPLLMHz) {
 		return false

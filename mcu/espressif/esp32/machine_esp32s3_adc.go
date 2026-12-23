@@ -18,8 +18,8 @@
 package esp32
 
 import (
-	esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 	"errors"
+	esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 	"runtime/volatile"
 )
 

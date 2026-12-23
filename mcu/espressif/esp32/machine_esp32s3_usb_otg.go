@@ -3,9 +3,9 @@
 package esp32
 
 import (
-	esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 	"go.helvionics.tech/soc/hal/usb"
 	"go.helvionics.tech/soc/hal/usb/cdc"
+	esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 	"runtime/interrupt"
 	"runtime/volatile"
 	"sync/atomic"
@@ -660,7 +660,9 @@ func InitUSBOTG() {
 }
 
 func (c *esp32s3USBController) InitEndpoint(ep, config uint32) { initEndpoint(ep, config) }
-func (c *esp32s3USBController) HandleSetAddress(setup usb.Setup) bool { return handleUSBSetAddress(setup) }
+func (c *esp32s3USBController) HandleSetAddress(setup usb.Setup) bool {
+	return handleUSBSetAddress(setup)
+}
 func (c *esp32s3USBController) SendPacket(ep uint32, data []byte) { sendUSBPacket(ep, data) }
-func (c *esp32s3USBController) AckOutTransfer(ep uint32) { ackUSBOutTransfer(ep) }
-func (c *esp32s3USBController) EnterBootloader() { EnterBootloader() }
+func (c *esp32s3USBController) AckOutTransfer(ep uint32)          { ackUSBOutTransfer(ep) }
+func (c *esp32s3USBController) EnterBootloader()                  { EnterBootloader() }

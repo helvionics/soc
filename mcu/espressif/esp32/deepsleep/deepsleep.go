@@ -24,11 +24,11 @@ var (
 
 // Ensure every supported chip implements the full API.
 var (
-	_ func(time.Duration) error     = WakeAfter
+	_ func(time.Duration) error   = WakeAfter
 	_ func(esp32.Pin, bool) error = WakeOnPin
-	_ func() error                  = Sleep
-	_ func(int) uint32              = ReadRetained
-	_ func(int, uint32)             = WriteRetained
+	_ func() error                = Sleep
+	_ func(int) uint32            = ReadRetained
+	_ func(int, uint32)           = WriteRetained
 )
 
 const _ = RetainedCount

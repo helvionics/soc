@@ -3,10 +3,10 @@
 package esp32
 
 import (
-	esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 	"errors"
 	"go.helvionics.tech/soc/hal/usb"
 	"go.helvionics.tech/soc/hal/usb/descriptor"
+	esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 )
 
 type USB_DEVICE struct {

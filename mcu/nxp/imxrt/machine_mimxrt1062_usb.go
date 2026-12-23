@@ -7,8 +7,8 @@ package imxrt
 
 import (
 	"device/arm"
-	nxp "go.helvionics.tech/soc/mcu/nxp/imxrt/reg"
 	"go.helvionics.tech/soc/hal/usb"
+	nxp "go.helvionics.tech/soc/mcu/nxp/imxrt/reg"
 	"runtime/interrupt"
 	"runtime/volatile"
 	"unsafe"

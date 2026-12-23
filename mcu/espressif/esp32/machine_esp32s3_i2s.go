@@ -22,11 +22,11 @@ const (
 const cpuInterruptFromI2S = 18
 
 const (
-	gdmaOutEOF   = esp.DMA_CH_OUT_INT_RAW_OUT_EOF
-	gdmaInSucEOF = esp.DMA_CH_IN_INT_RAW_IN_SUC_EOF
+	i2sOutEOF   = esp.DMA_CH_OUT_INT_RAW_OUT_EOF
+	i2sInSucEOF = esp.DMA_CH_IN_INT_RAW_IN_SUC_EOF
 )
 
-var i2sGDMARegs = i2sGDMA{
+var i2sDMARegs = i2sDMA{
 	outConf0:   &esp.DMA.CH[0].OUT_CONF0,
 	outLink:    &esp.DMA.CH[0].OUT_LINK,
 	outPeriSel: &esp.DMA.CH[0].OUT_PERI_SEL,
@@ -73,8 +73,6 @@ func i2sEnableInterrupt() {
 	esp.INTERRUPT_CORE0.CORE_0_INTR_MAP[esp.IRQ_DMA_OUT_CH0].Set(cpuInterruptFromI2S)
 	esp.INTERRUPT_CORE0.CORE_0_INTR_MAP[esp.IRQ_DMA_IN_CH0].Set(cpuInterruptFromI2S)
 	interrupt.New(cpuInterruptFromI2S, func(interrupt.Interrupt) {
-		if activeI2S != nil {
-			activeI2S.handleInterrupt()
-		}
+		I2S0.handleInterrupt()
 	}).Enable()
 }

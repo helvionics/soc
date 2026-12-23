@@ -35,8 +35,6 @@ var (
 	DWT_CYCCNT = (*volatile.Register32)(unsafe.Pointer(uintptr(0xe0001004)))
 )
 
-
-
 func initSysTick() {
 
 	const (

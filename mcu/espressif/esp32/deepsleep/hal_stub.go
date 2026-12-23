@@ -3,8 +3,8 @@
 package deepsleep
 
 import (
-	"go.helvionics.tech/soc/mcu/espressif/esp32"
 	"go.helvionics.tech/soc/hal"
+	"go.helvionics.tech/soc/mcu/espressif/esp32"
 )
 
 // HAL returns nil on chips without a ported deep sleep driver.

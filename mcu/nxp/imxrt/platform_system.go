@@ -15,7 +15,6 @@ var _svectors [0]byte
 //go:extern _flexram_cfg
 var _flexram_cfg [0]byte
 
-
 func getRamSizeConfig(itcmKB, dtcmKB uint32) uint32 {
 	const minKB, disabled = uint32(4), uint32(0)
 	if itcmKB < minKB {
@@ -80,7 +79,6 @@ func initPeripherals() {
 	enablePeripheralClocks() // activate peripheral clock gates
 }
 
-
 func initPins() {
 	// use fast GPIO for all pins (GPIO6-9)
 	nxp.IOMUXC_GPR.GPR26.Set(0xFFFFFFFF)
@@ -88,6 +86,3 @@ func initPins() {
 	nxp.IOMUXC_GPR.GPR28.Set(0xFFFFFFFF)
 	nxp.IOMUXC_GPR.GPR29.Set(0xFFFFFFFF)
 }
-
-
-

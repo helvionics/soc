@@ -115,6 +115,7 @@ func newMSC(dev usb.BlockDevice) *msc {
 				Index:        mscInterface,
 				Handler:      setupPacketHandler,
 				ResetHandler: configurationReset,
+				StopHandler:  configurationReset,
 			},
 		},
 	)

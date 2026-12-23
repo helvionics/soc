@@ -3,8 +3,8 @@
 package esp32
 
 import (
-	"errors"
 	"encoding/binary"
+	"errors"
 	"runtime/volatile"
 )
 

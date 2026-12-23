@@ -1,4 +1,4 @@
-//go:build soc.esp32c3 || soc.esp32c5 || soc.esp32c6 || soc.esp32s3
+//go:build soc.esp32 || soc.esp32c3 || soc.esp32c5 || soc.esp32c6 || soc.esp32s3
 
 // This is the definition for I2S bus functions.
 // Actual implementations if available for any given hardware

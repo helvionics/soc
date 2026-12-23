@@ -3,9 +3,9 @@
 package esp32
 
 import (
-	esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
-	"errors"
 	"encoding/binary"
+	"errors"
+	esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 	"runtime/interrupt"
 	"runtime/volatile"
 	"sync"
@@ -543,6 +543,13 @@ func (uart *UART) Configure(config UARTConfig) error {
 			config.TX = 17
 			config.RX = 16
 		}
+	}
+	// A zero RTS or CTS is GPIO0, so treat them as unset.
+	if config.RTS == 0 {
+		config.RTS = NoPin
+	}
+	if config.CTS == 0 {
+		config.CTS = NoPin
 	}
 	if psramPin(config.TX) || psramPin(config.RX) || psramPin(config.RTS) || psramPin(config.CTS) {
 		return errPinUsedByPSRAM

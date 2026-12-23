@@ -2,10 +2,7 @@
 // out-of-tree SoC and board packages.
 package hal
 
-import (
-	"io"
-	"time"
-)
+import "time"
 
 // Console is a serial console (USB CDC, UART, or no-op).
 type Console interface {
@@ -22,8 +19,8 @@ type InputPin interface {
 
 // BlockDevice is a raw storage device, such as on-chip flash or a RAM disk.
 type BlockDevice interface {
-	io.ReaderAt
-	io.WriterAt
+	ReadAt(p []byte, off int64) (n int, err error)
+	WriteAt(p []byte, off int64) (n int, err error)
 	Size() int64
 	WriteBlockSize() int64
 	EraseBlockSize() int64
