@@ -17044,1573 +17044,83 @@ func (o *PCNT_UNIT_Type) GetCONF2_CNT_L_LIM() uint32 {
 
 // Remote Control
 type RMT_Type struct {
-	CH0DATA         volatile.Register32 // 0x0
-	CH1DATA         volatile.Register32 // 0x4
-	CH2DATA         volatile.Register32 // 0x8
-	CH3DATA         volatile.Register32 // 0xC
-	CH4DATA         volatile.Register32 // 0x10
-	CH5DATA         volatile.Register32 // 0x14
-	CH6DATA         volatile.Register32 // 0x18
-	CH7DATA         volatile.Register32 // 0x1C
-	CH0CONF0        volatile.Register32 // 0x20
-	CH0CONF1        volatile.Register32 // 0x24
-	CH1CONF0        volatile.Register32 // 0x28
-	CH1CONF1        volatile.Register32 // 0x2C
-	CH2CONF0        volatile.Register32 // 0x30
-	CH2CONF1        volatile.Register32 // 0x34
-	CH3CONF0        volatile.Register32 // 0x38
-	CH3CONF1        volatile.Register32 // 0x3C
-	CH4CONF0        volatile.Register32 // 0x40
-	CH4CONF1        volatile.Register32 // 0x44
-	CH5CONF0        volatile.Register32 // 0x48
-	CH5CONF1        volatile.Register32 // 0x4C
-	CH6CONF0        volatile.Register32 // 0x50
-	CH6CONF1        volatile.Register32 // 0x54
-	CH7CONF0        volatile.Register32 // 0x58
-	CH7CONF1        volatile.Register32 // 0x5C
-	CH0STATUS       volatile.Register32 // 0x60
-	CH1STATUS       volatile.Register32 // 0x64
-	CH2STATUS       volatile.Register32 // 0x68
-	CH3STATUS       volatile.Register32 // 0x6C
-	CH4STATUS       volatile.Register32 // 0x70
-	CH5STATUS       volatile.Register32 // 0x74
-	CH6STATUS       volatile.Register32 // 0x78
-	CH7STATUS       volatile.Register32 // 0x7C
-	CH0ADDR         volatile.Register32 // 0x80
-	CH1ADDR         volatile.Register32 // 0x84
-	CH2ADDR         volatile.Register32 // 0x88
-	CH3ADDR         volatile.Register32 // 0x8C
-	CH4ADDR         volatile.Register32 // 0x90
-	CH5ADDR         volatile.Register32 // 0x94
-	CH6ADDR         volatile.Register32 // 0x98
-	CH7ADDR         volatile.Register32 // 0x9C
-	INT_RAW         volatile.Register32 // 0xA0
-	INT_ST          volatile.Register32 // 0xA4
-	INT_ENA         volatile.Register32 // 0xA8
-	INT_CLR         volatile.Register32 // 0xAC
-	CH0CARRIER_DUTY volatile.Register32 // 0xB0
-	CH1CARRIER_DUTY volatile.Register32 // 0xB4
-	CH2CARRIER_DUTY volatile.Register32 // 0xB8
-	CH3CARRIER_DUTY volatile.Register32 // 0xBC
-	CH4CARRIER_DUTY volatile.Register32 // 0xC0
-	CH5CARRIER_DUTY volatile.Register32 // 0xC4
-	CH6CARRIER_DUTY volatile.Register32 // 0xC8
-	CH7CARRIER_DUTY volatile.Register32 // 0xCC
-	CH0_TX_LIM      volatile.Register32 // 0xD0
-	CH1_TX_LIM      volatile.Register32 // 0xD4
-	CH2_TX_LIM      volatile.Register32 // 0xD8
-	CH3_TX_LIM      volatile.Register32 // 0xDC
-	CH4_TX_LIM      volatile.Register32 // 0xE0
-	CH5_TX_LIM      volatile.Register32 // 0xE4
-	CH6_TX_LIM      volatile.Register32 // 0xE8
-	CH7_TX_LIM      volatile.Register32 // 0xEC
-	APB_CONF        volatile.Register32 // 0xF0
-	_               [8]byte
-	DATE            volatile.Register32 // 0xFC
+	CHDATA         [8]volatile.Register32 // 0x0
+	CHCONF         [8]RMT_CHCONF_Type     // 0x20
+	CHSTATUS       [8]volatile.Register32 // 0x60
+	CHADDR         [8]volatile.Register32 // 0x80
+	INT_RAW        volatile.Register32    // 0xA0
+	INT_ST         volatile.Register32    // 0xA4
+	INT_ENA        volatile.Register32    // 0xA8
+	INT_CLR        volatile.Register32    // 0xAC
+	CHCARRIER_DUTY [8]volatile.Register32 // 0xB0
+	CH_TX_LIM      [8]volatile.Register32 // 0xD0
+	APB_CONF       volatile.Register32    // 0xF0
+	_              [8]byte
+	DATE           volatile.Register32 // 0xFC
 }
 
-// RMT.CH0CONF0
-func (o *RMT_Type) SetCH0CONF0_DIV_CNT(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF0.Reg, volatile.LoadUint32(&o.CH0CONF0.Reg)&^(0xff)|value)
+// RMT.CHSTATUS
+func (o *RMT_Type) SetCHSTATUS(idx int, value uint32) {
+	volatile.StoreUint32(&o.CHSTATUS[idx].Reg, value)
 }
-func (o *RMT_Type) GetCH0CONF0_DIV_CNT() uint32 {
-	return volatile.LoadUint32(&o.CH0CONF0.Reg) & 0xff
+func (o *RMT_Type) GetCHSTATUS(idx int) uint32 {
+	return volatile.LoadUint32(&o.CHSTATUS[idx].Reg)
 }
-func (o *RMT_Type) SetCH0CONF0_IDLE_THRES(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF0.Reg, volatile.LoadUint32(&o.CH0CONF0.Reg)&^(0xffff00)|value<<8)
+func (o *RMT_Type) SetCHSTATUS_MEM_WADDR_EX(idx int, value uint32) {
+	volatile.StoreUint32(&o.CHSTATUS[idx].Reg, volatile.LoadUint32(&o.CHSTATUS[idx].Reg)&^(0x3ff)|value)
 }
-func (o *RMT_Type) GetCH0CONF0_IDLE_THRES() uint32 {
-	return (volatile.LoadUint32(&o.CH0CONF0.Reg) & 0xffff00) >> 8
+func (o *RMT_Type) GetCHSTATUS_MEM_WADDR_EX(idx int) uint32 {
+	return volatile.LoadUint32(&o.CHSTATUS[idx].Reg) & 0x3ff
 }
-func (o *RMT_Type) SetCH0CONF0_MEM_SIZE(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF0.Reg, volatile.LoadUint32(&o.CH0CONF0.Reg)&^(0xf000000)|value<<24)
+func (o *RMT_Type) SetCHSTATUS_MEM_RADDR_EX(idx int, value uint32) {
+	volatile.StoreUint32(&o.CHSTATUS[idx].Reg, volatile.LoadUint32(&o.CHSTATUS[idx].Reg)&^(0x3ff000)|value<<12)
 }
-func (o *RMT_Type) GetCH0CONF0_MEM_SIZE() uint32 {
-	return (volatile.LoadUint32(&o.CH0CONF0.Reg) & 0xf000000) >> 24
+func (o *RMT_Type) GetCHSTATUS_MEM_RADDR_EX(idx int) uint32 {
+	return (volatile.LoadUint32(&o.CHSTATUS[idx].Reg) & 0x3ff000) >> 12
 }
-func (o *RMT_Type) SetCH0CONF0_CARRIER_EN(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF0.Reg, volatile.LoadUint32(&o.CH0CONF0.Reg)&^(0x10000000)|value<<28)
+func (o *RMT_Type) SetCHSTATUS_STATE(idx int, value uint32) {
+	volatile.StoreUint32(&o.CHSTATUS[idx].Reg, volatile.LoadUint32(&o.CHSTATUS[idx].Reg)&^(0x7000000)|value<<24)
 }
-func (o *RMT_Type) GetCH0CONF0_CARRIER_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH0CONF0.Reg) & 0x10000000) >> 28
+func (o *RMT_Type) GetCHSTATUS_STATE(idx int) uint32 {
+	return (volatile.LoadUint32(&o.CHSTATUS[idx].Reg) & 0x7000000) >> 24
 }
-func (o *RMT_Type) SetCH0CONF0_CARRIER_OUT_LV(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF0.Reg, volatile.LoadUint32(&o.CH0CONF0.Reg)&^(0x20000000)|value<<29)
+func (o *RMT_Type) SetCHSTATUS_MEM_OWNER_ERR(idx int, value uint32) {
+	volatile.StoreUint32(&o.CHSTATUS[idx].Reg, volatile.LoadUint32(&o.CHSTATUS[idx].Reg)&^(0x8000000)|value<<27)
 }
-func (o *RMT_Type) GetCH0CONF0_CARRIER_OUT_LV() uint32 {
-	return (volatile.LoadUint32(&o.CH0CONF0.Reg) & 0x20000000) >> 29
+func (o *RMT_Type) GetCHSTATUS_MEM_OWNER_ERR(idx int) uint32 {
+	return (volatile.LoadUint32(&o.CHSTATUS[idx].Reg) & 0x8000000) >> 27
 }
-func (o *RMT_Type) SetCH0CONF0_MEM_PD(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF0.Reg, volatile.LoadUint32(&o.CH0CONF0.Reg)&^(0x40000000)|value<<30)
+func (o *RMT_Type) SetCHSTATUS_MEM_FULL(idx int, value uint32) {
+	volatile.StoreUint32(&o.CHSTATUS[idx].Reg, volatile.LoadUint32(&o.CHSTATUS[idx].Reg)&^(0x10000000)|value<<28)
 }
-func (o *RMT_Type) GetCH0CONF0_MEM_PD() uint32 {
-	return (volatile.LoadUint32(&o.CH0CONF0.Reg) & 0x40000000) >> 30
+func (o *RMT_Type) GetCHSTATUS_MEM_FULL(idx int) uint32 {
+	return (volatile.LoadUint32(&o.CHSTATUS[idx].Reg) & 0x10000000) >> 28
 }
-func (o *RMT_Type) SetCH0CONF0_CLK_EN(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF0.Reg, volatile.LoadUint32(&o.CH0CONF0.Reg)&^(0x80000000)|value<<31)
+func (o *RMT_Type) SetCHSTATUS_MEM_EMPTY(idx int, value uint32) {
+	volatile.StoreUint32(&o.CHSTATUS[idx].Reg, volatile.LoadUint32(&o.CHSTATUS[idx].Reg)&^(0x20000000)|value<<29)
 }
-func (o *RMT_Type) GetCH0CONF0_CLK_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH0CONF0.Reg) & 0x80000000) >> 31
+func (o *RMT_Type) GetCHSTATUS_MEM_EMPTY(idx int) uint32 {
+	return (volatile.LoadUint32(&o.CHSTATUS[idx].Reg) & 0x20000000) >> 29
 }
-
-// RMT.CH0CONF1
-func (o *RMT_Type) SetCH0CONF1_TX_START(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF1.Reg, volatile.LoadUint32(&o.CH0CONF1.Reg)&^(0x1)|value)
+func (o *RMT_Type) SetCHSTATUS_APB_MEM_WR_ERR(idx int, value uint32) {
+	volatile.StoreUint32(&o.CHSTATUS[idx].Reg, volatile.LoadUint32(&o.CHSTATUS[idx].Reg)&^(0x40000000)|value<<30)
 }
-func (o *RMT_Type) GetCH0CONF1_TX_START() uint32 {
-	return volatile.LoadUint32(&o.CH0CONF1.Reg) & 0x1
+func (o *RMT_Type) GetCHSTATUS_APB_MEM_WR_ERR(idx int) uint32 {
+	return (volatile.LoadUint32(&o.CHSTATUS[idx].Reg) & 0x40000000) >> 30
 }
-func (o *RMT_Type) SetCH0CONF1_RX_EN(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF1.Reg, volatile.LoadUint32(&o.CH0CONF1.Reg)&^(0x2)|value<<1)
+func (o *RMT_Type) SetCHSTATUS_APB_MEM_RD_ERR(idx int, value uint32) {
+	volatile.StoreUint32(&o.CHSTATUS[idx].Reg, volatile.LoadUint32(&o.CHSTATUS[idx].Reg)&^(0x80000000)|value<<31)
 }
-func (o *RMT_Type) GetCH0CONF1_RX_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH0CONF1.Reg) & 0x2) >> 1
-}
-func (o *RMT_Type) SetCH0CONF1_MEM_WR_RST(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF1.Reg, volatile.LoadUint32(&o.CH0CONF1.Reg)&^(0x4)|value<<2)
-}
-func (o *RMT_Type) GetCH0CONF1_MEM_WR_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH0CONF1.Reg) & 0x4) >> 2
-}
-func (o *RMT_Type) SetCH0CONF1_MEM_RD_RST(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF1.Reg, volatile.LoadUint32(&o.CH0CONF1.Reg)&^(0x8)|value<<3)
-}
-func (o *RMT_Type) GetCH0CONF1_MEM_RD_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH0CONF1.Reg) & 0x8) >> 3
-}
-func (o *RMT_Type) SetCH0CONF1_APB_MEM_RST(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF1.Reg, volatile.LoadUint32(&o.CH0CONF1.Reg)&^(0x10)|value<<4)
-}
-func (o *RMT_Type) GetCH0CONF1_APB_MEM_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH0CONF1.Reg) & 0x10) >> 4
-}
-func (o *RMT_Type) SetCH0CONF1_MEM_OWNER(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF1.Reg, volatile.LoadUint32(&o.CH0CONF1.Reg)&^(0x20)|value<<5)
-}
-func (o *RMT_Type) GetCH0CONF1_MEM_OWNER() uint32 {
-	return (volatile.LoadUint32(&o.CH0CONF1.Reg) & 0x20) >> 5
-}
-func (o *RMT_Type) SetCH0CONF1_TX_CONTI_MODE(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF1.Reg, volatile.LoadUint32(&o.CH0CONF1.Reg)&^(0x40)|value<<6)
-}
-func (o *RMT_Type) GetCH0CONF1_TX_CONTI_MODE() uint32 {
-	return (volatile.LoadUint32(&o.CH0CONF1.Reg) & 0x40) >> 6
-}
-func (o *RMT_Type) SetCH0CONF1_RX_FILTER_EN(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF1.Reg, volatile.LoadUint32(&o.CH0CONF1.Reg)&^(0x80)|value<<7)
-}
-func (o *RMT_Type) GetCH0CONF1_RX_FILTER_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH0CONF1.Reg) & 0x80) >> 7
-}
-func (o *RMT_Type) SetCH0CONF1_RX_FILTER_THRES(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF1.Reg, volatile.LoadUint32(&o.CH0CONF1.Reg)&^(0xff00)|value<<8)
-}
-func (o *RMT_Type) GetCH0CONF1_RX_FILTER_THRES() uint32 {
-	return (volatile.LoadUint32(&o.CH0CONF1.Reg) & 0xff00) >> 8
-}
-func (o *RMT_Type) SetCH0CONF1_REF_CNT_RST(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF1.Reg, volatile.LoadUint32(&o.CH0CONF1.Reg)&^(0x10000)|value<<16)
-}
-func (o *RMT_Type) GetCH0CONF1_REF_CNT_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH0CONF1.Reg) & 0x10000) >> 16
-}
-func (o *RMT_Type) SetCH0CONF1_REF_ALWAYS_ON(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF1.Reg, volatile.LoadUint32(&o.CH0CONF1.Reg)&^(0x20000)|value<<17)
-}
-func (o *RMT_Type) GetCH0CONF1_REF_ALWAYS_ON() uint32 {
-	return (volatile.LoadUint32(&o.CH0CONF1.Reg) & 0x20000) >> 17
-}
-func (o *RMT_Type) SetCH0CONF1_IDLE_OUT_LV(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF1.Reg, volatile.LoadUint32(&o.CH0CONF1.Reg)&^(0x40000)|value<<18)
-}
-func (o *RMT_Type) GetCH0CONF1_IDLE_OUT_LV() uint32 {
-	return (volatile.LoadUint32(&o.CH0CONF1.Reg) & 0x40000) >> 18
-}
-func (o *RMT_Type) SetCH0CONF1_IDLE_OUT_EN(value uint32) {
-	volatile.StoreUint32(&o.CH0CONF1.Reg, volatile.LoadUint32(&o.CH0CONF1.Reg)&^(0x80000)|value<<19)
-}
-func (o *RMT_Type) GetCH0CONF1_IDLE_OUT_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH0CONF1.Reg) & 0x80000) >> 19
+func (o *RMT_Type) GetCHSTATUS_APB_MEM_RD_ERR(idx int) uint32 {
+	return (volatile.LoadUint32(&o.CHSTATUS[idx].Reg) & 0x80000000) >> 31
 }
 
-// RMT.CH1CONF0
-func (o *RMT_Type) SetCH1CONF0_DIV_CNT(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF0.Reg, volatile.LoadUint32(&o.CH1CONF0.Reg)&^(0xff)|value)
-}
-func (o *RMT_Type) GetCH1CONF0_DIV_CNT() uint32 {
-	return volatile.LoadUint32(&o.CH1CONF0.Reg) & 0xff
-}
-func (o *RMT_Type) SetCH1CONF0_IDLE_THRES(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF0.Reg, volatile.LoadUint32(&o.CH1CONF0.Reg)&^(0xffff00)|value<<8)
-}
-func (o *RMT_Type) GetCH1CONF0_IDLE_THRES() uint32 {
-	return (volatile.LoadUint32(&o.CH1CONF0.Reg) & 0xffff00) >> 8
-}
-func (o *RMT_Type) SetCH1CONF0_MEM_SIZE(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF0.Reg, volatile.LoadUint32(&o.CH1CONF0.Reg)&^(0xf000000)|value<<24)
-}
-func (o *RMT_Type) GetCH1CONF0_MEM_SIZE() uint32 {
-	return (volatile.LoadUint32(&o.CH1CONF0.Reg) & 0xf000000) >> 24
-}
-func (o *RMT_Type) SetCH1CONF0_CARRIER_EN(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF0.Reg, volatile.LoadUint32(&o.CH1CONF0.Reg)&^(0x10000000)|value<<28)
-}
-func (o *RMT_Type) GetCH1CONF0_CARRIER_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH1CONF0.Reg) & 0x10000000) >> 28
-}
-func (o *RMT_Type) SetCH1CONF0_CARRIER_OUT_LV(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF0.Reg, volatile.LoadUint32(&o.CH1CONF0.Reg)&^(0x20000000)|value<<29)
-}
-func (o *RMT_Type) GetCH1CONF0_CARRIER_OUT_LV() uint32 {
-	return (volatile.LoadUint32(&o.CH1CONF0.Reg) & 0x20000000) >> 29
-}
-func (o *RMT_Type) SetCH1CONF0_MEM_PD(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF0.Reg, volatile.LoadUint32(&o.CH1CONF0.Reg)&^(0x40000000)|value<<30)
-}
-func (o *RMT_Type) GetCH1CONF0_MEM_PD() uint32 {
-	return (volatile.LoadUint32(&o.CH1CONF0.Reg) & 0x40000000) >> 30
-}
-func (o *RMT_Type) SetCH1CONF0_CLK_EN(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF0.Reg, volatile.LoadUint32(&o.CH1CONF0.Reg)&^(0x80000000)|value<<31)
-}
-func (o *RMT_Type) GetCH1CONF0_CLK_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH1CONF0.Reg) & 0x80000000) >> 31
-}
-
-// RMT.CH1CONF1
-func (o *RMT_Type) SetCH1CONF1_TX_START(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF1.Reg, volatile.LoadUint32(&o.CH1CONF1.Reg)&^(0x1)|value)
-}
-func (o *RMT_Type) GetCH1CONF1_TX_START() uint32 {
-	return volatile.LoadUint32(&o.CH1CONF1.Reg) & 0x1
-}
-func (o *RMT_Type) SetCH1CONF1_RX_EN(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF1.Reg, volatile.LoadUint32(&o.CH1CONF1.Reg)&^(0x2)|value<<1)
-}
-func (o *RMT_Type) GetCH1CONF1_RX_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH1CONF1.Reg) & 0x2) >> 1
-}
-func (o *RMT_Type) SetCH1CONF1_MEM_WR_RST(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF1.Reg, volatile.LoadUint32(&o.CH1CONF1.Reg)&^(0x4)|value<<2)
-}
-func (o *RMT_Type) GetCH1CONF1_MEM_WR_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH1CONF1.Reg) & 0x4) >> 2
-}
-func (o *RMT_Type) SetCH1CONF1_MEM_RD_RST(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF1.Reg, volatile.LoadUint32(&o.CH1CONF1.Reg)&^(0x8)|value<<3)
-}
-func (o *RMT_Type) GetCH1CONF1_MEM_RD_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH1CONF1.Reg) & 0x8) >> 3
-}
-func (o *RMT_Type) SetCH1CONF1_APB_MEM_RST(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF1.Reg, volatile.LoadUint32(&o.CH1CONF1.Reg)&^(0x10)|value<<4)
-}
-func (o *RMT_Type) GetCH1CONF1_APB_MEM_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH1CONF1.Reg) & 0x10) >> 4
-}
-func (o *RMT_Type) SetCH1CONF1_MEM_OWNER(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF1.Reg, volatile.LoadUint32(&o.CH1CONF1.Reg)&^(0x20)|value<<5)
-}
-func (o *RMT_Type) GetCH1CONF1_MEM_OWNER() uint32 {
-	return (volatile.LoadUint32(&o.CH1CONF1.Reg) & 0x20) >> 5
-}
-func (o *RMT_Type) SetCH1CONF1_TX_CONTI_MODE(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF1.Reg, volatile.LoadUint32(&o.CH1CONF1.Reg)&^(0x40)|value<<6)
-}
-func (o *RMT_Type) GetCH1CONF1_TX_CONTI_MODE() uint32 {
-	return (volatile.LoadUint32(&o.CH1CONF1.Reg) & 0x40) >> 6
-}
-func (o *RMT_Type) SetCH1CONF1_RX_FILTER_EN(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF1.Reg, volatile.LoadUint32(&o.CH1CONF1.Reg)&^(0x80)|value<<7)
-}
-func (o *RMT_Type) GetCH1CONF1_RX_FILTER_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH1CONF1.Reg) & 0x80) >> 7
-}
-func (o *RMT_Type) SetCH1CONF1_RX_FILTER_THRES(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF1.Reg, volatile.LoadUint32(&o.CH1CONF1.Reg)&^(0xff00)|value<<8)
-}
-func (o *RMT_Type) GetCH1CONF1_RX_FILTER_THRES() uint32 {
-	return (volatile.LoadUint32(&o.CH1CONF1.Reg) & 0xff00) >> 8
-}
-func (o *RMT_Type) SetCH1CONF1_REF_CNT_RST(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF1.Reg, volatile.LoadUint32(&o.CH1CONF1.Reg)&^(0x10000)|value<<16)
-}
-func (o *RMT_Type) GetCH1CONF1_REF_CNT_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH1CONF1.Reg) & 0x10000) >> 16
-}
-func (o *RMT_Type) SetCH1CONF1_REF_ALWAYS_ON(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF1.Reg, volatile.LoadUint32(&o.CH1CONF1.Reg)&^(0x20000)|value<<17)
-}
-func (o *RMT_Type) GetCH1CONF1_REF_ALWAYS_ON() uint32 {
-	return (volatile.LoadUint32(&o.CH1CONF1.Reg) & 0x20000) >> 17
-}
-func (o *RMT_Type) SetCH1CONF1_IDLE_OUT_LV(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF1.Reg, volatile.LoadUint32(&o.CH1CONF1.Reg)&^(0x40000)|value<<18)
-}
-func (o *RMT_Type) GetCH1CONF1_IDLE_OUT_LV() uint32 {
-	return (volatile.LoadUint32(&o.CH1CONF1.Reg) & 0x40000) >> 18
-}
-func (o *RMT_Type) SetCH1CONF1_IDLE_OUT_EN(value uint32) {
-	volatile.StoreUint32(&o.CH1CONF1.Reg, volatile.LoadUint32(&o.CH1CONF1.Reg)&^(0x80000)|value<<19)
-}
-func (o *RMT_Type) GetCH1CONF1_IDLE_OUT_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH1CONF1.Reg) & 0x80000) >> 19
-}
-
-// RMT.CH2CONF0
-func (o *RMT_Type) SetCH2CONF0_DIV_CNT(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF0.Reg, volatile.LoadUint32(&o.CH2CONF0.Reg)&^(0xff)|value)
-}
-func (o *RMT_Type) GetCH2CONF0_DIV_CNT() uint32 {
-	return volatile.LoadUint32(&o.CH2CONF0.Reg) & 0xff
-}
-func (o *RMT_Type) SetCH2CONF0_IDLE_THRES(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF0.Reg, volatile.LoadUint32(&o.CH2CONF0.Reg)&^(0xffff00)|value<<8)
-}
-func (o *RMT_Type) GetCH2CONF0_IDLE_THRES() uint32 {
-	return (volatile.LoadUint32(&o.CH2CONF0.Reg) & 0xffff00) >> 8
-}
-func (o *RMT_Type) SetCH2CONF0_MEM_SIZE(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF0.Reg, volatile.LoadUint32(&o.CH2CONF0.Reg)&^(0xf000000)|value<<24)
-}
-func (o *RMT_Type) GetCH2CONF0_MEM_SIZE() uint32 {
-	return (volatile.LoadUint32(&o.CH2CONF0.Reg) & 0xf000000) >> 24
-}
-func (o *RMT_Type) SetCH2CONF0_CARRIER_EN(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF0.Reg, volatile.LoadUint32(&o.CH2CONF0.Reg)&^(0x10000000)|value<<28)
-}
-func (o *RMT_Type) GetCH2CONF0_CARRIER_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH2CONF0.Reg) & 0x10000000) >> 28
-}
-func (o *RMT_Type) SetCH2CONF0_CARRIER_OUT_LV(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF0.Reg, volatile.LoadUint32(&o.CH2CONF0.Reg)&^(0x20000000)|value<<29)
-}
-func (o *RMT_Type) GetCH2CONF0_CARRIER_OUT_LV() uint32 {
-	return (volatile.LoadUint32(&o.CH2CONF0.Reg) & 0x20000000) >> 29
-}
-func (o *RMT_Type) SetCH2CONF0_MEM_PD(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF0.Reg, volatile.LoadUint32(&o.CH2CONF0.Reg)&^(0x40000000)|value<<30)
-}
-func (o *RMT_Type) GetCH2CONF0_MEM_PD() uint32 {
-	return (volatile.LoadUint32(&o.CH2CONF0.Reg) & 0x40000000) >> 30
-}
-func (o *RMT_Type) SetCH2CONF0_CLK_EN(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF0.Reg, volatile.LoadUint32(&o.CH2CONF0.Reg)&^(0x80000000)|value<<31)
-}
-func (o *RMT_Type) GetCH2CONF0_CLK_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH2CONF0.Reg) & 0x80000000) >> 31
-}
-
-// RMT.CH2CONF1
-func (o *RMT_Type) SetCH2CONF1_TX_START(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF1.Reg, volatile.LoadUint32(&o.CH2CONF1.Reg)&^(0x1)|value)
-}
-func (o *RMT_Type) GetCH2CONF1_TX_START() uint32 {
-	return volatile.LoadUint32(&o.CH2CONF1.Reg) & 0x1
-}
-func (o *RMT_Type) SetCH2CONF1_RX_EN(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF1.Reg, volatile.LoadUint32(&o.CH2CONF1.Reg)&^(0x2)|value<<1)
-}
-func (o *RMT_Type) GetCH2CONF1_RX_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH2CONF1.Reg) & 0x2) >> 1
-}
-func (o *RMT_Type) SetCH2CONF1_MEM_WR_RST(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF1.Reg, volatile.LoadUint32(&o.CH2CONF1.Reg)&^(0x4)|value<<2)
-}
-func (o *RMT_Type) GetCH2CONF1_MEM_WR_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH2CONF1.Reg) & 0x4) >> 2
-}
-func (o *RMT_Type) SetCH2CONF1_MEM_RD_RST(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF1.Reg, volatile.LoadUint32(&o.CH2CONF1.Reg)&^(0x8)|value<<3)
-}
-func (o *RMT_Type) GetCH2CONF1_MEM_RD_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH2CONF1.Reg) & 0x8) >> 3
-}
-func (o *RMT_Type) SetCH2CONF1_APB_MEM_RST(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF1.Reg, volatile.LoadUint32(&o.CH2CONF1.Reg)&^(0x10)|value<<4)
-}
-func (o *RMT_Type) GetCH2CONF1_APB_MEM_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH2CONF1.Reg) & 0x10) >> 4
-}
-func (o *RMT_Type) SetCH2CONF1_MEM_OWNER(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF1.Reg, volatile.LoadUint32(&o.CH2CONF1.Reg)&^(0x20)|value<<5)
-}
-func (o *RMT_Type) GetCH2CONF1_MEM_OWNER() uint32 {
-	return (volatile.LoadUint32(&o.CH2CONF1.Reg) & 0x20) >> 5
-}
-func (o *RMT_Type) SetCH2CONF1_TX_CONTI_MODE(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF1.Reg, volatile.LoadUint32(&o.CH2CONF1.Reg)&^(0x40)|value<<6)
-}
-func (o *RMT_Type) GetCH2CONF1_TX_CONTI_MODE() uint32 {
-	return (volatile.LoadUint32(&o.CH2CONF1.Reg) & 0x40) >> 6
-}
-func (o *RMT_Type) SetCH2CONF1_RX_FILTER_EN(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF1.Reg, volatile.LoadUint32(&o.CH2CONF1.Reg)&^(0x80)|value<<7)
-}
-func (o *RMT_Type) GetCH2CONF1_RX_FILTER_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH2CONF1.Reg) & 0x80) >> 7
-}
-func (o *RMT_Type) SetCH2CONF1_RX_FILTER_THRES(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF1.Reg, volatile.LoadUint32(&o.CH2CONF1.Reg)&^(0xff00)|value<<8)
-}
-func (o *RMT_Type) GetCH2CONF1_RX_FILTER_THRES() uint32 {
-	return (volatile.LoadUint32(&o.CH2CONF1.Reg) & 0xff00) >> 8
-}
-func (o *RMT_Type) SetCH2CONF1_REF_CNT_RST(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF1.Reg, volatile.LoadUint32(&o.CH2CONF1.Reg)&^(0x10000)|value<<16)
-}
-func (o *RMT_Type) GetCH2CONF1_REF_CNT_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH2CONF1.Reg) & 0x10000) >> 16
-}
-func (o *RMT_Type) SetCH2CONF1_REF_ALWAYS_ON(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF1.Reg, volatile.LoadUint32(&o.CH2CONF1.Reg)&^(0x20000)|value<<17)
-}
-func (o *RMT_Type) GetCH2CONF1_REF_ALWAYS_ON() uint32 {
-	return (volatile.LoadUint32(&o.CH2CONF1.Reg) & 0x20000) >> 17
-}
-func (o *RMT_Type) SetCH2CONF1_IDLE_OUT_LV(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF1.Reg, volatile.LoadUint32(&o.CH2CONF1.Reg)&^(0x40000)|value<<18)
-}
-func (o *RMT_Type) GetCH2CONF1_IDLE_OUT_LV() uint32 {
-	return (volatile.LoadUint32(&o.CH2CONF1.Reg) & 0x40000) >> 18
-}
-func (o *RMT_Type) SetCH2CONF1_IDLE_OUT_EN(value uint32) {
-	volatile.StoreUint32(&o.CH2CONF1.Reg, volatile.LoadUint32(&o.CH2CONF1.Reg)&^(0x80000)|value<<19)
-}
-func (o *RMT_Type) GetCH2CONF1_IDLE_OUT_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH2CONF1.Reg) & 0x80000) >> 19
-}
-
-// RMT.CH3CONF0
-func (o *RMT_Type) SetCH3CONF0_DIV_CNT(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF0.Reg, volatile.LoadUint32(&o.CH3CONF0.Reg)&^(0xff)|value)
-}
-func (o *RMT_Type) GetCH3CONF0_DIV_CNT() uint32 {
-	return volatile.LoadUint32(&o.CH3CONF0.Reg) & 0xff
-}
-func (o *RMT_Type) SetCH3CONF0_IDLE_THRES(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF0.Reg, volatile.LoadUint32(&o.CH3CONF0.Reg)&^(0xffff00)|value<<8)
-}
-func (o *RMT_Type) GetCH3CONF0_IDLE_THRES() uint32 {
-	return (volatile.LoadUint32(&o.CH3CONF0.Reg) & 0xffff00) >> 8
-}
-func (o *RMT_Type) SetCH3CONF0_MEM_SIZE(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF0.Reg, volatile.LoadUint32(&o.CH3CONF0.Reg)&^(0xf000000)|value<<24)
-}
-func (o *RMT_Type) GetCH3CONF0_MEM_SIZE() uint32 {
-	return (volatile.LoadUint32(&o.CH3CONF0.Reg) & 0xf000000) >> 24
-}
-func (o *RMT_Type) SetCH3CONF0_CARRIER_EN(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF0.Reg, volatile.LoadUint32(&o.CH3CONF0.Reg)&^(0x10000000)|value<<28)
-}
-func (o *RMT_Type) GetCH3CONF0_CARRIER_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH3CONF0.Reg) & 0x10000000) >> 28
-}
-func (o *RMT_Type) SetCH3CONF0_CARRIER_OUT_LV(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF0.Reg, volatile.LoadUint32(&o.CH3CONF0.Reg)&^(0x20000000)|value<<29)
-}
-func (o *RMT_Type) GetCH3CONF0_CARRIER_OUT_LV() uint32 {
-	return (volatile.LoadUint32(&o.CH3CONF0.Reg) & 0x20000000) >> 29
-}
-func (o *RMT_Type) SetCH3CONF0_MEM_PD(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF0.Reg, volatile.LoadUint32(&o.CH3CONF0.Reg)&^(0x40000000)|value<<30)
-}
-func (o *RMT_Type) GetCH3CONF0_MEM_PD() uint32 {
-	return (volatile.LoadUint32(&o.CH3CONF0.Reg) & 0x40000000) >> 30
-}
-func (o *RMT_Type) SetCH3CONF0_CLK_EN(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF0.Reg, volatile.LoadUint32(&o.CH3CONF0.Reg)&^(0x80000000)|value<<31)
-}
-func (o *RMT_Type) GetCH3CONF0_CLK_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH3CONF0.Reg) & 0x80000000) >> 31
-}
-
-// RMT.CH3CONF1
-func (o *RMT_Type) SetCH3CONF1_TX_START(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF1.Reg, volatile.LoadUint32(&o.CH3CONF1.Reg)&^(0x1)|value)
-}
-func (o *RMT_Type) GetCH3CONF1_TX_START() uint32 {
-	return volatile.LoadUint32(&o.CH3CONF1.Reg) & 0x1
-}
-func (o *RMT_Type) SetCH3CONF1_RX_EN(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF1.Reg, volatile.LoadUint32(&o.CH3CONF1.Reg)&^(0x2)|value<<1)
-}
-func (o *RMT_Type) GetCH3CONF1_RX_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH3CONF1.Reg) & 0x2) >> 1
-}
-func (o *RMT_Type) SetCH3CONF1_MEM_WR_RST(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF1.Reg, volatile.LoadUint32(&o.CH3CONF1.Reg)&^(0x4)|value<<2)
-}
-func (o *RMT_Type) GetCH3CONF1_MEM_WR_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH3CONF1.Reg) & 0x4) >> 2
-}
-func (o *RMT_Type) SetCH3CONF1_MEM_RD_RST(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF1.Reg, volatile.LoadUint32(&o.CH3CONF1.Reg)&^(0x8)|value<<3)
-}
-func (o *RMT_Type) GetCH3CONF1_MEM_RD_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH3CONF1.Reg) & 0x8) >> 3
-}
-func (o *RMT_Type) SetCH3CONF1_APB_MEM_RST(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF1.Reg, volatile.LoadUint32(&o.CH3CONF1.Reg)&^(0x10)|value<<4)
-}
-func (o *RMT_Type) GetCH3CONF1_APB_MEM_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH3CONF1.Reg) & 0x10) >> 4
-}
-func (o *RMT_Type) SetCH3CONF1_MEM_OWNER(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF1.Reg, volatile.LoadUint32(&o.CH3CONF1.Reg)&^(0x20)|value<<5)
-}
-func (o *RMT_Type) GetCH3CONF1_MEM_OWNER() uint32 {
-	return (volatile.LoadUint32(&o.CH3CONF1.Reg) & 0x20) >> 5
-}
-func (o *RMT_Type) SetCH3CONF1_TX_CONTI_MODE(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF1.Reg, volatile.LoadUint32(&o.CH3CONF1.Reg)&^(0x40)|value<<6)
-}
-func (o *RMT_Type) GetCH3CONF1_TX_CONTI_MODE() uint32 {
-	return (volatile.LoadUint32(&o.CH3CONF1.Reg) & 0x40) >> 6
-}
-func (o *RMT_Type) SetCH3CONF1_RX_FILTER_EN(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF1.Reg, volatile.LoadUint32(&o.CH3CONF1.Reg)&^(0x80)|value<<7)
-}
-func (o *RMT_Type) GetCH3CONF1_RX_FILTER_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH3CONF1.Reg) & 0x80) >> 7
-}
-func (o *RMT_Type) SetCH3CONF1_RX_FILTER_THRES(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF1.Reg, volatile.LoadUint32(&o.CH3CONF1.Reg)&^(0xff00)|value<<8)
-}
-func (o *RMT_Type) GetCH3CONF1_RX_FILTER_THRES() uint32 {
-	return (volatile.LoadUint32(&o.CH3CONF1.Reg) & 0xff00) >> 8
-}
-func (o *RMT_Type) SetCH3CONF1_REF_CNT_RST(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF1.Reg, volatile.LoadUint32(&o.CH3CONF1.Reg)&^(0x10000)|value<<16)
-}
-func (o *RMT_Type) GetCH3CONF1_REF_CNT_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH3CONF1.Reg) & 0x10000) >> 16
-}
-func (o *RMT_Type) SetCH3CONF1_REF_ALWAYS_ON(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF1.Reg, volatile.LoadUint32(&o.CH3CONF1.Reg)&^(0x20000)|value<<17)
-}
-func (o *RMT_Type) GetCH3CONF1_REF_ALWAYS_ON() uint32 {
-	return (volatile.LoadUint32(&o.CH3CONF1.Reg) & 0x20000) >> 17
-}
-func (o *RMT_Type) SetCH3CONF1_IDLE_OUT_LV(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF1.Reg, volatile.LoadUint32(&o.CH3CONF1.Reg)&^(0x40000)|value<<18)
-}
-func (o *RMT_Type) GetCH3CONF1_IDLE_OUT_LV() uint32 {
-	return (volatile.LoadUint32(&o.CH3CONF1.Reg) & 0x40000) >> 18
-}
-func (o *RMT_Type) SetCH3CONF1_IDLE_OUT_EN(value uint32) {
-	volatile.StoreUint32(&o.CH3CONF1.Reg, volatile.LoadUint32(&o.CH3CONF1.Reg)&^(0x80000)|value<<19)
-}
-func (o *RMT_Type) GetCH3CONF1_IDLE_OUT_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH3CONF1.Reg) & 0x80000) >> 19
-}
-
-// RMT.CH4CONF0
-func (o *RMT_Type) SetCH4CONF0_DIV_CNT(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF0.Reg, volatile.LoadUint32(&o.CH4CONF0.Reg)&^(0xff)|value)
-}
-func (o *RMT_Type) GetCH4CONF0_DIV_CNT() uint32 {
-	return volatile.LoadUint32(&o.CH4CONF0.Reg) & 0xff
-}
-func (o *RMT_Type) SetCH4CONF0_IDLE_THRES(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF0.Reg, volatile.LoadUint32(&o.CH4CONF0.Reg)&^(0xffff00)|value<<8)
-}
-func (o *RMT_Type) GetCH4CONF0_IDLE_THRES() uint32 {
-	return (volatile.LoadUint32(&o.CH4CONF0.Reg) & 0xffff00) >> 8
-}
-func (o *RMT_Type) SetCH4CONF0_MEM_SIZE(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF0.Reg, volatile.LoadUint32(&o.CH4CONF0.Reg)&^(0xf000000)|value<<24)
-}
-func (o *RMT_Type) GetCH4CONF0_MEM_SIZE() uint32 {
-	return (volatile.LoadUint32(&o.CH4CONF0.Reg) & 0xf000000) >> 24
-}
-func (o *RMT_Type) SetCH4CONF0_CARRIER_EN(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF0.Reg, volatile.LoadUint32(&o.CH4CONF0.Reg)&^(0x10000000)|value<<28)
-}
-func (o *RMT_Type) GetCH4CONF0_CARRIER_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH4CONF0.Reg) & 0x10000000) >> 28
-}
-func (o *RMT_Type) SetCH4CONF0_CARRIER_OUT_LV(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF0.Reg, volatile.LoadUint32(&o.CH4CONF0.Reg)&^(0x20000000)|value<<29)
-}
-func (o *RMT_Type) GetCH4CONF0_CARRIER_OUT_LV() uint32 {
-	return (volatile.LoadUint32(&o.CH4CONF0.Reg) & 0x20000000) >> 29
-}
-func (o *RMT_Type) SetCH4CONF0_MEM_PD(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF0.Reg, volatile.LoadUint32(&o.CH4CONF0.Reg)&^(0x40000000)|value<<30)
-}
-func (o *RMT_Type) GetCH4CONF0_MEM_PD() uint32 {
-	return (volatile.LoadUint32(&o.CH4CONF0.Reg) & 0x40000000) >> 30
-}
-func (o *RMT_Type) SetCH4CONF0_CLK_EN(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF0.Reg, volatile.LoadUint32(&o.CH4CONF0.Reg)&^(0x80000000)|value<<31)
-}
-func (o *RMT_Type) GetCH4CONF0_CLK_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH4CONF0.Reg) & 0x80000000) >> 31
-}
-
-// RMT.CH4CONF1
-func (o *RMT_Type) SetCH4CONF1_TX_START(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF1.Reg, volatile.LoadUint32(&o.CH4CONF1.Reg)&^(0x1)|value)
-}
-func (o *RMT_Type) GetCH4CONF1_TX_START() uint32 {
-	return volatile.LoadUint32(&o.CH4CONF1.Reg) & 0x1
-}
-func (o *RMT_Type) SetCH4CONF1_RX_EN(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF1.Reg, volatile.LoadUint32(&o.CH4CONF1.Reg)&^(0x2)|value<<1)
-}
-func (o *RMT_Type) GetCH4CONF1_RX_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH4CONF1.Reg) & 0x2) >> 1
-}
-func (o *RMT_Type) SetCH4CONF1_MEM_WR_RST(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF1.Reg, volatile.LoadUint32(&o.CH4CONF1.Reg)&^(0x4)|value<<2)
-}
-func (o *RMT_Type) GetCH4CONF1_MEM_WR_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH4CONF1.Reg) & 0x4) >> 2
-}
-func (o *RMT_Type) SetCH4CONF1_MEM_RD_RST(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF1.Reg, volatile.LoadUint32(&o.CH4CONF1.Reg)&^(0x8)|value<<3)
-}
-func (o *RMT_Type) GetCH4CONF1_MEM_RD_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH4CONF1.Reg) & 0x8) >> 3
-}
-func (o *RMT_Type) SetCH4CONF1_APB_MEM_RST(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF1.Reg, volatile.LoadUint32(&o.CH4CONF1.Reg)&^(0x10)|value<<4)
-}
-func (o *RMT_Type) GetCH4CONF1_APB_MEM_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH4CONF1.Reg) & 0x10) >> 4
-}
-func (o *RMT_Type) SetCH4CONF1_MEM_OWNER(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF1.Reg, volatile.LoadUint32(&o.CH4CONF1.Reg)&^(0x20)|value<<5)
-}
-func (o *RMT_Type) GetCH4CONF1_MEM_OWNER() uint32 {
-	return (volatile.LoadUint32(&o.CH4CONF1.Reg) & 0x20) >> 5
-}
-func (o *RMT_Type) SetCH4CONF1_TX_CONTI_MODE(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF1.Reg, volatile.LoadUint32(&o.CH4CONF1.Reg)&^(0x40)|value<<6)
-}
-func (o *RMT_Type) GetCH4CONF1_TX_CONTI_MODE() uint32 {
-	return (volatile.LoadUint32(&o.CH4CONF1.Reg) & 0x40) >> 6
-}
-func (o *RMT_Type) SetCH4CONF1_RX_FILTER_EN(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF1.Reg, volatile.LoadUint32(&o.CH4CONF1.Reg)&^(0x80)|value<<7)
-}
-func (o *RMT_Type) GetCH4CONF1_RX_FILTER_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH4CONF1.Reg) & 0x80) >> 7
-}
-func (o *RMT_Type) SetCH4CONF1_RX_FILTER_THRES(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF1.Reg, volatile.LoadUint32(&o.CH4CONF1.Reg)&^(0xff00)|value<<8)
-}
-func (o *RMT_Type) GetCH4CONF1_RX_FILTER_THRES() uint32 {
-	return (volatile.LoadUint32(&o.CH4CONF1.Reg) & 0xff00) >> 8
-}
-func (o *RMT_Type) SetCH4CONF1_REF_CNT_RST(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF1.Reg, volatile.LoadUint32(&o.CH4CONF1.Reg)&^(0x10000)|value<<16)
-}
-func (o *RMT_Type) GetCH4CONF1_REF_CNT_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH4CONF1.Reg) & 0x10000) >> 16
-}
-func (o *RMT_Type) SetCH4CONF1_REF_ALWAYS_ON(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF1.Reg, volatile.LoadUint32(&o.CH4CONF1.Reg)&^(0x20000)|value<<17)
-}
-func (o *RMT_Type) GetCH4CONF1_REF_ALWAYS_ON() uint32 {
-	return (volatile.LoadUint32(&o.CH4CONF1.Reg) & 0x20000) >> 17
-}
-func (o *RMT_Type) SetCH4CONF1_IDLE_OUT_LV(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF1.Reg, volatile.LoadUint32(&o.CH4CONF1.Reg)&^(0x40000)|value<<18)
-}
-func (o *RMT_Type) GetCH4CONF1_IDLE_OUT_LV() uint32 {
-	return (volatile.LoadUint32(&o.CH4CONF1.Reg) & 0x40000) >> 18
-}
-func (o *RMT_Type) SetCH4CONF1_IDLE_OUT_EN(value uint32) {
-	volatile.StoreUint32(&o.CH4CONF1.Reg, volatile.LoadUint32(&o.CH4CONF1.Reg)&^(0x80000)|value<<19)
-}
-func (o *RMT_Type) GetCH4CONF1_IDLE_OUT_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH4CONF1.Reg) & 0x80000) >> 19
-}
-
-// RMT.CH5CONF0
-func (o *RMT_Type) SetCH5CONF0_DIV_CNT(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF0.Reg, volatile.LoadUint32(&o.CH5CONF0.Reg)&^(0xff)|value)
-}
-func (o *RMT_Type) GetCH5CONF0_DIV_CNT() uint32 {
-	return volatile.LoadUint32(&o.CH5CONF0.Reg) & 0xff
-}
-func (o *RMT_Type) SetCH5CONF0_IDLE_THRES(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF0.Reg, volatile.LoadUint32(&o.CH5CONF0.Reg)&^(0xffff00)|value<<8)
-}
-func (o *RMT_Type) GetCH5CONF0_IDLE_THRES() uint32 {
-	return (volatile.LoadUint32(&o.CH5CONF0.Reg) & 0xffff00) >> 8
-}
-func (o *RMT_Type) SetCH5CONF0_MEM_SIZE(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF0.Reg, volatile.LoadUint32(&o.CH5CONF0.Reg)&^(0xf000000)|value<<24)
-}
-func (o *RMT_Type) GetCH5CONF0_MEM_SIZE() uint32 {
-	return (volatile.LoadUint32(&o.CH5CONF0.Reg) & 0xf000000) >> 24
-}
-func (o *RMT_Type) SetCH5CONF0_CARRIER_EN(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF0.Reg, volatile.LoadUint32(&o.CH5CONF0.Reg)&^(0x10000000)|value<<28)
-}
-func (o *RMT_Type) GetCH5CONF0_CARRIER_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH5CONF0.Reg) & 0x10000000) >> 28
-}
-func (o *RMT_Type) SetCH5CONF0_CARRIER_OUT_LV(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF0.Reg, volatile.LoadUint32(&o.CH5CONF0.Reg)&^(0x20000000)|value<<29)
-}
-func (o *RMT_Type) GetCH5CONF0_CARRIER_OUT_LV() uint32 {
-	return (volatile.LoadUint32(&o.CH5CONF0.Reg) & 0x20000000) >> 29
-}
-func (o *RMT_Type) SetCH5CONF0_MEM_PD(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF0.Reg, volatile.LoadUint32(&o.CH5CONF0.Reg)&^(0x40000000)|value<<30)
-}
-func (o *RMT_Type) GetCH5CONF0_MEM_PD() uint32 {
-	return (volatile.LoadUint32(&o.CH5CONF0.Reg) & 0x40000000) >> 30
-}
-func (o *RMT_Type) SetCH5CONF0_CLK_EN(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF0.Reg, volatile.LoadUint32(&o.CH5CONF0.Reg)&^(0x80000000)|value<<31)
-}
-func (o *RMT_Type) GetCH5CONF0_CLK_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH5CONF0.Reg) & 0x80000000) >> 31
-}
-
-// RMT.CH5CONF1
-func (o *RMT_Type) SetCH5CONF1_TX_START(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF1.Reg, volatile.LoadUint32(&o.CH5CONF1.Reg)&^(0x1)|value)
-}
-func (o *RMT_Type) GetCH5CONF1_TX_START() uint32 {
-	return volatile.LoadUint32(&o.CH5CONF1.Reg) & 0x1
-}
-func (o *RMT_Type) SetCH5CONF1_RX_EN(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF1.Reg, volatile.LoadUint32(&o.CH5CONF1.Reg)&^(0x2)|value<<1)
-}
-func (o *RMT_Type) GetCH5CONF1_RX_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH5CONF1.Reg) & 0x2) >> 1
-}
-func (o *RMT_Type) SetCH5CONF1_MEM_WR_RST(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF1.Reg, volatile.LoadUint32(&o.CH5CONF1.Reg)&^(0x4)|value<<2)
-}
-func (o *RMT_Type) GetCH5CONF1_MEM_WR_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH5CONF1.Reg) & 0x4) >> 2
-}
-func (o *RMT_Type) SetCH5CONF1_MEM_RD_RST(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF1.Reg, volatile.LoadUint32(&o.CH5CONF1.Reg)&^(0x8)|value<<3)
-}
-func (o *RMT_Type) GetCH5CONF1_MEM_RD_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH5CONF1.Reg) & 0x8) >> 3
-}
-func (o *RMT_Type) SetCH5CONF1_APB_MEM_RST(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF1.Reg, volatile.LoadUint32(&o.CH5CONF1.Reg)&^(0x10)|value<<4)
-}
-func (o *RMT_Type) GetCH5CONF1_APB_MEM_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH5CONF1.Reg) & 0x10) >> 4
-}
-func (o *RMT_Type) SetCH5CONF1_MEM_OWNER(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF1.Reg, volatile.LoadUint32(&o.CH5CONF1.Reg)&^(0x20)|value<<5)
-}
-func (o *RMT_Type) GetCH5CONF1_MEM_OWNER() uint32 {
-	return (volatile.LoadUint32(&o.CH5CONF1.Reg) & 0x20) >> 5
-}
-func (o *RMT_Type) SetCH5CONF1_TX_CONTI_MODE(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF1.Reg, volatile.LoadUint32(&o.CH5CONF1.Reg)&^(0x40)|value<<6)
-}
-func (o *RMT_Type) GetCH5CONF1_TX_CONTI_MODE() uint32 {
-	return (volatile.LoadUint32(&o.CH5CONF1.Reg) & 0x40) >> 6
-}
-func (o *RMT_Type) SetCH5CONF1_RX_FILTER_EN(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF1.Reg, volatile.LoadUint32(&o.CH5CONF1.Reg)&^(0x80)|value<<7)
-}
-func (o *RMT_Type) GetCH5CONF1_RX_FILTER_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH5CONF1.Reg) & 0x80) >> 7
-}
-func (o *RMT_Type) SetCH5CONF1_RX_FILTER_THRES(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF1.Reg, volatile.LoadUint32(&o.CH5CONF1.Reg)&^(0xff00)|value<<8)
-}
-func (o *RMT_Type) GetCH5CONF1_RX_FILTER_THRES() uint32 {
-	return (volatile.LoadUint32(&o.CH5CONF1.Reg) & 0xff00) >> 8
-}
-func (o *RMT_Type) SetCH5CONF1_REF_CNT_RST(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF1.Reg, volatile.LoadUint32(&o.CH5CONF1.Reg)&^(0x10000)|value<<16)
-}
-func (o *RMT_Type) GetCH5CONF1_REF_CNT_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH5CONF1.Reg) & 0x10000) >> 16
-}
-func (o *RMT_Type) SetCH5CONF1_REF_ALWAYS_ON(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF1.Reg, volatile.LoadUint32(&o.CH5CONF1.Reg)&^(0x20000)|value<<17)
-}
-func (o *RMT_Type) GetCH5CONF1_REF_ALWAYS_ON() uint32 {
-	return (volatile.LoadUint32(&o.CH5CONF1.Reg) & 0x20000) >> 17
-}
-func (o *RMT_Type) SetCH5CONF1_IDLE_OUT_LV(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF1.Reg, volatile.LoadUint32(&o.CH5CONF1.Reg)&^(0x40000)|value<<18)
-}
-func (o *RMT_Type) GetCH5CONF1_IDLE_OUT_LV() uint32 {
-	return (volatile.LoadUint32(&o.CH5CONF1.Reg) & 0x40000) >> 18
-}
-func (o *RMT_Type) SetCH5CONF1_IDLE_OUT_EN(value uint32) {
-	volatile.StoreUint32(&o.CH5CONF1.Reg, volatile.LoadUint32(&o.CH5CONF1.Reg)&^(0x80000)|value<<19)
-}
-func (o *RMT_Type) GetCH5CONF1_IDLE_OUT_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH5CONF1.Reg) & 0x80000) >> 19
-}
-
-// RMT.CH6CONF0
-func (o *RMT_Type) SetCH6CONF0_DIV_CNT(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF0.Reg, volatile.LoadUint32(&o.CH6CONF0.Reg)&^(0xff)|value)
-}
-func (o *RMT_Type) GetCH6CONF0_DIV_CNT() uint32 {
-	return volatile.LoadUint32(&o.CH6CONF0.Reg) & 0xff
-}
-func (o *RMT_Type) SetCH6CONF0_IDLE_THRES(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF0.Reg, volatile.LoadUint32(&o.CH6CONF0.Reg)&^(0xffff00)|value<<8)
-}
-func (o *RMT_Type) GetCH6CONF0_IDLE_THRES() uint32 {
-	return (volatile.LoadUint32(&o.CH6CONF0.Reg) & 0xffff00) >> 8
-}
-func (o *RMT_Type) SetCH6CONF0_MEM_SIZE(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF0.Reg, volatile.LoadUint32(&o.CH6CONF0.Reg)&^(0xf000000)|value<<24)
-}
-func (o *RMT_Type) GetCH6CONF0_MEM_SIZE() uint32 {
-	return (volatile.LoadUint32(&o.CH6CONF0.Reg) & 0xf000000) >> 24
-}
-func (o *RMT_Type) SetCH6CONF0_CARRIER_EN(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF0.Reg, volatile.LoadUint32(&o.CH6CONF0.Reg)&^(0x10000000)|value<<28)
-}
-func (o *RMT_Type) GetCH6CONF0_CARRIER_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH6CONF0.Reg) & 0x10000000) >> 28
-}
-func (o *RMT_Type) SetCH6CONF0_CARRIER_OUT_LV(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF0.Reg, volatile.LoadUint32(&o.CH6CONF0.Reg)&^(0x20000000)|value<<29)
-}
-func (o *RMT_Type) GetCH6CONF0_CARRIER_OUT_LV() uint32 {
-	return (volatile.LoadUint32(&o.CH6CONF0.Reg) & 0x20000000) >> 29
-}
-func (o *RMT_Type) SetCH6CONF0_MEM_PD(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF0.Reg, volatile.LoadUint32(&o.CH6CONF0.Reg)&^(0x40000000)|value<<30)
-}
-func (o *RMT_Type) GetCH6CONF0_MEM_PD() uint32 {
-	return (volatile.LoadUint32(&o.CH6CONF0.Reg) & 0x40000000) >> 30
-}
-func (o *RMT_Type) SetCH6CONF0_CLK_EN(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF0.Reg, volatile.LoadUint32(&o.CH6CONF0.Reg)&^(0x80000000)|value<<31)
-}
-func (o *RMT_Type) GetCH6CONF0_CLK_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH6CONF0.Reg) & 0x80000000) >> 31
-}
-
-// RMT.CH6CONF1
-func (o *RMT_Type) SetCH6CONF1_TX_START(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF1.Reg, volatile.LoadUint32(&o.CH6CONF1.Reg)&^(0x1)|value)
-}
-func (o *RMT_Type) GetCH6CONF1_TX_START() uint32 {
-	return volatile.LoadUint32(&o.CH6CONF1.Reg) & 0x1
-}
-func (o *RMT_Type) SetCH6CONF1_RX_EN(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF1.Reg, volatile.LoadUint32(&o.CH6CONF1.Reg)&^(0x2)|value<<1)
-}
-func (o *RMT_Type) GetCH6CONF1_RX_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH6CONF1.Reg) & 0x2) >> 1
-}
-func (o *RMT_Type) SetCH6CONF1_MEM_WR_RST(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF1.Reg, volatile.LoadUint32(&o.CH6CONF1.Reg)&^(0x4)|value<<2)
-}
-func (o *RMT_Type) GetCH6CONF1_MEM_WR_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH6CONF1.Reg) & 0x4) >> 2
-}
-func (o *RMT_Type) SetCH6CONF1_MEM_RD_RST(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF1.Reg, volatile.LoadUint32(&o.CH6CONF1.Reg)&^(0x8)|value<<3)
-}
-func (o *RMT_Type) GetCH6CONF1_MEM_RD_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH6CONF1.Reg) & 0x8) >> 3
-}
-func (o *RMT_Type) SetCH6CONF1_APB_MEM_RST(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF1.Reg, volatile.LoadUint32(&o.CH6CONF1.Reg)&^(0x10)|value<<4)
-}
-func (o *RMT_Type) GetCH6CONF1_APB_MEM_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH6CONF1.Reg) & 0x10) >> 4
-}
-func (o *RMT_Type) SetCH6CONF1_MEM_OWNER(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF1.Reg, volatile.LoadUint32(&o.CH6CONF1.Reg)&^(0x20)|value<<5)
-}
-func (o *RMT_Type) GetCH6CONF1_MEM_OWNER() uint32 {
-	return (volatile.LoadUint32(&o.CH6CONF1.Reg) & 0x20) >> 5
-}
-func (o *RMT_Type) SetCH6CONF1_TX_CONTI_MODE(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF1.Reg, volatile.LoadUint32(&o.CH6CONF1.Reg)&^(0x40)|value<<6)
-}
-func (o *RMT_Type) GetCH6CONF1_TX_CONTI_MODE() uint32 {
-	return (volatile.LoadUint32(&o.CH6CONF1.Reg) & 0x40) >> 6
-}
-func (o *RMT_Type) SetCH6CONF1_RX_FILTER_EN(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF1.Reg, volatile.LoadUint32(&o.CH6CONF1.Reg)&^(0x80)|value<<7)
-}
-func (o *RMT_Type) GetCH6CONF1_RX_FILTER_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH6CONF1.Reg) & 0x80) >> 7
-}
-func (o *RMT_Type) SetCH6CONF1_RX_FILTER_THRES(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF1.Reg, volatile.LoadUint32(&o.CH6CONF1.Reg)&^(0xff00)|value<<8)
-}
-func (o *RMT_Type) GetCH6CONF1_RX_FILTER_THRES() uint32 {
-	return (volatile.LoadUint32(&o.CH6CONF1.Reg) & 0xff00) >> 8
-}
-func (o *RMT_Type) SetCH6CONF1_REF_CNT_RST(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF1.Reg, volatile.LoadUint32(&o.CH6CONF1.Reg)&^(0x10000)|value<<16)
-}
-func (o *RMT_Type) GetCH6CONF1_REF_CNT_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH6CONF1.Reg) & 0x10000) >> 16
-}
-func (o *RMT_Type) SetCH6CONF1_REF_ALWAYS_ON(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF1.Reg, volatile.LoadUint32(&o.CH6CONF1.Reg)&^(0x20000)|value<<17)
-}
-func (o *RMT_Type) GetCH6CONF1_REF_ALWAYS_ON() uint32 {
-	return (volatile.LoadUint32(&o.CH6CONF1.Reg) & 0x20000) >> 17
-}
-func (o *RMT_Type) SetCH6CONF1_IDLE_OUT_LV(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF1.Reg, volatile.LoadUint32(&o.CH6CONF1.Reg)&^(0x40000)|value<<18)
-}
-func (o *RMT_Type) GetCH6CONF1_IDLE_OUT_LV() uint32 {
-	return (volatile.LoadUint32(&o.CH6CONF1.Reg) & 0x40000) >> 18
-}
-func (o *RMT_Type) SetCH6CONF1_IDLE_OUT_EN(value uint32) {
-	volatile.StoreUint32(&o.CH6CONF1.Reg, volatile.LoadUint32(&o.CH6CONF1.Reg)&^(0x80000)|value<<19)
-}
-func (o *RMT_Type) GetCH6CONF1_IDLE_OUT_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH6CONF1.Reg) & 0x80000) >> 19
-}
-
-// RMT.CH7CONF0
-func (o *RMT_Type) SetCH7CONF0_DIV_CNT(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF0.Reg, volatile.LoadUint32(&o.CH7CONF0.Reg)&^(0xff)|value)
-}
-func (o *RMT_Type) GetCH7CONF0_DIV_CNT() uint32 {
-	return volatile.LoadUint32(&o.CH7CONF0.Reg) & 0xff
-}
-func (o *RMT_Type) SetCH7CONF0_IDLE_THRES(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF0.Reg, volatile.LoadUint32(&o.CH7CONF0.Reg)&^(0xffff00)|value<<8)
-}
-func (o *RMT_Type) GetCH7CONF0_IDLE_THRES() uint32 {
-	return (volatile.LoadUint32(&o.CH7CONF0.Reg) & 0xffff00) >> 8
-}
-func (o *RMT_Type) SetCH7CONF0_MEM_SIZE(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF0.Reg, volatile.LoadUint32(&o.CH7CONF0.Reg)&^(0xf000000)|value<<24)
-}
-func (o *RMT_Type) GetCH7CONF0_MEM_SIZE() uint32 {
-	return (volatile.LoadUint32(&o.CH7CONF0.Reg) & 0xf000000) >> 24
-}
-func (o *RMT_Type) SetCH7CONF0_CARRIER_EN(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF0.Reg, volatile.LoadUint32(&o.CH7CONF0.Reg)&^(0x10000000)|value<<28)
-}
-func (o *RMT_Type) GetCH7CONF0_CARRIER_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH7CONF0.Reg) & 0x10000000) >> 28
-}
-func (o *RMT_Type) SetCH7CONF0_CARRIER_OUT_LV(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF0.Reg, volatile.LoadUint32(&o.CH7CONF0.Reg)&^(0x20000000)|value<<29)
-}
-func (o *RMT_Type) GetCH7CONF0_CARRIER_OUT_LV() uint32 {
-	return (volatile.LoadUint32(&o.CH7CONF0.Reg) & 0x20000000) >> 29
-}
-func (o *RMT_Type) SetCH7CONF0_MEM_PD(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF0.Reg, volatile.LoadUint32(&o.CH7CONF0.Reg)&^(0x40000000)|value<<30)
-}
-func (o *RMT_Type) GetCH7CONF0_MEM_PD() uint32 {
-	return (volatile.LoadUint32(&o.CH7CONF0.Reg) & 0x40000000) >> 30
-}
-func (o *RMT_Type) SetCH7CONF0_CLK_EN(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF0.Reg, volatile.LoadUint32(&o.CH7CONF0.Reg)&^(0x80000000)|value<<31)
-}
-func (o *RMT_Type) GetCH7CONF0_CLK_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH7CONF0.Reg) & 0x80000000) >> 31
-}
-
-// RMT.CH7CONF1
-func (o *RMT_Type) SetCH7CONF1_TX_START(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF1.Reg, volatile.LoadUint32(&o.CH7CONF1.Reg)&^(0x1)|value)
-}
-func (o *RMT_Type) GetCH7CONF1_TX_START() uint32 {
-	return volatile.LoadUint32(&o.CH7CONF1.Reg) & 0x1
-}
-func (o *RMT_Type) SetCH7CONF1_RX_EN(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF1.Reg, volatile.LoadUint32(&o.CH7CONF1.Reg)&^(0x2)|value<<1)
-}
-func (o *RMT_Type) GetCH7CONF1_RX_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH7CONF1.Reg) & 0x2) >> 1
-}
-func (o *RMT_Type) SetCH7CONF1_MEM_WR_RST(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF1.Reg, volatile.LoadUint32(&o.CH7CONF1.Reg)&^(0x4)|value<<2)
-}
-func (o *RMT_Type) GetCH7CONF1_MEM_WR_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH7CONF1.Reg) & 0x4) >> 2
-}
-func (o *RMT_Type) SetCH7CONF1_MEM_RD_RST(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF1.Reg, volatile.LoadUint32(&o.CH7CONF1.Reg)&^(0x8)|value<<3)
-}
-func (o *RMT_Type) GetCH7CONF1_MEM_RD_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH7CONF1.Reg) & 0x8) >> 3
-}
-func (o *RMT_Type) SetCH7CONF1_APB_MEM_RST(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF1.Reg, volatile.LoadUint32(&o.CH7CONF1.Reg)&^(0x10)|value<<4)
-}
-func (o *RMT_Type) GetCH7CONF1_APB_MEM_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH7CONF1.Reg) & 0x10) >> 4
-}
-func (o *RMT_Type) SetCH7CONF1_MEM_OWNER(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF1.Reg, volatile.LoadUint32(&o.CH7CONF1.Reg)&^(0x20)|value<<5)
-}
-func (o *RMT_Type) GetCH7CONF1_MEM_OWNER() uint32 {
-	return (volatile.LoadUint32(&o.CH7CONF1.Reg) & 0x20) >> 5
-}
-func (o *RMT_Type) SetCH7CONF1_TX_CONTI_MODE(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF1.Reg, volatile.LoadUint32(&o.CH7CONF1.Reg)&^(0x40)|value<<6)
-}
-func (o *RMT_Type) GetCH7CONF1_TX_CONTI_MODE() uint32 {
-	return (volatile.LoadUint32(&o.CH7CONF1.Reg) & 0x40) >> 6
-}
-func (o *RMT_Type) SetCH7CONF1_RX_FILTER_EN(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF1.Reg, volatile.LoadUint32(&o.CH7CONF1.Reg)&^(0x80)|value<<7)
-}
-func (o *RMT_Type) GetCH7CONF1_RX_FILTER_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH7CONF1.Reg) & 0x80) >> 7
-}
-func (o *RMT_Type) SetCH7CONF1_RX_FILTER_THRES(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF1.Reg, volatile.LoadUint32(&o.CH7CONF1.Reg)&^(0xff00)|value<<8)
-}
-func (o *RMT_Type) GetCH7CONF1_RX_FILTER_THRES() uint32 {
-	return (volatile.LoadUint32(&o.CH7CONF1.Reg) & 0xff00) >> 8
-}
-func (o *RMT_Type) SetCH7CONF1_REF_CNT_RST(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF1.Reg, volatile.LoadUint32(&o.CH7CONF1.Reg)&^(0x10000)|value<<16)
-}
-func (o *RMT_Type) GetCH7CONF1_REF_CNT_RST() uint32 {
-	return (volatile.LoadUint32(&o.CH7CONF1.Reg) & 0x10000) >> 16
-}
-func (o *RMT_Type) SetCH7CONF1_REF_ALWAYS_ON(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF1.Reg, volatile.LoadUint32(&o.CH7CONF1.Reg)&^(0x20000)|value<<17)
-}
-func (o *RMT_Type) GetCH7CONF1_REF_ALWAYS_ON() uint32 {
-	return (volatile.LoadUint32(&o.CH7CONF1.Reg) & 0x20000) >> 17
-}
-func (o *RMT_Type) SetCH7CONF1_IDLE_OUT_LV(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF1.Reg, volatile.LoadUint32(&o.CH7CONF1.Reg)&^(0x40000)|value<<18)
-}
-func (o *RMT_Type) GetCH7CONF1_IDLE_OUT_LV() uint32 {
-	return (volatile.LoadUint32(&o.CH7CONF1.Reg) & 0x40000) >> 18
-}
-func (o *RMT_Type) SetCH7CONF1_IDLE_OUT_EN(value uint32) {
-	volatile.StoreUint32(&o.CH7CONF1.Reg, volatile.LoadUint32(&o.CH7CONF1.Reg)&^(0x80000)|value<<19)
-}
-func (o *RMT_Type) GetCH7CONF1_IDLE_OUT_EN() uint32 {
-	return (volatile.LoadUint32(&o.CH7CONF1.Reg) & 0x80000) >> 19
-}
-
-// RMT.CH0STATUS
-func (o *RMT_Type) SetCH0STATUS(value uint32) {
-	volatile.StoreUint32(&o.CH0STATUS.Reg, value)
-}
-func (o *RMT_Type) GetCH0STATUS() uint32 {
-	return volatile.LoadUint32(&o.CH0STATUS.Reg)
-}
-func (o *RMT_Type) SetCH0STATUS_MEM_WADDR_EX(value uint32) {
-	volatile.StoreUint32(&o.CH0STATUS.Reg, volatile.LoadUint32(&o.CH0STATUS.Reg)&^(0x3ff)|value)
-}
-func (o *RMT_Type) GetCH0STATUS_MEM_WADDR_EX() uint32 {
-	return volatile.LoadUint32(&o.CH0STATUS.Reg) & 0x3ff
-}
-func (o *RMT_Type) SetCH0STATUS_MEM_RADDR_EX(value uint32) {
-	volatile.StoreUint32(&o.CH0STATUS.Reg, volatile.LoadUint32(&o.CH0STATUS.Reg)&^(0x3ff000)|value<<12)
-}
-func (o *RMT_Type) GetCH0STATUS_MEM_RADDR_EX() uint32 {
-	return (volatile.LoadUint32(&o.CH0STATUS.Reg) & 0x3ff000) >> 12
-}
-func (o *RMT_Type) SetCH0STATUS_STATE(value uint32) {
-	volatile.StoreUint32(&o.CH0STATUS.Reg, volatile.LoadUint32(&o.CH0STATUS.Reg)&^(0x7000000)|value<<24)
-}
-func (o *RMT_Type) GetCH0STATUS_STATE() uint32 {
-	return (volatile.LoadUint32(&o.CH0STATUS.Reg) & 0x7000000) >> 24
-}
-func (o *RMT_Type) SetCH0STATUS_MEM_OWNER_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH0STATUS.Reg, volatile.LoadUint32(&o.CH0STATUS.Reg)&^(0x8000000)|value<<27)
-}
-func (o *RMT_Type) GetCH0STATUS_MEM_OWNER_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH0STATUS.Reg) & 0x8000000) >> 27
-}
-func (o *RMT_Type) SetCH0STATUS_MEM_FULL(value uint32) {
-	volatile.StoreUint32(&o.CH0STATUS.Reg, volatile.LoadUint32(&o.CH0STATUS.Reg)&^(0x10000000)|value<<28)
-}
-func (o *RMT_Type) GetCH0STATUS_MEM_FULL() uint32 {
-	return (volatile.LoadUint32(&o.CH0STATUS.Reg) & 0x10000000) >> 28
-}
-func (o *RMT_Type) SetCH0STATUS_MEM_EMPTY(value uint32) {
-	volatile.StoreUint32(&o.CH0STATUS.Reg, volatile.LoadUint32(&o.CH0STATUS.Reg)&^(0x20000000)|value<<29)
-}
-func (o *RMT_Type) GetCH0STATUS_MEM_EMPTY() uint32 {
-	return (volatile.LoadUint32(&o.CH0STATUS.Reg) & 0x20000000) >> 29
-}
-func (o *RMT_Type) SetCH0STATUS_APB_MEM_WR_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH0STATUS.Reg, volatile.LoadUint32(&o.CH0STATUS.Reg)&^(0x40000000)|value<<30)
-}
-func (o *RMT_Type) GetCH0STATUS_APB_MEM_WR_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH0STATUS.Reg) & 0x40000000) >> 30
-}
-func (o *RMT_Type) SetCH0STATUS_APB_MEM_RD_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH0STATUS.Reg, volatile.LoadUint32(&o.CH0STATUS.Reg)&^(0x80000000)|value<<31)
-}
-func (o *RMT_Type) GetCH0STATUS_APB_MEM_RD_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH0STATUS.Reg) & 0x80000000) >> 31
-}
-
-// RMT.CH1STATUS
-func (o *RMT_Type) SetCH1STATUS(value uint32) {
-	volatile.StoreUint32(&o.CH1STATUS.Reg, value)
-}
-func (o *RMT_Type) GetCH1STATUS() uint32 {
-	return volatile.LoadUint32(&o.CH1STATUS.Reg)
-}
-func (o *RMT_Type) SetCH1STATUS_MEM_WADDR_EX(value uint32) {
-	volatile.StoreUint32(&o.CH1STATUS.Reg, volatile.LoadUint32(&o.CH1STATUS.Reg)&^(0x3ff)|value)
-}
-func (o *RMT_Type) GetCH1STATUS_MEM_WADDR_EX() uint32 {
-	return volatile.LoadUint32(&o.CH1STATUS.Reg) & 0x3ff
-}
-func (o *RMT_Type) SetCH1STATUS_MEM_RADDR_EX(value uint32) {
-	volatile.StoreUint32(&o.CH1STATUS.Reg, volatile.LoadUint32(&o.CH1STATUS.Reg)&^(0x3ff000)|value<<12)
-}
-func (o *RMT_Type) GetCH1STATUS_MEM_RADDR_EX() uint32 {
-	return (volatile.LoadUint32(&o.CH1STATUS.Reg) & 0x3ff000) >> 12
-}
-func (o *RMT_Type) SetCH1STATUS_STATE(value uint32) {
-	volatile.StoreUint32(&o.CH1STATUS.Reg, volatile.LoadUint32(&o.CH1STATUS.Reg)&^(0x7000000)|value<<24)
-}
-func (o *RMT_Type) GetCH1STATUS_STATE() uint32 {
-	return (volatile.LoadUint32(&o.CH1STATUS.Reg) & 0x7000000) >> 24
-}
-func (o *RMT_Type) SetCH1STATUS_MEM_OWNER_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH1STATUS.Reg, volatile.LoadUint32(&o.CH1STATUS.Reg)&^(0x8000000)|value<<27)
-}
-func (o *RMT_Type) GetCH1STATUS_MEM_OWNER_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH1STATUS.Reg) & 0x8000000) >> 27
-}
-func (o *RMT_Type) SetCH1STATUS_MEM_FULL(value uint32) {
-	volatile.StoreUint32(&o.CH1STATUS.Reg, volatile.LoadUint32(&o.CH1STATUS.Reg)&^(0x10000000)|value<<28)
-}
-func (o *RMT_Type) GetCH1STATUS_MEM_FULL() uint32 {
-	return (volatile.LoadUint32(&o.CH1STATUS.Reg) & 0x10000000) >> 28
-}
-func (o *RMT_Type) SetCH1STATUS_MEM_EMPTY(value uint32) {
-	volatile.StoreUint32(&o.CH1STATUS.Reg, volatile.LoadUint32(&o.CH1STATUS.Reg)&^(0x20000000)|value<<29)
-}
-func (o *RMT_Type) GetCH1STATUS_MEM_EMPTY() uint32 {
-	return (volatile.LoadUint32(&o.CH1STATUS.Reg) & 0x20000000) >> 29
-}
-func (o *RMT_Type) SetCH1STATUS_APB_MEM_WR_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH1STATUS.Reg, volatile.LoadUint32(&o.CH1STATUS.Reg)&^(0x40000000)|value<<30)
-}
-func (o *RMT_Type) GetCH1STATUS_APB_MEM_WR_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH1STATUS.Reg) & 0x40000000) >> 30
-}
-func (o *RMT_Type) SetCH1STATUS_APB_MEM_RD_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH1STATUS.Reg, volatile.LoadUint32(&o.CH1STATUS.Reg)&^(0x80000000)|value<<31)
-}
-func (o *RMT_Type) GetCH1STATUS_APB_MEM_RD_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH1STATUS.Reg) & 0x80000000) >> 31
-}
-
-// RMT.CH2STATUS
-func (o *RMT_Type) SetCH2STATUS(value uint32) {
-	volatile.StoreUint32(&o.CH2STATUS.Reg, value)
-}
-func (o *RMT_Type) GetCH2STATUS() uint32 {
-	return volatile.LoadUint32(&o.CH2STATUS.Reg)
-}
-func (o *RMT_Type) SetCH2STATUS_MEM_WADDR_EX(value uint32) {
-	volatile.StoreUint32(&o.CH2STATUS.Reg, volatile.LoadUint32(&o.CH2STATUS.Reg)&^(0x3ff)|value)
-}
-func (o *RMT_Type) GetCH2STATUS_MEM_WADDR_EX() uint32 {
-	return volatile.LoadUint32(&o.CH2STATUS.Reg) & 0x3ff
-}
-func (o *RMT_Type) SetCH2STATUS_MEM_RADDR_EX(value uint32) {
-	volatile.StoreUint32(&o.CH2STATUS.Reg, volatile.LoadUint32(&o.CH2STATUS.Reg)&^(0x3ff000)|value<<12)
-}
-func (o *RMT_Type) GetCH2STATUS_MEM_RADDR_EX() uint32 {
-	return (volatile.LoadUint32(&o.CH2STATUS.Reg) & 0x3ff000) >> 12
-}
-func (o *RMT_Type) SetCH2STATUS_STATE(value uint32) {
-	volatile.StoreUint32(&o.CH2STATUS.Reg, volatile.LoadUint32(&o.CH2STATUS.Reg)&^(0x7000000)|value<<24)
-}
-func (o *RMT_Type) GetCH2STATUS_STATE() uint32 {
-	return (volatile.LoadUint32(&o.CH2STATUS.Reg) & 0x7000000) >> 24
-}
-func (o *RMT_Type) SetCH2STATUS_MEM_OWNER_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH2STATUS.Reg, volatile.LoadUint32(&o.CH2STATUS.Reg)&^(0x8000000)|value<<27)
-}
-func (o *RMT_Type) GetCH2STATUS_MEM_OWNER_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH2STATUS.Reg) & 0x8000000) >> 27
-}
-func (o *RMT_Type) SetCH2STATUS_MEM_FULL(value uint32) {
-	volatile.StoreUint32(&o.CH2STATUS.Reg, volatile.LoadUint32(&o.CH2STATUS.Reg)&^(0x10000000)|value<<28)
-}
-func (o *RMT_Type) GetCH2STATUS_MEM_FULL() uint32 {
-	return (volatile.LoadUint32(&o.CH2STATUS.Reg) & 0x10000000) >> 28
-}
-func (o *RMT_Type) SetCH2STATUS_MEM_EMPTY(value uint32) {
-	volatile.StoreUint32(&o.CH2STATUS.Reg, volatile.LoadUint32(&o.CH2STATUS.Reg)&^(0x20000000)|value<<29)
-}
-func (o *RMT_Type) GetCH2STATUS_MEM_EMPTY() uint32 {
-	return (volatile.LoadUint32(&o.CH2STATUS.Reg) & 0x20000000) >> 29
-}
-func (o *RMT_Type) SetCH2STATUS_APB_MEM_WR_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH2STATUS.Reg, volatile.LoadUint32(&o.CH2STATUS.Reg)&^(0x40000000)|value<<30)
-}
-func (o *RMT_Type) GetCH2STATUS_APB_MEM_WR_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH2STATUS.Reg) & 0x40000000) >> 30
-}
-func (o *RMT_Type) SetCH2STATUS_APB_MEM_RD_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH2STATUS.Reg, volatile.LoadUint32(&o.CH2STATUS.Reg)&^(0x80000000)|value<<31)
-}
-func (o *RMT_Type) GetCH2STATUS_APB_MEM_RD_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH2STATUS.Reg) & 0x80000000) >> 31
-}
-
-// RMT.CH3STATUS
-func (o *RMT_Type) SetCH3STATUS(value uint32) {
-	volatile.StoreUint32(&o.CH3STATUS.Reg, value)
-}
-func (o *RMT_Type) GetCH3STATUS() uint32 {
-	return volatile.LoadUint32(&o.CH3STATUS.Reg)
-}
-func (o *RMT_Type) SetCH3STATUS_MEM_WADDR_EX(value uint32) {
-	volatile.StoreUint32(&o.CH3STATUS.Reg, volatile.LoadUint32(&o.CH3STATUS.Reg)&^(0x3ff)|value)
-}
-func (o *RMT_Type) GetCH3STATUS_MEM_WADDR_EX() uint32 {
-	return volatile.LoadUint32(&o.CH3STATUS.Reg) & 0x3ff
-}
-func (o *RMT_Type) SetCH3STATUS_MEM_RADDR_EX(value uint32) {
-	volatile.StoreUint32(&o.CH3STATUS.Reg, volatile.LoadUint32(&o.CH3STATUS.Reg)&^(0x3ff000)|value<<12)
-}
-func (o *RMT_Type) GetCH3STATUS_MEM_RADDR_EX() uint32 {
-	return (volatile.LoadUint32(&o.CH3STATUS.Reg) & 0x3ff000) >> 12
-}
-func (o *RMT_Type) SetCH3STATUS_STATE(value uint32) {
-	volatile.StoreUint32(&o.CH3STATUS.Reg, volatile.LoadUint32(&o.CH3STATUS.Reg)&^(0x7000000)|value<<24)
-}
-func (o *RMT_Type) GetCH3STATUS_STATE() uint32 {
-	return (volatile.LoadUint32(&o.CH3STATUS.Reg) & 0x7000000) >> 24
-}
-func (o *RMT_Type) SetCH3STATUS_MEM_OWNER_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH3STATUS.Reg, volatile.LoadUint32(&o.CH3STATUS.Reg)&^(0x8000000)|value<<27)
-}
-func (o *RMT_Type) GetCH3STATUS_MEM_OWNER_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH3STATUS.Reg) & 0x8000000) >> 27
-}
-func (o *RMT_Type) SetCH3STATUS_MEM_FULL(value uint32) {
-	volatile.StoreUint32(&o.CH3STATUS.Reg, volatile.LoadUint32(&o.CH3STATUS.Reg)&^(0x10000000)|value<<28)
-}
-func (o *RMT_Type) GetCH3STATUS_MEM_FULL() uint32 {
-	return (volatile.LoadUint32(&o.CH3STATUS.Reg) & 0x10000000) >> 28
-}
-func (o *RMT_Type) SetCH3STATUS_MEM_EMPTY(value uint32) {
-	volatile.StoreUint32(&o.CH3STATUS.Reg, volatile.LoadUint32(&o.CH3STATUS.Reg)&^(0x20000000)|value<<29)
-}
-func (o *RMT_Type) GetCH3STATUS_MEM_EMPTY() uint32 {
-	return (volatile.LoadUint32(&o.CH3STATUS.Reg) & 0x20000000) >> 29
-}
-func (o *RMT_Type) SetCH3STATUS_APB_MEM_WR_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH3STATUS.Reg, volatile.LoadUint32(&o.CH3STATUS.Reg)&^(0x40000000)|value<<30)
-}
-func (o *RMT_Type) GetCH3STATUS_APB_MEM_WR_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH3STATUS.Reg) & 0x40000000) >> 30
-}
-func (o *RMT_Type) SetCH3STATUS_APB_MEM_RD_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH3STATUS.Reg, volatile.LoadUint32(&o.CH3STATUS.Reg)&^(0x80000000)|value<<31)
-}
-func (o *RMT_Type) GetCH3STATUS_APB_MEM_RD_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH3STATUS.Reg) & 0x80000000) >> 31
-}
-
-// RMT.CH4STATUS
-func (o *RMT_Type) SetCH4STATUS(value uint32) {
-	volatile.StoreUint32(&o.CH4STATUS.Reg, value)
-}
-func (o *RMT_Type) GetCH4STATUS() uint32 {
-	return volatile.LoadUint32(&o.CH4STATUS.Reg)
-}
-func (o *RMT_Type) SetCH4STATUS_MEM_WADDR_EX(value uint32) {
-	volatile.StoreUint32(&o.CH4STATUS.Reg, volatile.LoadUint32(&o.CH4STATUS.Reg)&^(0x3ff)|value)
-}
-func (o *RMT_Type) GetCH4STATUS_MEM_WADDR_EX() uint32 {
-	return volatile.LoadUint32(&o.CH4STATUS.Reg) & 0x3ff
-}
-func (o *RMT_Type) SetCH4STATUS_MEM_RADDR_EX(value uint32) {
-	volatile.StoreUint32(&o.CH4STATUS.Reg, volatile.LoadUint32(&o.CH4STATUS.Reg)&^(0x3ff000)|value<<12)
-}
-func (o *RMT_Type) GetCH4STATUS_MEM_RADDR_EX() uint32 {
-	return (volatile.LoadUint32(&o.CH4STATUS.Reg) & 0x3ff000) >> 12
-}
-func (o *RMT_Type) SetCH4STATUS_STATE(value uint32) {
-	volatile.StoreUint32(&o.CH4STATUS.Reg, volatile.LoadUint32(&o.CH4STATUS.Reg)&^(0x7000000)|value<<24)
-}
-func (o *RMT_Type) GetCH4STATUS_STATE() uint32 {
-	return (volatile.LoadUint32(&o.CH4STATUS.Reg) & 0x7000000) >> 24
-}
-func (o *RMT_Type) SetCH4STATUS_MEM_OWNER_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH4STATUS.Reg, volatile.LoadUint32(&o.CH4STATUS.Reg)&^(0x8000000)|value<<27)
-}
-func (o *RMT_Type) GetCH4STATUS_MEM_OWNER_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH4STATUS.Reg) & 0x8000000) >> 27
-}
-func (o *RMT_Type) SetCH4STATUS_MEM_FULL(value uint32) {
-	volatile.StoreUint32(&o.CH4STATUS.Reg, volatile.LoadUint32(&o.CH4STATUS.Reg)&^(0x10000000)|value<<28)
-}
-func (o *RMT_Type) GetCH4STATUS_MEM_FULL() uint32 {
-	return (volatile.LoadUint32(&o.CH4STATUS.Reg) & 0x10000000) >> 28
-}
-func (o *RMT_Type) SetCH4STATUS_MEM_EMPTY(value uint32) {
-	volatile.StoreUint32(&o.CH4STATUS.Reg, volatile.LoadUint32(&o.CH4STATUS.Reg)&^(0x20000000)|value<<29)
-}
-func (o *RMT_Type) GetCH4STATUS_MEM_EMPTY() uint32 {
-	return (volatile.LoadUint32(&o.CH4STATUS.Reg) & 0x20000000) >> 29
-}
-func (o *RMT_Type) SetCH4STATUS_APB_MEM_WR_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH4STATUS.Reg, volatile.LoadUint32(&o.CH4STATUS.Reg)&^(0x40000000)|value<<30)
-}
-func (o *RMT_Type) GetCH4STATUS_APB_MEM_WR_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH4STATUS.Reg) & 0x40000000) >> 30
-}
-func (o *RMT_Type) SetCH4STATUS_APB_MEM_RD_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH4STATUS.Reg, volatile.LoadUint32(&o.CH4STATUS.Reg)&^(0x80000000)|value<<31)
-}
-func (o *RMT_Type) GetCH4STATUS_APB_MEM_RD_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH4STATUS.Reg) & 0x80000000) >> 31
-}
-
-// RMT.CH5STATUS
-func (o *RMT_Type) SetCH5STATUS(value uint32) {
-	volatile.StoreUint32(&o.CH5STATUS.Reg, value)
-}
-func (o *RMT_Type) GetCH5STATUS() uint32 {
-	return volatile.LoadUint32(&o.CH5STATUS.Reg)
-}
-func (o *RMT_Type) SetCH5STATUS_MEM_WADDR_EX(value uint32) {
-	volatile.StoreUint32(&o.CH5STATUS.Reg, volatile.LoadUint32(&o.CH5STATUS.Reg)&^(0x3ff)|value)
-}
-func (o *RMT_Type) GetCH5STATUS_MEM_WADDR_EX() uint32 {
-	return volatile.LoadUint32(&o.CH5STATUS.Reg) & 0x3ff
-}
-func (o *RMT_Type) SetCH5STATUS_MEM_RADDR_EX(value uint32) {
-	volatile.StoreUint32(&o.CH5STATUS.Reg, volatile.LoadUint32(&o.CH5STATUS.Reg)&^(0x3ff000)|value<<12)
-}
-func (o *RMT_Type) GetCH5STATUS_MEM_RADDR_EX() uint32 {
-	return (volatile.LoadUint32(&o.CH5STATUS.Reg) & 0x3ff000) >> 12
-}
-func (o *RMT_Type) SetCH5STATUS_STATE(value uint32) {
-	volatile.StoreUint32(&o.CH5STATUS.Reg, volatile.LoadUint32(&o.CH5STATUS.Reg)&^(0x7000000)|value<<24)
-}
-func (o *RMT_Type) GetCH5STATUS_STATE() uint32 {
-	return (volatile.LoadUint32(&o.CH5STATUS.Reg) & 0x7000000) >> 24
-}
-func (o *RMT_Type) SetCH5STATUS_MEM_OWNER_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH5STATUS.Reg, volatile.LoadUint32(&o.CH5STATUS.Reg)&^(0x8000000)|value<<27)
-}
-func (o *RMT_Type) GetCH5STATUS_MEM_OWNER_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH5STATUS.Reg) & 0x8000000) >> 27
-}
-func (o *RMT_Type) SetCH5STATUS_MEM_FULL(value uint32) {
-	volatile.StoreUint32(&o.CH5STATUS.Reg, volatile.LoadUint32(&o.CH5STATUS.Reg)&^(0x10000000)|value<<28)
-}
-func (o *RMT_Type) GetCH5STATUS_MEM_FULL() uint32 {
-	return (volatile.LoadUint32(&o.CH5STATUS.Reg) & 0x10000000) >> 28
-}
-func (o *RMT_Type) SetCH5STATUS_MEM_EMPTY(value uint32) {
-	volatile.StoreUint32(&o.CH5STATUS.Reg, volatile.LoadUint32(&o.CH5STATUS.Reg)&^(0x20000000)|value<<29)
-}
-func (o *RMT_Type) GetCH5STATUS_MEM_EMPTY() uint32 {
-	return (volatile.LoadUint32(&o.CH5STATUS.Reg) & 0x20000000) >> 29
-}
-func (o *RMT_Type) SetCH5STATUS_APB_MEM_WR_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH5STATUS.Reg, volatile.LoadUint32(&o.CH5STATUS.Reg)&^(0x40000000)|value<<30)
-}
-func (o *RMT_Type) GetCH5STATUS_APB_MEM_WR_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH5STATUS.Reg) & 0x40000000) >> 30
-}
-func (o *RMT_Type) SetCH5STATUS_APB_MEM_RD_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH5STATUS.Reg, volatile.LoadUint32(&o.CH5STATUS.Reg)&^(0x80000000)|value<<31)
-}
-func (o *RMT_Type) GetCH5STATUS_APB_MEM_RD_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH5STATUS.Reg) & 0x80000000) >> 31
-}
-
-// RMT.CH6STATUS
-func (o *RMT_Type) SetCH6STATUS(value uint32) {
-	volatile.StoreUint32(&o.CH6STATUS.Reg, value)
-}
-func (o *RMT_Type) GetCH6STATUS() uint32 {
-	return volatile.LoadUint32(&o.CH6STATUS.Reg)
-}
-func (o *RMT_Type) SetCH6STATUS_MEM_WADDR_EX(value uint32) {
-	volatile.StoreUint32(&o.CH6STATUS.Reg, volatile.LoadUint32(&o.CH6STATUS.Reg)&^(0x3ff)|value)
-}
-func (o *RMT_Type) GetCH6STATUS_MEM_WADDR_EX() uint32 {
-	return volatile.LoadUint32(&o.CH6STATUS.Reg) & 0x3ff
-}
-func (o *RMT_Type) SetCH6STATUS_MEM_RADDR_EX(value uint32) {
-	volatile.StoreUint32(&o.CH6STATUS.Reg, volatile.LoadUint32(&o.CH6STATUS.Reg)&^(0x3ff000)|value<<12)
-}
-func (o *RMT_Type) GetCH6STATUS_MEM_RADDR_EX() uint32 {
-	return (volatile.LoadUint32(&o.CH6STATUS.Reg) & 0x3ff000) >> 12
-}
-func (o *RMT_Type) SetCH6STATUS_STATE(value uint32) {
-	volatile.StoreUint32(&o.CH6STATUS.Reg, volatile.LoadUint32(&o.CH6STATUS.Reg)&^(0x7000000)|value<<24)
-}
-func (o *RMT_Type) GetCH6STATUS_STATE() uint32 {
-	return (volatile.LoadUint32(&o.CH6STATUS.Reg) & 0x7000000) >> 24
-}
-func (o *RMT_Type) SetCH6STATUS_MEM_OWNER_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH6STATUS.Reg, volatile.LoadUint32(&o.CH6STATUS.Reg)&^(0x8000000)|value<<27)
-}
-func (o *RMT_Type) GetCH6STATUS_MEM_OWNER_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH6STATUS.Reg) & 0x8000000) >> 27
-}
-func (o *RMT_Type) SetCH6STATUS_MEM_FULL(value uint32) {
-	volatile.StoreUint32(&o.CH6STATUS.Reg, volatile.LoadUint32(&o.CH6STATUS.Reg)&^(0x10000000)|value<<28)
-}
-func (o *RMT_Type) GetCH6STATUS_MEM_FULL() uint32 {
-	return (volatile.LoadUint32(&o.CH6STATUS.Reg) & 0x10000000) >> 28
-}
-func (o *RMT_Type) SetCH6STATUS_MEM_EMPTY(value uint32) {
-	volatile.StoreUint32(&o.CH6STATUS.Reg, volatile.LoadUint32(&o.CH6STATUS.Reg)&^(0x20000000)|value<<29)
-}
-func (o *RMT_Type) GetCH6STATUS_MEM_EMPTY() uint32 {
-	return (volatile.LoadUint32(&o.CH6STATUS.Reg) & 0x20000000) >> 29
-}
-func (o *RMT_Type) SetCH6STATUS_APB_MEM_WR_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH6STATUS.Reg, volatile.LoadUint32(&o.CH6STATUS.Reg)&^(0x40000000)|value<<30)
-}
-func (o *RMT_Type) GetCH6STATUS_APB_MEM_WR_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH6STATUS.Reg) & 0x40000000) >> 30
-}
-func (o *RMT_Type) SetCH6STATUS_APB_MEM_RD_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH6STATUS.Reg, volatile.LoadUint32(&o.CH6STATUS.Reg)&^(0x80000000)|value<<31)
-}
-func (o *RMT_Type) GetCH6STATUS_APB_MEM_RD_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH6STATUS.Reg) & 0x80000000) >> 31
-}
-
-// RMT.CH7STATUS
-func (o *RMT_Type) SetCH7STATUS(value uint32) {
-	volatile.StoreUint32(&o.CH7STATUS.Reg, value)
-}
-func (o *RMT_Type) GetCH7STATUS() uint32 {
-	return volatile.LoadUint32(&o.CH7STATUS.Reg)
-}
-func (o *RMT_Type) SetCH7STATUS_MEM_WADDR_EX(value uint32) {
-	volatile.StoreUint32(&o.CH7STATUS.Reg, volatile.LoadUint32(&o.CH7STATUS.Reg)&^(0x3ff)|value)
-}
-func (o *RMT_Type) GetCH7STATUS_MEM_WADDR_EX() uint32 {
-	return volatile.LoadUint32(&o.CH7STATUS.Reg) & 0x3ff
-}
-func (o *RMT_Type) SetCH7STATUS_MEM_RADDR_EX(value uint32) {
-	volatile.StoreUint32(&o.CH7STATUS.Reg, volatile.LoadUint32(&o.CH7STATUS.Reg)&^(0x3ff000)|value<<12)
-}
-func (o *RMT_Type) GetCH7STATUS_MEM_RADDR_EX() uint32 {
-	return (volatile.LoadUint32(&o.CH7STATUS.Reg) & 0x3ff000) >> 12
-}
-func (o *RMT_Type) SetCH7STATUS_STATE(value uint32) {
-	volatile.StoreUint32(&o.CH7STATUS.Reg, volatile.LoadUint32(&o.CH7STATUS.Reg)&^(0x7000000)|value<<24)
-}
-func (o *RMT_Type) GetCH7STATUS_STATE() uint32 {
-	return (volatile.LoadUint32(&o.CH7STATUS.Reg) & 0x7000000) >> 24
-}
-func (o *RMT_Type) SetCH7STATUS_MEM_OWNER_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH7STATUS.Reg, volatile.LoadUint32(&o.CH7STATUS.Reg)&^(0x8000000)|value<<27)
-}
-func (o *RMT_Type) GetCH7STATUS_MEM_OWNER_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH7STATUS.Reg) & 0x8000000) >> 27
-}
-func (o *RMT_Type) SetCH7STATUS_MEM_FULL(value uint32) {
-	volatile.StoreUint32(&o.CH7STATUS.Reg, volatile.LoadUint32(&o.CH7STATUS.Reg)&^(0x10000000)|value<<28)
-}
-func (o *RMT_Type) GetCH7STATUS_MEM_FULL() uint32 {
-	return (volatile.LoadUint32(&o.CH7STATUS.Reg) & 0x10000000) >> 28
-}
-func (o *RMT_Type) SetCH7STATUS_MEM_EMPTY(value uint32) {
-	volatile.StoreUint32(&o.CH7STATUS.Reg, volatile.LoadUint32(&o.CH7STATUS.Reg)&^(0x20000000)|value<<29)
-}
-func (o *RMT_Type) GetCH7STATUS_MEM_EMPTY() uint32 {
-	return (volatile.LoadUint32(&o.CH7STATUS.Reg) & 0x20000000) >> 29
-}
-func (o *RMT_Type) SetCH7STATUS_APB_MEM_WR_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH7STATUS.Reg, volatile.LoadUint32(&o.CH7STATUS.Reg)&^(0x40000000)|value<<30)
-}
-func (o *RMT_Type) GetCH7STATUS_APB_MEM_WR_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH7STATUS.Reg) & 0x40000000) >> 30
-}
-func (o *RMT_Type) SetCH7STATUS_APB_MEM_RD_ERR(value uint32) {
-	volatile.StoreUint32(&o.CH7STATUS.Reg, volatile.LoadUint32(&o.CH7STATUS.Reg)&^(0x80000000)|value<<31)
-}
-func (o *RMT_Type) GetCH7STATUS_APB_MEM_RD_ERR() uint32 {
-	return (volatile.LoadUint32(&o.CH7STATUS.Reg) & 0x80000000) >> 31
-}
-
-// RMT.CH0ADDR
-func (o *RMT_Type) SetCH0ADDR(value uint32) {
-	volatile.StoreUint32(&o.CH0ADDR.Reg, value)
-}
-func (o *RMT_Type) GetCH0ADDR() uint32 {
-	return volatile.LoadUint32(&o.CH0ADDR.Reg)
-}
-
-// RMT.CH1ADDR
-func (o *RMT_Type) SetCH1ADDR(value uint32) {
-	volatile.StoreUint32(&o.CH1ADDR.Reg, value)
-}
-func (o *RMT_Type) GetCH1ADDR() uint32 {
-	return volatile.LoadUint32(&o.CH1ADDR.Reg)
-}
-
-// RMT.CH2ADDR
-func (o *RMT_Type) SetCH2ADDR(value uint32) {
-	volatile.StoreUint32(&o.CH2ADDR.Reg, value)
-}
-func (o *RMT_Type) GetCH2ADDR() uint32 {
-	return volatile.LoadUint32(&o.CH2ADDR.Reg)
-}
-
-// RMT.CH3ADDR
-func (o *RMT_Type) SetCH3ADDR(value uint32) {
-	volatile.StoreUint32(&o.CH3ADDR.Reg, value)
-}
-func (o *RMT_Type) GetCH3ADDR() uint32 {
-	return volatile.LoadUint32(&o.CH3ADDR.Reg)
-}
-
-// RMT.CH4ADDR
-func (o *RMT_Type) SetCH4ADDR(value uint32) {
-	volatile.StoreUint32(&o.CH4ADDR.Reg, value)
-}
-func (o *RMT_Type) GetCH4ADDR() uint32 {
-	return volatile.LoadUint32(&o.CH4ADDR.Reg)
-}
-
-// RMT.CH5ADDR
-func (o *RMT_Type) SetCH5ADDR(value uint32) {
-	volatile.StoreUint32(&o.CH5ADDR.Reg, value)
-}
-func (o *RMT_Type) GetCH5ADDR() uint32 {
-	return volatile.LoadUint32(&o.CH5ADDR.Reg)
-}
-
-// RMT.CH6ADDR
-func (o *RMT_Type) SetCH6ADDR(value uint32) {
-	volatile.StoreUint32(&o.CH6ADDR.Reg, value)
-}
-func (o *RMT_Type) GetCH6ADDR() uint32 {
-	return volatile.LoadUint32(&o.CH6ADDR.Reg)
-}
-
-// RMT.CH7ADDR
-func (o *RMT_Type) SetCH7ADDR(value uint32) {
-	volatile.StoreUint32(&o.CH7ADDR.Reg, value)
-}
-func (o *RMT_Type) GetCH7ADDR() uint32 {
-	return volatile.LoadUint32(&o.CH7ADDR.Reg)
+// RMT.CHADDR
+func (o *RMT_Type) SetCHADDR(idx int, value uint32) {
+	volatile.StoreUint32(&o.CHADDR[idx].Reg, value)
+}
+func (o *RMT_Type) GetCHADDR(idx int) uint32 {
+	return volatile.LoadUint32(&o.CHADDR[idx].Reg)
 }
 
 // RMT.INT_RAW
@@ -19389,180 +17899,26 @@ func (o *RMT_Type) GetINT_CLR_CH7_TX_THR_EVENT() uint32 {
 	return (volatile.LoadUint32(&o.INT_CLR.Reg) & 0x80000000) >> 31
 }
 
-// RMT.CH0CARRIER_DUTY
-func (o *RMT_Type) SetCH0CARRIER_DUTY_CARRIER_LOW(value uint32) {
-	volatile.StoreUint32(&o.CH0CARRIER_DUTY.Reg, volatile.LoadUint32(&o.CH0CARRIER_DUTY.Reg)&^(0xffff)|value)
+// RMT.CHCARRIER_DUTY
+func (o *RMT_Type) SetCHCARRIER_DUTY_CARRIER_LOW(idx int, value uint32) {
+	volatile.StoreUint32(&o.CHCARRIER_DUTY[idx].Reg, volatile.LoadUint32(&o.CHCARRIER_DUTY[idx].Reg)&^(0xffff)|value)
 }
-func (o *RMT_Type) GetCH0CARRIER_DUTY_CARRIER_LOW() uint32 {
-	return volatile.LoadUint32(&o.CH0CARRIER_DUTY.Reg) & 0xffff
+func (o *RMT_Type) GetCHCARRIER_DUTY_CARRIER_LOW(idx int) uint32 {
+	return volatile.LoadUint32(&o.CHCARRIER_DUTY[idx].Reg) & 0xffff
 }
-func (o *RMT_Type) SetCH0CARRIER_DUTY_CARRIER_HIGH(value uint32) {
-	volatile.StoreUint32(&o.CH0CARRIER_DUTY.Reg, volatile.LoadUint32(&o.CH0CARRIER_DUTY.Reg)&^(0xffff0000)|value<<16)
+func (o *RMT_Type) SetCHCARRIER_DUTY_CARRIER_HIGH(idx int, value uint32) {
+	volatile.StoreUint32(&o.CHCARRIER_DUTY[idx].Reg, volatile.LoadUint32(&o.CHCARRIER_DUTY[idx].Reg)&^(0xffff0000)|value<<16)
 }
-func (o *RMT_Type) GetCH0CARRIER_DUTY_CARRIER_HIGH() uint32 {
-	return (volatile.LoadUint32(&o.CH0CARRIER_DUTY.Reg) & 0xffff0000) >> 16
-}
-
-// RMT.CH1CARRIER_DUTY
-func (o *RMT_Type) SetCH1CARRIER_DUTY_CARRIER_LOW(value uint32) {
-	volatile.StoreUint32(&o.CH1CARRIER_DUTY.Reg, volatile.LoadUint32(&o.CH1CARRIER_DUTY.Reg)&^(0xffff)|value)
-}
-func (o *RMT_Type) GetCH1CARRIER_DUTY_CARRIER_LOW() uint32 {
-	return volatile.LoadUint32(&o.CH1CARRIER_DUTY.Reg) & 0xffff
-}
-func (o *RMT_Type) SetCH1CARRIER_DUTY_CARRIER_HIGH(value uint32) {
-	volatile.StoreUint32(&o.CH1CARRIER_DUTY.Reg, volatile.LoadUint32(&o.CH1CARRIER_DUTY.Reg)&^(0xffff0000)|value<<16)
-}
-func (o *RMT_Type) GetCH1CARRIER_DUTY_CARRIER_HIGH() uint32 {
-	return (volatile.LoadUint32(&o.CH1CARRIER_DUTY.Reg) & 0xffff0000) >> 16
+func (o *RMT_Type) GetCHCARRIER_DUTY_CARRIER_HIGH(idx int) uint32 {
+	return (volatile.LoadUint32(&o.CHCARRIER_DUTY[idx].Reg) & 0xffff0000) >> 16
 }
 
-// RMT.CH2CARRIER_DUTY
-func (o *RMT_Type) SetCH2CARRIER_DUTY_CARRIER_LOW(value uint32) {
-	volatile.StoreUint32(&o.CH2CARRIER_DUTY.Reg, volatile.LoadUint32(&o.CH2CARRIER_DUTY.Reg)&^(0xffff)|value)
+// RMT.CH_TX_LIM
+func (o *RMT_Type) SetCH_TX_LIM_TX_LIM(idx int, value uint32) {
+	volatile.StoreUint32(&o.CH_TX_LIM[idx].Reg, volatile.LoadUint32(&o.CH_TX_LIM[idx].Reg)&^(0x1ff)|value)
 }
-func (o *RMT_Type) GetCH2CARRIER_DUTY_CARRIER_LOW() uint32 {
-	return volatile.LoadUint32(&o.CH2CARRIER_DUTY.Reg) & 0xffff
-}
-func (o *RMT_Type) SetCH2CARRIER_DUTY_CARRIER_HIGH(value uint32) {
-	volatile.StoreUint32(&o.CH2CARRIER_DUTY.Reg, volatile.LoadUint32(&o.CH2CARRIER_DUTY.Reg)&^(0xffff0000)|value<<16)
-}
-func (o *RMT_Type) GetCH2CARRIER_DUTY_CARRIER_HIGH() uint32 {
-	return (volatile.LoadUint32(&o.CH2CARRIER_DUTY.Reg) & 0xffff0000) >> 16
-}
-
-// RMT.CH3CARRIER_DUTY
-func (o *RMT_Type) SetCH3CARRIER_DUTY_CARRIER_LOW(value uint32) {
-	volatile.StoreUint32(&o.CH3CARRIER_DUTY.Reg, volatile.LoadUint32(&o.CH3CARRIER_DUTY.Reg)&^(0xffff)|value)
-}
-func (o *RMT_Type) GetCH3CARRIER_DUTY_CARRIER_LOW() uint32 {
-	return volatile.LoadUint32(&o.CH3CARRIER_DUTY.Reg) & 0xffff
-}
-func (o *RMT_Type) SetCH3CARRIER_DUTY_CARRIER_HIGH(value uint32) {
-	volatile.StoreUint32(&o.CH3CARRIER_DUTY.Reg, volatile.LoadUint32(&o.CH3CARRIER_DUTY.Reg)&^(0xffff0000)|value<<16)
-}
-func (o *RMT_Type) GetCH3CARRIER_DUTY_CARRIER_HIGH() uint32 {
-	return (volatile.LoadUint32(&o.CH3CARRIER_DUTY.Reg) & 0xffff0000) >> 16
-}
-
-// RMT.CH4CARRIER_DUTY
-func (o *RMT_Type) SetCH4CARRIER_DUTY_CARRIER_LOW(value uint32) {
-	volatile.StoreUint32(&o.CH4CARRIER_DUTY.Reg, volatile.LoadUint32(&o.CH4CARRIER_DUTY.Reg)&^(0xffff)|value)
-}
-func (o *RMT_Type) GetCH4CARRIER_DUTY_CARRIER_LOW() uint32 {
-	return volatile.LoadUint32(&o.CH4CARRIER_DUTY.Reg) & 0xffff
-}
-func (o *RMT_Type) SetCH4CARRIER_DUTY_CARRIER_HIGH(value uint32) {
-	volatile.StoreUint32(&o.CH4CARRIER_DUTY.Reg, volatile.LoadUint32(&o.CH4CARRIER_DUTY.Reg)&^(0xffff0000)|value<<16)
-}
-func (o *RMT_Type) GetCH4CARRIER_DUTY_CARRIER_HIGH() uint32 {
-	return (volatile.LoadUint32(&o.CH4CARRIER_DUTY.Reg) & 0xffff0000) >> 16
-}
-
-// RMT.CH5CARRIER_DUTY
-func (o *RMT_Type) SetCH5CARRIER_DUTY_CARRIER_LOW(value uint32) {
-	volatile.StoreUint32(&o.CH5CARRIER_DUTY.Reg, volatile.LoadUint32(&o.CH5CARRIER_DUTY.Reg)&^(0xffff)|value)
-}
-func (o *RMT_Type) GetCH5CARRIER_DUTY_CARRIER_LOW() uint32 {
-	return volatile.LoadUint32(&o.CH5CARRIER_DUTY.Reg) & 0xffff
-}
-func (o *RMT_Type) SetCH5CARRIER_DUTY_CARRIER_HIGH(value uint32) {
-	volatile.StoreUint32(&o.CH5CARRIER_DUTY.Reg, volatile.LoadUint32(&o.CH5CARRIER_DUTY.Reg)&^(0xffff0000)|value<<16)
-}
-func (o *RMT_Type) GetCH5CARRIER_DUTY_CARRIER_HIGH() uint32 {
-	return (volatile.LoadUint32(&o.CH5CARRIER_DUTY.Reg) & 0xffff0000) >> 16
-}
-
-// RMT.CH6CARRIER_DUTY
-func (o *RMT_Type) SetCH6CARRIER_DUTY_CARRIER_LOW(value uint32) {
-	volatile.StoreUint32(&o.CH6CARRIER_DUTY.Reg, volatile.LoadUint32(&o.CH6CARRIER_DUTY.Reg)&^(0xffff)|value)
-}
-func (o *RMT_Type) GetCH6CARRIER_DUTY_CARRIER_LOW() uint32 {
-	return volatile.LoadUint32(&o.CH6CARRIER_DUTY.Reg) & 0xffff
-}
-func (o *RMT_Type) SetCH6CARRIER_DUTY_CARRIER_HIGH(value uint32) {
-	volatile.StoreUint32(&o.CH6CARRIER_DUTY.Reg, volatile.LoadUint32(&o.CH6CARRIER_DUTY.Reg)&^(0xffff0000)|value<<16)
-}
-func (o *RMT_Type) GetCH6CARRIER_DUTY_CARRIER_HIGH() uint32 {
-	return (volatile.LoadUint32(&o.CH6CARRIER_DUTY.Reg) & 0xffff0000) >> 16
-}
-
-// RMT.CH7CARRIER_DUTY
-func (o *RMT_Type) SetCH7CARRIER_DUTY_CARRIER_LOW(value uint32) {
-	volatile.StoreUint32(&o.CH7CARRIER_DUTY.Reg, volatile.LoadUint32(&o.CH7CARRIER_DUTY.Reg)&^(0xffff)|value)
-}
-func (o *RMT_Type) GetCH7CARRIER_DUTY_CARRIER_LOW() uint32 {
-	return volatile.LoadUint32(&o.CH7CARRIER_DUTY.Reg) & 0xffff
-}
-func (o *RMT_Type) SetCH7CARRIER_DUTY_CARRIER_HIGH(value uint32) {
-	volatile.StoreUint32(&o.CH7CARRIER_DUTY.Reg, volatile.LoadUint32(&o.CH7CARRIER_DUTY.Reg)&^(0xffff0000)|value<<16)
-}
-func (o *RMT_Type) GetCH7CARRIER_DUTY_CARRIER_HIGH() uint32 {
-	return (volatile.LoadUint32(&o.CH7CARRIER_DUTY.Reg) & 0xffff0000) >> 16
-}
-
-// RMT.CH0_TX_LIM
-func (o *RMT_Type) SetCH0_TX_LIM_TX_LIM(value uint32) {
-	volatile.StoreUint32(&o.CH0_TX_LIM.Reg, volatile.LoadUint32(&o.CH0_TX_LIM.Reg)&^(0x1ff)|value)
-}
-func (o *RMT_Type) GetCH0_TX_LIM_TX_LIM() uint32 {
-	return volatile.LoadUint32(&o.CH0_TX_LIM.Reg) & 0x1ff
-}
-
-// RMT.CH1_TX_LIM
-func (o *RMT_Type) SetCH1_TX_LIM_TX_LIM(value uint32) {
-	volatile.StoreUint32(&o.CH1_TX_LIM.Reg, volatile.LoadUint32(&o.CH1_TX_LIM.Reg)&^(0x1ff)|value)
-}
-func (o *RMT_Type) GetCH1_TX_LIM_TX_LIM() uint32 {
-	return volatile.LoadUint32(&o.CH1_TX_LIM.Reg) & 0x1ff
-}
-
-// RMT.CH2_TX_LIM
-func (o *RMT_Type) SetCH2_TX_LIM_TX_LIM(value uint32) {
-	volatile.StoreUint32(&o.CH2_TX_LIM.Reg, volatile.LoadUint32(&o.CH2_TX_LIM.Reg)&^(0x1ff)|value)
-}
-func (o *RMT_Type) GetCH2_TX_LIM_TX_LIM() uint32 {
-	return volatile.LoadUint32(&o.CH2_TX_LIM.Reg) & 0x1ff
-}
-
-// RMT.CH3_TX_LIM
-func (o *RMT_Type) SetCH3_TX_LIM_TX_LIM(value uint32) {
-	volatile.StoreUint32(&o.CH3_TX_LIM.Reg, volatile.LoadUint32(&o.CH3_TX_LIM.Reg)&^(0x1ff)|value)
-}
-func (o *RMT_Type) GetCH3_TX_LIM_TX_LIM() uint32 {
-	return volatile.LoadUint32(&o.CH3_TX_LIM.Reg) & 0x1ff
-}
-
-// RMT.CH4_TX_LIM
-func (o *RMT_Type) SetCH4_TX_LIM_TX_LIM(value uint32) {
-	volatile.StoreUint32(&o.CH4_TX_LIM.Reg, volatile.LoadUint32(&o.CH4_TX_LIM.Reg)&^(0x1ff)|value)
-}
-func (o *RMT_Type) GetCH4_TX_LIM_TX_LIM() uint32 {
-	return volatile.LoadUint32(&o.CH4_TX_LIM.Reg) & 0x1ff
-}
-
-// RMT.CH5_TX_LIM
-func (o *RMT_Type) SetCH5_TX_LIM_TX_LIM(value uint32) {
-	volatile.StoreUint32(&o.CH5_TX_LIM.Reg, volatile.LoadUint32(&o.CH5_TX_LIM.Reg)&^(0x1ff)|value)
-}
-func (o *RMT_Type) GetCH5_TX_LIM_TX_LIM() uint32 {
-	return volatile.LoadUint32(&o.CH5_TX_LIM.Reg) & 0x1ff
-}
-
-// RMT.CH6_TX_LIM
-func (o *RMT_Type) SetCH6_TX_LIM_TX_LIM(value uint32) {
-	volatile.StoreUint32(&o.CH6_TX_LIM.Reg, volatile.LoadUint32(&o.CH6_TX_LIM.Reg)&^(0x1ff)|value)
-}
-func (o *RMT_Type) GetCH6_TX_LIM_TX_LIM() uint32 {
-	return volatile.LoadUint32(&o.CH6_TX_LIM.Reg) & 0x1ff
-}
-
-// RMT.CH7_TX_LIM
-func (o *RMT_Type) SetCH7_TX_LIM_TX_LIM(value uint32) {
-	volatile.StoreUint32(&o.CH7_TX_LIM.Reg, volatile.LoadUint32(&o.CH7_TX_LIM.Reg)&^(0x1ff)|value)
-}
-func (o *RMT_Type) GetCH7_TX_LIM_TX_LIM() uint32 {
-	return volatile.LoadUint32(&o.CH7_TX_LIM.Reg) & 0x1ff
+func (o *RMT_Type) GetCH_TX_LIM_TX_LIM(idx int) uint32 {
+	return volatile.LoadUint32(&o.CH_TX_LIM[idx].Reg) & 0x1ff
 }
 
 // RMT.APB_CONF
@@ -19577,6 +17933,136 @@ func (o *RMT_Type) SetAPB_CONF_MEM_TX_WRAP_EN(value uint32) {
 }
 func (o *RMT_Type) GetAPB_CONF_MEM_TX_WRAP_EN() uint32 {
 	return (volatile.LoadUint32(&o.APB_CONF.Reg) & 0x2) >> 1
+}
+
+// Cluster CHCONF[%s], containing CH*CONF0, CH*CONF1
+type RMT_CHCONF_Type struct {
+	CONF0 volatile.Register32 // 0x20
+	CONF1 volatile.Register32 // 0x24
+}
+
+// RMT_CHCONF.CONF0
+func (o *RMT_CHCONF_Type) SetCONF0_DIV_CNT(value uint32) {
+	volatile.StoreUint32(&o.CONF0.Reg, volatile.LoadUint32(&o.CONF0.Reg)&^(0xff)|value)
+}
+func (o *RMT_CHCONF_Type) GetCONF0_DIV_CNT() uint32 {
+	return volatile.LoadUint32(&o.CONF0.Reg) & 0xff
+}
+func (o *RMT_CHCONF_Type) SetCONF0_IDLE_THRES(value uint32) {
+	volatile.StoreUint32(&o.CONF0.Reg, volatile.LoadUint32(&o.CONF0.Reg)&^(0xffff00)|value<<8)
+}
+func (o *RMT_CHCONF_Type) GetCONF0_IDLE_THRES() uint32 {
+	return (volatile.LoadUint32(&o.CONF0.Reg) & 0xffff00) >> 8
+}
+func (o *RMT_CHCONF_Type) SetCONF0_MEM_SIZE(value uint32) {
+	volatile.StoreUint32(&o.CONF0.Reg, volatile.LoadUint32(&o.CONF0.Reg)&^(0xf000000)|value<<24)
+}
+func (o *RMT_CHCONF_Type) GetCONF0_MEM_SIZE() uint32 {
+	return (volatile.LoadUint32(&o.CONF0.Reg) & 0xf000000) >> 24
+}
+func (o *RMT_CHCONF_Type) SetCONF0_CARRIER_EN(value uint32) {
+	volatile.StoreUint32(&o.CONF0.Reg, volatile.LoadUint32(&o.CONF0.Reg)&^(0x10000000)|value<<28)
+}
+func (o *RMT_CHCONF_Type) GetCONF0_CARRIER_EN() uint32 {
+	return (volatile.LoadUint32(&o.CONF0.Reg) & 0x10000000) >> 28
+}
+func (o *RMT_CHCONF_Type) SetCONF0_CARRIER_OUT_LV(value uint32) {
+	volatile.StoreUint32(&o.CONF0.Reg, volatile.LoadUint32(&o.CONF0.Reg)&^(0x20000000)|value<<29)
+}
+func (o *RMT_CHCONF_Type) GetCONF0_CARRIER_OUT_LV() uint32 {
+	return (volatile.LoadUint32(&o.CONF0.Reg) & 0x20000000) >> 29
+}
+func (o *RMT_CHCONF_Type) SetCONF0_MEM_PD(value uint32) {
+	volatile.StoreUint32(&o.CONF0.Reg, volatile.LoadUint32(&o.CONF0.Reg)&^(0x40000000)|value<<30)
+}
+func (o *RMT_CHCONF_Type) GetCONF0_MEM_PD() uint32 {
+	return (volatile.LoadUint32(&o.CONF0.Reg) & 0x40000000) >> 30
+}
+func (o *RMT_CHCONF_Type) SetCONF0_CLK_EN(value uint32) {
+	volatile.StoreUint32(&o.CONF0.Reg, volatile.LoadUint32(&o.CONF0.Reg)&^(0x80000000)|value<<31)
+}
+func (o *RMT_CHCONF_Type) GetCONF0_CLK_EN() uint32 {
+	return (volatile.LoadUint32(&o.CONF0.Reg) & 0x80000000) >> 31
+}
+
+// RMT_CHCONF.CONF1
+func (o *RMT_CHCONF_Type) SetCONF1_TX_START(value uint32) {
+	volatile.StoreUint32(&o.CONF1.Reg, volatile.LoadUint32(&o.CONF1.Reg)&^(0x1)|value)
+}
+func (o *RMT_CHCONF_Type) GetCONF1_TX_START() uint32 {
+	return volatile.LoadUint32(&o.CONF1.Reg) & 0x1
+}
+func (o *RMT_CHCONF_Type) SetCONF1_RX_EN(value uint32) {
+	volatile.StoreUint32(&o.CONF1.Reg, volatile.LoadUint32(&o.CONF1.Reg)&^(0x2)|value<<1)
+}
+func (o *RMT_CHCONF_Type) GetCONF1_RX_EN() uint32 {
+	return (volatile.LoadUint32(&o.CONF1.Reg) & 0x2) >> 1
+}
+func (o *RMT_CHCONF_Type) SetCONF1_MEM_WR_RST(value uint32) {
+	volatile.StoreUint32(&o.CONF1.Reg, volatile.LoadUint32(&o.CONF1.Reg)&^(0x4)|value<<2)
+}
+func (o *RMT_CHCONF_Type) GetCONF1_MEM_WR_RST() uint32 {
+	return (volatile.LoadUint32(&o.CONF1.Reg) & 0x4) >> 2
+}
+func (o *RMT_CHCONF_Type) SetCONF1_MEM_RD_RST(value uint32) {
+	volatile.StoreUint32(&o.CONF1.Reg, volatile.LoadUint32(&o.CONF1.Reg)&^(0x8)|value<<3)
+}
+func (o *RMT_CHCONF_Type) GetCONF1_MEM_RD_RST() uint32 {
+	return (volatile.LoadUint32(&o.CONF1.Reg) & 0x8) >> 3
+}
+func (o *RMT_CHCONF_Type) SetCONF1_APB_MEM_RST(value uint32) {
+	volatile.StoreUint32(&o.CONF1.Reg, volatile.LoadUint32(&o.CONF1.Reg)&^(0x10)|value<<4)
+}
+func (o *RMT_CHCONF_Type) GetCONF1_APB_MEM_RST() uint32 {
+	return (volatile.LoadUint32(&o.CONF1.Reg) & 0x10) >> 4
+}
+func (o *RMT_CHCONF_Type) SetCONF1_MEM_OWNER(value uint32) {
+	volatile.StoreUint32(&o.CONF1.Reg, volatile.LoadUint32(&o.CONF1.Reg)&^(0x20)|value<<5)
+}
+func (o *RMT_CHCONF_Type) GetCONF1_MEM_OWNER() uint32 {
+	return (volatile.LoadUint32(&o.CONF1.Reg) & 0x20) >> 5
+}
+func (o *RMT_CHCONF_Type) SetCONF1_TX_CONTI_MODE(value uint32) {
+	volatile.StoreUint32(&o.CONF1.Reg, volatile.LoadUint32(&o.CONF1.Reg)&^(0x40)|value<<6)
+}
+func (o *RMT_CHCONF_Type) GetCONF1_TX_CONTI_MODE() uint32 {
+	return (volatile.LoadUint32(&o.CONF1.Reg) & 0x40) >> 6
+}
+func (o *RMT_CHCONF_Type) SetCONF1_RX_FILTER_EN(value uint32) {
+	volatile.StoreUint32(&o.CONF1.Reg, volatile.LoadUint32(&o.CONF1.Reg)&^(0x80)|value<<7)
+}
+func (o *RMT_CHCONF_Type) GetCONF1_RX_FILTER_EN() uint32 {
+	return (volatile.LoadUint32(&o.CONF1.Reg) & 0x80) >> 7
+}
+func (o *RMT_CHCONF_Type) SetCONF1_RX_FILTER_THRES(value uint32) {
+	volatile.StoreUint32(&o.CONF1.Reg, volatile.LoadUint32(&o.CONF1.Reg)&^(0xff00)|value<<8)
+}
+func (o *RMT_CHCONF_Type) GetCONF1_RX_FILTER_THRES() uint32 {
+	return (volatile.LoadUint32(&o.CONF1.Reg) & 0xff00) >> 8
+}
+func (o *RMT_CHCONF_Type) SetCONF1_REF_CNT_RST(value uint32) {
+	volatile.StoreUint32(&o.CONF1.Reg, volatile.LoadUint32(&o.CONF1.Reg)&^(0x10000)|value<<16)
+}
+func (o *RMT_CHCONF_Type) GetCONF1_REF_CNT_RST() uint32 {
+	return (volatile.LoadUint32(&o.CONF1.Reg) & 0x10000) >> 16
+}
+func (o *RMT_CHCONF_Type) SetCONF1_REF_ALWAYS_ON(value uint32) {
+	volatile.StoreUint32(&o.CONF1.Reg, volatile.LoadUint32(&o.CONF1.Reg)&^(0x20000)|value<<17)
+}
+func (o *RMT_CHCONF_Type) GetCONF1_REF_ALWAYS_ON() uint32 {
+	return (volatile.LoadUint32(&o.CONF1.Reg) & 0x20000) >> 17
+}
+func (o *RMT_CHCONF_Type) SetCONF1_IDLE_OUT_LV(value uint32) {
+	volatile.StoreUint32(&o.CONF1.Reg, volatile.LoadUint32(&o.CONF1.Reg)&^(0x40000)|value<<18)
+}
+func (o *RMT_CHCONF_Type) GetCONF1_IDLE_OUT_LV() uint32 {
+	return (volatile.LoadUint32(&o.CONF1.Reg) & 0x40000) >> 18
+}
+func (o *RMT_CHCONF_Type) SetCONF1_IDLE_OUT_EN(value uint32) {
+	volatile.StoreUint32(&o.CONF1.Reg, volatile.LoadUint32(&o.CONF1.Reg)&^(0x80000)|value<<19)
+}
+func (o *RMT_CHCONF_Type) GetCONF1_IDLE_OUT_EN() uint32 {
+	return (volatile.LoadUint32(&o.CONF1.Reg) & 0x80000) >> 19
 }
 
 // Hardware Random Number Generator
@@ -53160,123 +51646,123 @@ const (
 
 // Constants for RMT: Remote Control
 const (
-	// CH0CONF0
+	// CHCONF.CONF0
 	// Position of DIV_CNT field.
-	RMT_CHCONF0_DIV_CNT_Pos = 0x0
+	RMT_CHCONF_CONF0_DIV_CNT_Pos = 0x0
 	// Bit mask of DIV_CNT field.
-	RMT_CHCONF0_DIV_CNT_Msk = 0xff
+	RMT_CHCONF_CONF0_DIV_CNT_Msk = 0xff
 	// Position of IDLE_THRES field.
-	RMT_CHCONF0_IDLE_THRES_Pos = 0x8
+	RMT_CHCONF_CONF0_IDLE_THRES_Pos = 0x8
 	// Bit mask of IDLE_THRES field.
-	RMT_CHCONF0_IDLE_THRES_Msk = 0xffff00
+	RMT_CHCONF_CONF0_IDLE_THRES_Msk = 0xffff00
 	// Position of MEM_SIZE field.
-	RMT_CHCONF0_MEM_SIZE_Pos = 0x18
+	RMT_CHCONF_CONF0_MEM_SIZE_Pos = 0x18
 	// Bit mask of MEM_SIZE field.
-	RMT_CHCONF0_MEM_SIZE_Msk = 0xf000000
+	RMT_CHCONF_CONF0_MEM_SIZE_Msk = 0xf000000
 	// Position of CARRIER_EN field.
-	RMT_CHCONF0_CARRIER_EN_Pos = 0x1c
+	RMT_CHCONF_CONF0_CARRIER_EN_Pos = 0x1c
 	// Bit mask of CARRIER_EN field.
-	RMT_CHCONF0_CARRIER_EN_Msk = 0x10000000
+	RMT_CHCONF_CONF0_CARRIER_EN_Msk = 0x10000000
 	// Bit CARRIER_EN.
-	RMT_CHCONF0_CARRIER_EN = 0x10000000
+	RMT_CHCONF_CONF0_CARRIER_EN = 0x10000000
 	// Position of CARRIER_OUT_LV field.
-	RMT_CHCONF0_CARRIER_OUT_LV_Pos = 0x1d
+	RMT_CHCONF_CONF0_CARRIER_OUT_LV_Pos = 0x1d
 	// Bit mask of CARRIER_OUT_LV field.
-	RMT_CHCONF0_CARRIER_OUT_LV_Msk = 0x20000000
+	RMT_CHCONF_CONF0_CARRIER_OUT_LV_Msk = 0x20000000
 	// Bit CARRIER_OUT_LV.
-	RMT_CHCONF0_CARRIER_OUT_LV = 0x20000000
+	RMT_CHCONF_CONF0_CARRIER_OUT_LV = 0x20000000
 	// Position of MEM_PD field.
-	RMT_CHCONF0_MEM_PD_Pos = 0x1e
+	RMT_CHCONF_CONF0_MEM_PD_Pos = 0x1e
 	// Bit mask of MEM_PD field.
-	RMT_CHCONF0_MEM_PD_Msk = 0x40000000
+	RMT_CHCONF_CONF0_MEM_PD_Msk = 0x40000000
 	// Bit MEM_PD.
-	RMT_CHCONF0_MEM_PD = 0x40000000
+	RMT_CHCONF_CONF0_MEM_PD = 0x40000000
 	// Position of CLK_EN field.
-	RMT_CHCONF0_CLK_EN_Pos = 0x1f
+	RMT_CHCONF_CONF0_CLK_EN_Pos = 0x1f
 	// Bit mask of CLK_EN field.
-	RMT_CHCONF0_CLK_EN_Msk = 0x80000000
+	RMT_CHCONF_CONF0_CLK_EN_Msk = 0x80000000
 	// Bit CLK_EN.
-	RMT_CHCONF0_CLK_EN = 0x80000000
+	RMT_CHCONF_CONF0_CLK_EN = 0x80000000
 
-	// CH0CONF1
+	// CHCONF.CONF1
 	// Position of TX_START field.
-	RMT_CHCONF1_TX_START_Pos = 0x0
+	RMT_CHCONF_CONF1_TX_START_Pos = 0x0
 	// Bit mask of TX_START field.
-	RMT_CHCONF1_TX_START_Msk = 0x1
+	RMT_CHCONF_CONF1_TX_START_Msk = 0x1
 	// Bit TX_START.
-	RMT_CHCONF1_TX_START = 0x1
+	RMT_CHCONF_CONF1_TX_START = 0x1
 	// Position of RX_EN field.
-	RMT_CHCONF1_RX_EN_Pos = 0x1
+	RMT_CHCONF_CONF1_RX_EN_Pos = 0x1
 	// Bit mask of RX_EN field.
-	RMT_CHCONF1_RX_EN_Msk = 0x2
+	RMT_CHCONF_CONF1_RX_EN_Msk = 0x2
 	// Bit RX_EN.
-	RMT_CHCONF1_RX_EN = 0x2
+	RMT_CHCONF_CONF1_RX_EN = 0x2
 	// Position of MEM_WR_RST field.
-	RMT_CHCONF1_MEM_WR_RST_Pos = 0x2
+	RMT_CHCONF_CONF1_MEM_WR_RST_Pos = 0x2
 	// Bit mask of MEM_WR_RST field.
-	RMT_CHCONF1_MEM_WR_RST_Msk = 0x4
+	RMT_CHCONF_CONF1_MEM_WR_RST_Msk = 0x4
 	// Bit MEM_WR_RST.
-	RMT_CHCONF1_MEM_WR_RST = 0x4
+	RMT_CHCONF_CONF1_MEM_WR_RST = 0x4
 	// Position of MEM_RD_RST field.
-	RMT_CHCONF1_MEM_RD_RST_Pos = 0x3
+	RMT_CHCONF_CONF1_MEM_RD_RST_Pos = 0x3
 	// Bit mask of MEM_RD_RST field.
-	RMT_CHCONF1_MEM_RD_RST_Msk = 0x8
+	RMT_CHCONF_CONF1_MEM_RD_RST_Msk = 0x8
 	// Bit MEM_RD_RST.
-	RMT_CHCONF1_MEM_RD_RST = 0x8
+	RMT_CHCONF_CONF1_MEM_RD_RST = 0x8
 	// Position of APB_MEM_RST field.
-	RMT_CHCONF1_APB_MEM_RST_Pos = 0x4
+	RMT_CHCONF_CONF1_APB_MEM_RST_Pos = 0x4
 	// Bit mask of APB_MEM_RST field.
-	RMT_CHCONF1_APB_MEM_RST_Msk = 0x10
+	RMT_CHCONF_CONF1_APB_MEM_RST_Msk = 0x10
 	// Bit APB_MEM_RST.
-	RMT_CHCONF1_APB_MEM_RST = 0x10
+	RMT_CHCONF_CONF1_APB_MEM_RST = 0x10
 	// Position of MEM_OWNER field.
-	RMT_CHCONF1_MEM_OWNER_Pos = 0x5
+	RMT_CHCONF_CONF1_MEM_OWNER_Pos = 0x5
 	// Bit mask of MEM_OWNER field.
-	RMT_CHCONF1_MEM_OWNER_Msk = 0x20
+	RMT_CHCONF_CONF1_MEM_OWNER_Msk = 0x20
 	// Bit MEM_OWNER.
-	RMT_CHCONF1_MEM_OWNER = 0x20
+	RMT_CHCONF_CONF1_MEM_OWNER = 0x20
 	// Position of TX_CONTI_MODE field.
-	RMT_CHCONF1_TX_CONTI_MODE_Pos = 0x6
+	RMT_CHCONF_CONF1_TX_CONTI_MODE_Pos = 0x6
 	// Bit mask of TX_CONTI_MODE field.
-	RMT_CHCONF1_TX_CONTI_MODE_Msk = 0x40
+	RMT_CHCONF_CONF1_TX_CONTI_MODE_Msk = 0x40
 	// Bit TX_CONTI_MODE.
-	RMT_CHCONF1_TX_CONTI_MODE = 0x40
+	RMT_CHCONF_CONF1_TX_CONTI_MODE = 0x40
 	// Position of RX_FILTER_EN field.
-	RMT_CHCONF1_RX_FILTER_EN_Pos = 0x7
+	RMT_CHCONF_CONF1_RX_FILTER_EN_Pos = 0x7
 	// Bit mask of RX_FILTER_EN field.
-	RMT_CHCONF1_RX_FILTER_EN_Msk = 0x80
+	RMT_CHCONF_CONF1_RX_FILTER_EN_Msk = 0x80
 	// Bit RX_FILTER_EN.
-	RMT_CHCONF1_RX_FILTER_EN = 0x80
+	RMT_CHCONF_CONF1_RX_FILTER_EN = 0x80
 	// Position of RX_FILTER_THRES field.
-	RMT_CHCONF1_RX_FILTER_THRES_Pos = 0x8
+	RMT_CHCONF_CONF1_RX_FILTER_THRES_Pos = 0x8
 	// Bit mask of RX_FILTER_THRES field.
-	RMT_CHCONF1_RX_FILTER_THRES_Msk = 0xff00
+	RMT_CHCONF_CONF1_RX_FILTER_THRES_Msk = 0xff00
 	// Position of REF_CNT_RST field.
-	RMT_CHCONF1_REF_CNT_RST_Pos = 0x10
+	RMT_CHCONF_CONF1_REF_CNT_RST_Pos = 0x10
 	// Bit mask of REF_CNT_RST field.
-	RMT_CHCONF1_REF_CNT_RST_Msk = 0x10000
+	RMT_CHCONF_CONF1_REF_CNT_RST_Msk = 0x10000
 	// Bit REF_CNT_RST.
-	RMT_CHCONF1_REF_CNT_RST = 0x10000
+	RMT_CHCONF_CONF1_REF_CNT_RST = 0x10000
 	// Position of REF_ALWAYS_ON field.
-	RMT_CHCONF1_REF_ALWAYS_ON_Pos = 0x11
+	RMT_CHCONF_CONF1_REF_ALWAYS_ON_Pos = 0x11
 	// Bit mask of REF_ALWAYS_ON field.
-	RMT_CHCONF1_REF_ALWAYS_ON_Msk = 0x20000
+	RMT_CHCONF_CONF1_REF_ALWAYS_ON_Msk = 0x20000
 	// Bit REF_ALWAYS_ON.
-	RMT_CHCONF1_REF_ALWAYS_ON = 0x20000
+	RMT_CHCONF_CONF1_REF_ALWAYS_ON = 0x20000
 	// Position of IDLE_OUT_LV field.
-	RMT_CHCONF1_IDLE_OUT_LV_Pos = 0x12
+	RMT_CHCONF_CONF1_IDLE_OUT_LV_Pos = 0x12
 	// Bit mask of IDLE_OUT_LV field.
-	RMT_CHCONF1_IDLE_OUT_LV_Msk = 0x40000
+	RMT_CHCONF_CONF1_IDLE_OUT_LV_Msk = 0x40000
 	// Bit IDLE_OUT_LV.
-	RMT_CHCONF1_IDLE_OUT_LV = 0x40000
+	RMT_CHCONF_CONF1_IDLE_OUT_LV = 0x40000
 	// Position of IDLE_OUT_EN field.
-	RMT_CHCONF1_IDLE_OUT_EN_Pos = 0x13
+	RMT_CHCONF_CONF1_IDLE_OUT_EN_Pos = 0x13
 	// Bit mask of IDLE_OUT_EN field.
-	RMT_CHCONF1_IDLE_OUT_EN_Msk = 0x80000
+	RMT_CHCONF_CONF1_IDLE_OUT_EN_Msk = 0x80000
 	// Bit IDLE_OUT_EN.
-	RMT_CHCONF1_IDLE_OUT_EN = 0x80000
+	RMT_CHCONF_CONF1_IDLE_OUT_EN = 0x80000
 
-	// CH0STATUS
+	// CHSTATUS
 	// Position of STATUS field.
 	RMT_CHSTATUS_STATUS_Pos = 0x0
 	// Bit mask of STATUS field.
@@ -53324,7 +51810,7 @@ const (
 	// Bit APB_MEM_RD_ERR.
 	RMT_CHSTATUS_APB_MEM_RD_ERR = 0x80000000
 
-	// CH0ADDR
+	// CHADDR
 	// Position of APB_MEM_ADDR field.
 	RMT_CHADDR_APB_MEM_ADDR_Pos = 0x0
 	// Bit mask of APB_MEM_ADDR field.
@@ -54106,7 +52592,7 @@ const (
 	// Bit CH7_TX_THR_EVENT.
 	RMT_INT_CLR_CH7_TX_THR_EVENT = 0x80000000
 
-	// CH0CARRIER_DUTY
+	// CHCARRIER_DUTY
 	// Position of CARRIER_LOW field.
 	RMT_CHCARRIER_DUTY_CARRIER_LOW_Pos = 0x0
 	// Bit mask of CARRIER_LOW field.
@@ -54116,7 +52602,7 @@ const (
 	// Bit mask of CARRIER_HIGH field.
 	RMT_CHCARRIER_DUTY_CARRIER_HIGH_Msk = 0xffff0000
 
-	// CH0_TX_LIM
+	// CH_TX_LIM
 	// Position of TX_LIM field.
 	RMT_CH_TX_LIM_TX_LIM_Pos = 0x0
 	// Bit mask of TX_LIM field.
