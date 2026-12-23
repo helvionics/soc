@@ -97,15 +97,21 @@ func (d *DSI) SetFramebuffer(primary []byte) error {
 
 // SwapFramebuffer queues a new framebuffer address for the DMA engine and
 // waits for the next V-Blanking interval before updating descriptors.
+// If next is the already-active buffer, it flushes DCache and waits for VSYNC.
 func (d *DSI) SwapFramebuffer(next []byte) error {
 	if len(next) == 0 {
 		return ErrDSIFramebufferError
 	}
-	d.framebuf = unsafe.Pointer(&next[0])
-	d.framebufLen = uint32(len(next))
+	nextPtr := unsafe.Pointer(&next[0])
+	nextLen := uint32(len(next))
+	sameBuf := nextPtr == d.framebuf && nextLen == d.framebufLen
+	d.framebuf = nextPtr
+	d.framebufLen = nextLen
 	dcacheWriteBack(uintptr(d.framebuf), uintptr(d.framebufLen))
 	d.waitVSync()
-	d.updateDMABuf(d.framebuf)
+	if !sameBuf {
+		d.updateDMABuf(d.framebuf)
+	}
 	return nil
 }
 

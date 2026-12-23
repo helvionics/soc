@@ -17,6 +17,13 @@ type InputPin interface {
 	Get() bool
 }
 
+// OutputPin is a configured digital output pin.
+type OutputPin interface {
+	Set(value bool)
+	High()
+	Low()
+}
+
 // BlockDevice is a raw storage device, such as on-chip flash or a RAM disk.
 type BlockDevice interface {
 	ReadAt(p []byte, off int64) (n int, err error)
