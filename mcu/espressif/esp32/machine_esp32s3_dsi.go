@@ -182,7 +182,8 @@ func (d *DSI) routePins(cfg LaneConfig) {
 }
 
 func (d *DSI) configureTimings(timings VideoTimings, pixFmt PixelFormat) {
-	// f_LCD_CLK = 160 MHz / (CLKM_DIV_NUM + CLKM_DIV_B/CLKM_DIV_A) = 80 MHz
+	// f_LCD_CLK = 160 MHz / CLKM_DIV_NUM = 80 MHz. DIV_A and DIV_B must be 0 for an
+	// integer divider, see ESP32-S3 TRM v1.8 section 29.3.
 	// f_LCD_PCLK = f_LCD_CLK / (CLKCNT_N + 1)
 	pclk := timings.PCLK
 	if pclk == 0 {
@@ -191,10 +192,10 @@ func (d *DSI) configureTimings(timings VideoTimings, pixFmt PixelFormat) {
 	div := min(max(80_000_000/pclk, 1), 64)
 
 	esp.LCD_CAM.SetLCD_CLOCK_LCD_CLK_EQU_SYSCLK(0)
-	esp.LCD_CAM.SetLCD_CLOCK_LCD_CLK_SEL(2) // PLL_160M
-	esp.LCD_CAM.SetLCD_CLOCK_LCD_CLKM_DIV_NUM(1)
-	esp.LCD_CAM.SetLCD_CLOCK_LCD_CLKM_DIV_B(1)
-	esp.LCD_CAM.SetLCD_CLOCK_LCD_CLKM_DIV_A(1)
+	esp.LCD_CAM.SetLCD_CLOCK_LCD_CLK_SEL(3) // PLL_F160M_CLK, independent of the CPU frequency
+	esp.LCD_CAM.SetLCD_CLOCK_LCD_CLKM_DIV_NUM(2)
+	esp.LCD_CAM.SetLCD_CLOCK_LCD_CLKM_DIV_B(0)
+	esp.LCD_CAM.SetLCD_CLOCK_LCD_CLKM_DIV_A(0)
 	esp.LCD_CAM.SetLCD_CLOCK_LCD_CLKCNT_N(div - 1)
 	esp.LCD_CAM.SetLCD_CLOCK_CLK_EN(1)
 
