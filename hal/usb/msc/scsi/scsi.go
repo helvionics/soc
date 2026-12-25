@@ -2,7 +2,7 @@ package scsi
 
 import (
 	"encoding/binary"
-	"fmt"
+	"strconv"
 )
 
 type Cmd struct {
@@ -23,14 +23,37 @@ func (c *Cmd) LBA() uint32 {
 
 func (c Cmd) String() string {
 	cmdType := c.CmdType()
-	switch cmdType {
-	case CmdRead:
-		return fmt.Sprintf("%-28s LBA: % 3d, Block Count: %d", cmdType, c.LBA(), c.BlockCount())
-	case CmdWrite:
-		return fmt.Sprintf("%-28s LBA: % 3d, Block Count: %d", cmdType, c.LBA(), c.BlockCount())
-	default:
-		return fmt.Sprintf("%-28s % x", cmdType, c.Data)
+	b := []byte(cmdType.String())
+	for len(b) < 28 {
+		b = append(b, ' ')
 	}
+	switch cmdType {
+	case CmdRead, CmdWrite:
+		lba := strconv.FormatUint(uint64(c.LBA()), 10)
+		b = append(b, " LBA:  "...)
+		if len(lba) < 2 {
+			b = append(b, ' ')
+		}
+		b = append(b, lba...)
+		b = append(b, ", Block Count: "...)
+		b = append(b, strconv.FormatUint(uint64(c.BlockCount()), 10)...)
+	default:
+		b = append(b, ' ')
+		b = appendHex(b, c.Data)
+	}
+	return string(b)
+}
+
+// appendHex appends the bytes of data in hexadecimal, separated by spaces.
+func appendHex(b, data []byte) []byte {
+	const digits = "0123456789abcdef"
+	for i, c := range data {
+		if i != 0 {
+			b = append(b, ' ')
+		}
+		b = append(b, digits[c>>4], digits[c&0xf])
+	}
+	return b
 }
 
 type CmdType uint8
@@ -83,7 +106,7 @@ func (c CmdType) String() string {
 	case CmdUnmap:
 		return "UNMAP"
 	default:
-		return fmt.Sprintf("Unknown Command (0x%0x)", byte(c))
+		return "Unknown Command (0x" + strconv.FormatUint(uint64(c), 16) + ")"
 	}
 }
 

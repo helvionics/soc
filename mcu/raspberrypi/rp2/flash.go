@@ -73,14 +73,3 @@ type BlockDevice interface {
 func flashInRange(off, n, size int64) bool {
 	return off >= 0 && n >= 0 && off <= size && n <= size-off
 }
-
-// pad data if needed so it is long enough for correct byte alignment on writes.
-func flashPad(p []byte, writeBlockSize int) []byte {
-	overflow := len(p) % writeBlockSize
-	if overflow != 0 {
-		for i := 0; i < writeBlockSize-overflow; i++ {
-			p = append(p, 0xff)
-		}
-	}
-	return p
-}

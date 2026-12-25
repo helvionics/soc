@@ -2,13 +2,16 @@
 
 package esp32
 
-import "errors"
+import (
+	"errors"
+	"runtime/volatile"
+)
 
 var errPinUsedByPSRAM = errors.New("machine: pin is used by PSRAM")
 
-// psramPin reports whether p is a PSRAM data, clock or select pin of the WROVER
-// while PSRAM is on. See src/runtime/psram_esp32.go.
+// psramPin reports whether p is a PSRAM data, clock or select pin while PSRAM
+// is on. The pins depend on the chip package, see psram_esp32.go.
 func psramPin(p Pin) bool {
-	start, _ := runtimePSRAM() // not PSRAM(), which is also nil when .psram uses all of it
-	return (p == 9 || p == 10 || p == 16 || p == 17) && start != 0
+	// not PSRAM(), which is also nil when .psram uses all of it
+	return volatile.LoadUint8(&psramReady) != 0 && psramPinUsed(uint32(p))
 }
