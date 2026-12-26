@@ -1,13 +1,14 @@
 //go:build soc.bcm
 
 // Package reg gives access to the VideoCore mailbox and peripheral base of the
-// BCM2835, BCM2836 and BCM2837.
+// BCM2711, BCM2835, BCM2836 and BCM2837.
 package reg
 
 import (
 	"device/arm"
 	"errors"
 	"runtime/volatile"
+	"sync"
 	"unsafe"
 )
 
@@ -44,7 +45,7 @@ var (
 )
 
 // Call sends data, a 16-byte aligned bus address, to a channel and returns the
-// data of the reply.
+// data of the reply. Only one core can use it at a time.
 func (m *Mailbox) Call(channel, data uint32) (uint32, error) {
 	for m.Status0.Get()&MailboxEmpty == 0 {
 		m.Read.Get()
@@ -65,6 +66,9 @@ func (m *Mailbox) Call(channel, data uint32) (uint32, error) {
 // maintenance away from other data.
 var propertyBuf [256 + cacheLine/4]uint32
 
+// Protects propertyBuf and the order of the replies between cores.
+var propertyLock sync.Mutex
+
 // Property sends a property message on the property channel. buf holds the
 // whole message, starting with the size word, and gets the response.
 // https://github.com/raspberrypi/firmware/wiki/Mailbox-property-interface
@@ -72,6 +76,13 @@ func (m *Mailbox) Property(buf []uint32) error {
 	if len(buf) > 256 {
 		return errSize
 	}
+	propertyLock.Lock()
+	err := m.property(buf)
+	propertyLock.Unlock()
+	return err
+}
+
+func (m *Mailbox) property(buf []uint32) error {
 	off := (cacheLine - uintptr(unsafe.Pointer(&propertyBuf[0]))%cacheLine) % cacheLine / 4
 	msg := propertyBuf[off : off+256]
 	copy(msg, buf)

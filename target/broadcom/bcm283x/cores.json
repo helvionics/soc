@@ -1,0 +1,11 @@
+{
+	"inheritable-only": true,
+	"build-tags": ["platform.cores.4"],
+	"ldflags": [
+		"--defsym=__num_cores=4"
+	],
+	"extra-files": [
+		"bcm283x_cores.S",
+		"src/internal/task/task_stack_arm.S"
+	]
+}

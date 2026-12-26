@@ -1,5 +1,8 @@
 {
-	"inherits": ["pkg:go.helvionics.tech/soc/target/broadcom/bcm283x"],
+	"inherits": [
+		"pkg:go.helvionics.tech/soc/target/broadcom/bcm283x",
+		"pkg:go.helvionics.tech/soc/target/broadcom/bcm283x/cores.json"
+	],
 	"inheritable-only": true,
 	"llvm-target": "armv7a-unknown-none-eabihf",
 	"cpu": "cortex-a7",

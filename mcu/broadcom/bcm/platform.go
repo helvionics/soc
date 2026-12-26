@@ -34,21 +34,6 @@ func platformTicks() uint64 {
 	}
 }
 
-//go:linkname platformSleep runtime.platformSleep
-func platformSleep(d uint64) {
-	end := platformTicks() + d
-	for platformTicks() < end {
-	}
-}
-
-//export bcm283x_return_to_uboot
-func returnToUBoot(code int)
-
-//go:linkname platformExit runtime.platformExit
-func platformExit(code int) {
-	returnToUBoot(code)
-}
-
 // InitPlatform0 performs pre-heap BCM initialization (no-op; U-Boot initializes clocks).
 //
 //go:noheap
@@ -60,7 +45,7 @@ func FlashDataEnd() uintptr           { return 0 }
 func HALGetRNG() (uint32, error)      { return 0, errNotSupported }
 func ResetReason() hal.ResetCause     { return hal.ResetUnknown }
 func ResetReasonRaw() uint32          { return 0 }
-func CPUReset()                       { returnToUBoot(0) }
+func CPUReset()                       { platformExit(0) }
 func HALWatchdog() hal.Watchdog       { return nil }
 func HALDeepSleep() hal.DeepSleep     { return nil }
 func PSRAM() []byte                   { return nil }
