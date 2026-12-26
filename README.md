@@ -50,11 +50,10 @@ Requires a TinyGo compiler with `platformhooks` support ([github.com/helvionics/
 
 ## Regenerating Register Definitions from SVDs
 
-Upstream SVD repositories are pinned as git submodules under `svd/` (`cmsis-svd`, `esp32-svd`, `nrfx`, `stm32-svd`). To regenerate all `*/reg/*.go` register definitions and vector tables:
+SVD and ATDF device descriptions are read directly from the sibling `tinygo/lib/` tree (`SVD_DIR ?= ../tinygo/lib`, no git submodules in this repository). See `svd/README.md` for upstream sources and regeneration instructions. To regenerate all `*/reg/*.go` register definitions and vector tables:
 
 ```bash
-git submodule update --init
 make gen-reg
 ```
 
-Individual families can be regenerated with `make gen-reg-rp2`, `make gen-reg-esp32`, `make gen-reg-nrf52`, or `make gen-reg-stm32`. Override the generator path with `GEN_DEVICE_SVD=/path/to/gen-device-svd` (defaults to `../tinygo/build/gen-device-svd`).
+Individual families can be regenerated with `make gen-reg-rp2`, `make gen-reg-esp32`, `make gen-reg-nrf52`, or `make gen-reg-stm32`. Override paths with `SVD_DIR=/path/to/svds` and `GEN_DEVICE_SVD=/path/to/gen-device-svd` (defaults to `../tinygo/lib` and `../tinygo/build/gen-device-svd`).
