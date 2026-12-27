@@ -2,7 +2,12 @@
 
 package esp32
 
-import esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
+import (
+	"sync"
+
+	"go.helvionics.tech/soc/hal"
+	esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
+)
 
 const spiClockFreq = 40_000_000 // XTAL_CLK, GPSPI2_CLK_SRC_SEL 0. See ESP-IDF hal/esp32p4/include/hal/spi_ll.h spi_ll_set_clk_source.
 
@@ -17,7 +22,104 @@ const (
 
 // SPI is a general purpose SPI controller on the ESP32-P4.
 type SPI struct {
-	Bus *esp.SPI2_Type
+	Bus          *esp.SPI2_Type
+	mu           sync.Mutex
+	freq         uint32
+	mode         uint8
+	lsbFirst     bool
+	dmaThreshold int
+}
+
+var _ hal.SPI = (*SPI)(nil)
+
+// SPIDevice implements hal.SPIDevice (and hal.SPI) for one peripheral sharing
+// an *SPI bus.
+type SPIDevice struct {
+	bus      *SPI
+	cs       Pin
+	freq     uint32
+	mode     uint8
+	lsbFirst bool
+}
+
+var _ hal.SPIDevice = (*SPIDevice)(nil)
+
+// NewDevice creates a serialized device handle sharing this SPI bus. If cfg.CS
+// is not NoPin, it is configured as an output and initialized high (deasserted).
+func (spi *SPI) NewDevice(cfg SPIDeviceConfig) *SPIDevice {
+	if cfg.CS != NoPin {
+		cfg.CS.Configure(PinConfig{Mode: PinOutput})
+		cfg.CS.High()
+	}
+	return &SPIDevice{
+		bus:      spi,
+		cs:       cfg.CS,
+		freq:     cfg.Frequency,
+		mode:     cfg.Mode & 3,
+		lsbFirst: cfg.LSBFirst,
+	}
+}
+
+// Begin acquires the bus mutex, applies this device's mode/frequency/bit-order
+// if different from the current bus state, asserts CS (if GPIO-driven), and
+// returns the raw hal.SPI bus for one or more Tx calls.
+func (d *SPIDevice) Begin() hal.SPI {
+	d.bus.mu.Lock()
+	d.bus.applyDevice(d)
+	if d.cs != NoPin {
+		d.cs.Low()
+	}
+	return d.bus
+}
+
+// End deasserts CS (if GPIO-driven) and releases the bus mutex acquired by Begin.
+func (d *SPIDevice) End() {
+	if d.cs != NoPin {
+		d.cs.High()
+	}
+	d.bus.mu.Unlock()
+}
+
+// Tx performs one CS-framed SPI transaction implementing hal.SPI.
+func (d *SPIDevice) Tx(w, r []byte) error {
+	bus := d.Begin()
+	err := bus.Tx(w, r)
+	d.End()
+	return err
+}
+
+func (spi *SPI) applyDevice(d *SPIDevice) {
+	changed := false
+	if d.mode != spi.mode {
+		m := spiModeFor(d.mode)
+		if m&spiModeValid != 0 {
+			spi.Bus.SetMISC_CK_IDLE_EDGE(m.idleEdge())
+			spi.Bus.SetUSER_CK_OUT_EDGE(m.outEdge())
+			spi.Bus.SetUSER_CS_SETUP(m.csSetup())
+			spi.mode = d.mode
+			changed = true
+		}
+	}
+	if d.freq != 0 && d.freq != spi.freq {
+		spi.Bus.CLOCK.Set(freqToClockDiv(d.freq))
+		spi.freq = d.freq
+		changed = true
+	}
+	if d.lsbFirst != spi.lsbFirst {
+		bit := uint32(0)
+		if d.lsbFirst {
+			bit = 1
+		}
+		spi.Bus.SetCTRL_WR_BIT_ORDER(bit)
+		spi.Bus.SetCTRL_RD_BIT_ORDER(bit)
+		spi.lsbFirst = d.lsbFirst
+		changed = true
+	}
+	if changed {
+		spi.Bus.SetCMD_UPDATE(1)
+		for spi.Bus.GetCMD_UPDATE() != 0 {
+		}
+	}
 }
 
 func spiBusFor(bus *esp.SPI2_Type) (spiBus, bool) {
@@ -88,6 +190,14 @@ func (spi *SPI) configure(config SPIConfig, bus spiBus, mode spiMode) error {
 	}
 
 	spi.Bus.CLOCK.Set(freqToClockDiv(config.Frequency))
+	spi.freq = config.Frequency
+	spi.mode = config.Mode & 3
+	spi.lsbFirst = config.LSBFirst
+	if config.DMAThreshold == 0 {
+		spi.dmaThreshold = spi2DefaultDMAThreshold
+	} else {
+		spi.dmaThreshold = config.DMAThreshold
+	}
 
 	// Sync config registers so CK_IDLE_EDGE takes effect before CS asserts (ESP32-P4 TRM section 33.4).
 	spi.Bus.SetCMD_UPDATE(1)

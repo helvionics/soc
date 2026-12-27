@@ -30,7 +30,9 @@ package esp32
 
 import (
 	esp "go.helvionics.tech/soc/mcu/espressif/esp32/reg"
+	"runtime/interrupt"
 	"runtime/volatile"
+	"sync/atomic"
 	"unsafe"
 )
 
@@ -209,6 +211,22 @@ func cacheSyncSize() *volatile.Register32 {
 	return (*volatile.Register32)(unsafe.Pointer(uintptr(cacheBase + cacheSyncSizeOff)))
 }
 
+var cacheSyncSpin atomic.Uint32
+
+// cacheSyncLock disables local interrupts and acquires the cross-core spinlock
+// guarding the shared CACHE_SYNC_* MMIO registers (safe for ISRs and SMP).
+func cacheSyncLock() interrupt.State {
+	state := interrupt.Disable()
+	for !cacheSyncSpin.CompareAndSwap(0, 1) {
+	}
+	return state
+}
+
+func cacheSyncUnlock(state interrupt.State) {
+	cacheSyncSpin.Store(0)
+	interrupt.Restore(state)
+}
+
 // cacheSyncOp performs a cache sync operation (invalidate, writeback, etc.)
 // matching ESP-IDF's Cache_WriteBack_Addr / Cache_Invalidate_Addr pattern:
 //   - Aligns addr DOWN and size UP to cache-line boundaries
@@ -222,6 +240,7 @@ func cacheSyncOp(addr uintptr, size uintptr, ena uint32) {
 	size += plus
 	size = (size + cacheLineSize - 1) &^ (cacheLineSize - 1)
 
+	state := cacheSyncLock()
 	cacheSyncMap().Set(cacheSyncMapL1DCache | cacheSyncMapL2Cache)
 	cacheSyncAddr().Set(uint32(addr))
 	cacheSyncSize().Set(uint32(size))
@@ -232,6 +251,7 @@ func cacheSyncOp(addr uintptr, size uintptr, ena uint32) {
 	cacheSyncCtrl().Set(ena)
 	for cacheSyncCtrl().Get()&cacheSyncDone == 0 {
 	}
+	cacheSyncUnlock(state)
 }
 
 // CacheInvalidate discards L1-DCACHE and L2-CACHE lines covering the virtual
@@ -255,6 +275,7 @@ func CacheInvalidateL1(addr uintptr, size uintptr) {
 	size += plus
 	size = (size + cacheLineSize - 1) &^ (cacheLineSize - 1)
 
+	state := cacheSyncLock()
 	cacheSyncMap().Set(cacheSyncMapL1DCache) // L1 only, not L2
 	cacheSyncAddr().Set(uint32(addr))
 	cacheSyncSize().Set(uint32(size))
@@ -264,6 +285,7 @@ func CacheInvalidateL1(addr uintptr, size uintptr) {
 	cacheSyncCtrl().Set(cacheSyncInvalidateEna)
 	for cacheSyncCtrl().Get()&cacheSyncDone == 0 {
 	}
+	cacheSyncUnlock(state)
 }
 
 // CacheWriteBack flushes the dirty L1-DCACHE and L2-CACHE lines covering the
@@ -281,6 +303,7 @@ func CacheWriteBack(addr uintptr, size uintptr) {
 // This is the simplest way to ensure DMA coherency when the exact range is
 // uncertain or when multiple scattered regions need flushing.
 func CacheWriteBackAll() {
+	state := cacheSyncLock()
 	cacheSyncMap().Set(cacheSyncMapL1DCache | cacheSyncMapL2Cache)
 	cacheSyncAddr().Set(0)
 	cacheSyncSize().Set(0)
@@ -290,6 +313,7 @@ func CacheWriteBackAll() {
 	cacheSyncCtrl().Set(cacheSyncWriteBackEna)
 	for cacheSyncCtrl().Get()&cacheSyncDone == 0 {
 	}
+	cacheSyncUnlock(state)
 }
 
 // --- MPLL bring-up (Step 2 clock) -------------------------------------------

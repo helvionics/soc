@@ -61,6 +61,13 @@ func (spi *SPI) Transfer(w byte) (byte, error) {
 // Tx writes w and reads into r. The shorter slice is padded with zeros or
 // its extra input is discarded.
 func (spi *SPI) Tx(w, r []byte) error {
+	if handled, err := spi.tryDMATx(w, r); handled {
+		return err
+	}
+	return spi.txPolled(w, r)
+}
+
+func (spi *SPI) txPolled(w, r []byte) error {
 	toTransfer := len(w)
 	if len(r) > toTransfer {
 		toTransfer = len(r)

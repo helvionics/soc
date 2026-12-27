@@ -2,7 +2,11 @@
 
 package rp2
 
-import "errors"
+import (
+	"errors"
+
+	"go.helvionics.tech/soc/hal"
+)
 
 // SPI phase and polarity configs CPOL and CPHA
 const (
@@ -15,6 +19,11 @@ const (
 var (
 	ErrTxInvalidSliceSize      = errors.New("SPI write and read slices must be same size")
 	errSPIInvalidMachineConfig = errors.New("SPI port was not configured properly by the machine")
+)
+
+var (
+	_ hal.SPI       = (*SPI)(nil)
+	_ hal.SPIDevice = (*SPIDevice)(nil)
 )
 
 // If you are getting a compile error on this line please check to see you've

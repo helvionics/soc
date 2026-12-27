@@ -94,6 +94,8 @@ type dmaChannel struct {
 const (
 	spi0DMAChannel = iota
 	spi1DMAChannel
+	spi0RxDMAChannel
+	spi1RxDMAChannel
 )
 
 // DMA channels usable on the RP2040.

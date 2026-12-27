@@ -3,9 +3,12 @@
 package rp2
 
 import (
-	rp "go.helvionics.tech/soc/mcu/raspberrypi/rp2/reg"
 	"errors"
+	"sync"
 	"unsafe"
+
+	"go.helvionics.tech/soc/hal"
+	rp "go.helvionics.tech/soc/mcu/raspberrypi/rp2/reg"
 )
 
 // SPIConfig is used to store config info for SPI.
@@ -21,7 +24,19 @@ type SPIConfig struct {
 	SDO Pin
 	// RX or Serial Data In (MISO if rp2040 is master)
 	SDI Pin
+	// DMAThreshold is the minimum byte count to use dual-channel DMA for rx/txrx
+	// (0 uses default 32 bytes; negative disables DMA for rx/txrx).
+	DMAThreshold int
 }
+
+// SPIDeviceConfig configures one peripheral sharing an *SPI bus.
+type SPIDeviceConfig struct {
+	CS        Pin    // Optional active-low GPIO CS; NoPin if hardware-managed.
+	Frequency uint32 // Hz (0 inherits the bus frequency).
+	Mode      uint8  // SPI mode 0..3.
+}
+
+const spiDefaultDMAThreshold = 32
 
 var (
 	ErrLSBNotSupported = errors.New("SPI LSB unsupported on PL022")
@@ -38,7 +53,69 @@ const dmaErrorBits = rp.DMA_CH0_CTRL_TRIG_AHB_ERROR |
 	rp.DMA_CH0_CTRL_TRIG_WRITE_ERROR
 
 type SPI struct {
-	Bus *rp.SPI0_Type
+	Bus          *rp.SPI0_Type
+	mu           sync.Mutex
+	freq         uint32
+	mode         uint8
+	dmaThreshold int
+}
+
+// SPIDevice implements hal.SPIDevice (and hal.SPI) for one peripheral sharing
+// an *SPI bus.
+type SPIDevice struct {
+	bus  *SPI
+	cs   Pin
+	freq uint32
+	mode uint8
+}
+
+// NewDevice creates a serialized device handle sharing this SPI bus. If cfg.CS
+// is not NoPin, it is configured as an output and initialized high (deasserted).
+func (spi *SPI) NewDevice(cfg SPIDeviceConfig) *SPIDevice {
+	if cfg.CS != NoPin {
+		cfg.CS.Configure(PinConfig{Mode: PinOutput})
+		cfg.CS.High()
+	}
+	return &SPIDevice{
+		bus:  spi,
+		cs:   cfg.CS,
+		freq: cfg.Frequency,
+		mode: cfg.Mode & 3,
+	}
+}
+
+// Begin acquires the bus mutex, applies this device's mode and frequency if
+// different from the current bus state, asserts CS (if GPIO-driven), and
+// returns the raw hal.SPI bus for one or more Tx calls.
+func (d *SPIDevice) Begin() hal.SPI {
+	d.bus.mu.Lock()
+	if d.mode != d.bus.mode {
+		d.bus.setFormat(d.mode)
+		d.bus.mode = d.mode
+	}
+	if d.freq != 0 && d.freq != d.bus.freq {
+		_ = d.bus.SetBaudRate(d.freq)
+	}
+	if d.cs != NoPin {
+		d.cs.Low()
+	}
+	return d.bus
+}
+
+// End deasserts CS (if GPIO-driven) and releases the bus mutex acquired by Begin.
+func (d *SPIDevice) End() {
+	if d.cs != NoPin {
+		d.cs.High()
+	}
+	d.bus.mu.Unlock()
+}
+
+// Tx performs one CS-framed SPI transaction implementing hal.SPI.
+func (d *SPIDevice) Tx(w, r []byte) error {
+	bus := d.Begin()
+	err := bus.Tx(w, r)
+	d.End()
+	return err
 }
 
 // Tx handles read/write operation for SPI interface. Since SPI is a synchronous write/read
@@ -119,6 +196,7 @@ func (spi *SPI) SetBaudRate(br uint32) error {
 	}
 	spi.Bus.SSPCPSR.Set(prescale)
 	spi.Bus.SSPCR0.ReplaceBits((postdiv-1)<<rp.SPI0_SSPCR0_SCR_Pos, rp.SPI0_SSPCR0_SCR_Msk, 0)
+	spi.freq = br
 	return nil
 }
 
@@ -171,7 +249,13 @@ func (spi *SPI) initSPI(config SPIConfig) (err error) {
 	}
 	err = spi.SetBaudRate(config.Frequency)
 	// Set SPI Format (CPHA and CPOL) and frame format (default is Motorola)
-	spi.setFormat(config.Mode)
+	spi.mode = config.Mode & 3
+	spi.setFormat(spi.mode)
+	if config.DMAThreshold == 0 {
+		spi.dmaThreshold = spiDefaultDMAThreshold
+	} else {
+		spi.dmaThreshold = config.DMAThreshold
+	}
 
 	// Always enable DREQ signals -- harmless if DMA is not listening
 	spi.Bus.SSPDMACR.SetBits(rp.SPI0_SSPDMACR_TXDMAE | rp.SPI0_SSPDMACR_RXDMAE)
@@ -247,16 +331,10 @@ func (spi *SPI) tx(tx []byte) error {
 	}
 
 	// Pick the DMA channel reserved for this SPI peripheral.
-	var channel uint32
-	var dreq uint32
-	if spi.Bus == rp.SPI0 {
-		channel = spi0DMAChannel
-		dreq = rp.DREQ_SPI0_TX
-	} else { // SPI1
-		channel = spi1DMAChannel
-		dreq = rp.DREQ_SPI1_TX
-	}
+	channel, dreq := spi.txDMAChannel()
 	ch := &dmaChannels[channel]
+
+	prepareDMAChannel(channel)
 
 	// Configure the DMA peripheral as follows:
 	//   - set read address, write address, and number of transfer units (bytes)
@@ -274,26 +352,7 @@ func (spi *SPI) tx(tx []byte) error {
 		channel<<rp.DMA_CH0_CTRL_TRIG_CHAIN_TO_Pos |
 		rp.DMA_CH0_CTRL_TRIG_EN)
 
-	// Wait until the transfer is complete.
-	// TODO: do this more efficiently:
-	//   - Add a new API to start the transfer, without waiting for it to
-	//     complete. This way, the CPU can do something useful while the
-	//     transfer is in progress.
-	//   - If we have to wait, do so by waiting for an interrupt and blocking
-	//     this goroutine until finished (so that other goroutines can run or
-	//     the CPU can go to sleep).
-	var ctrl uint32
-	for {
-		ctrl = ch.CTRL_TRIG.Get()
-		if ctrl&rp.DMA_CH0_CTRL_TRIG_BUSY == 0 || ctrl&dmaErrorBits != 0 {
-			break
-		}
-	}
-
-	dmaErr := ctrl&dmaErrorBits != 0
-	if dmaErr {
-		abortSPITransfer(ch, channel)
-	}
+	dmaErr := waitDMAChannel(ch, channel)
 
 	// Make sure the read buffer stays alive until this point (in the unlikely
 	// case the tx slice wasn't read after this function returns and a GC cycle
@@ -309,16 +368,110 @@ func (spi *SPI) tx(tx []byte) error {
 		spi.Bus.SSPDR.Get()
 	}
 	for spi.isBusy() {
+		gosched()
 	}
 	for spi.isReadable() {
 		spi.Bus.SSPDR.Get()
 	}
 	// Don't leave overrun flag set
 	spi.Bus.SSPICR.Set(rp.SPI0_SSPICR_RORIC)
-	if dmaErr {
-		return ErrSPIDMA
+	return dmaErr
+}
+
+func (spi *SPI) txDMAChannel() (channel, dreq uint32) {
+	if spi.Bus == rp.SPI0 {
+		return spi0DMAChannel, rp.DREQ_SPI0_TX
 	}
-	return nil
+	return spi1DMAChannel, rp.DREQ_SPI1_TX
+}
+
+func (spi *SPI) rxDMAChannel() (channel, dreq uint32) {
+	if spi.Bus == rp.SPI0 {
+		return spi0RxDMAChannel, rp.DREQ_SPI0_RX
+	}
+	return spi1RxDMAChannel, rp.DREQ_SPI1_RX
+}
+
+func (spi *SPI) dmaEnabledFor(n int) bool {
+	thresh := spi.dmaThreshold
+	if thresh == 0 {
+		thresh = spiDefaultDMAThreshold
+	}
+	return thresh > 0 && n >= thresh
+}
+
+// dmaTxRx performs a dual-channel DMA transfer using the TX and RX channels
+// reserved for this SPI instance. When tx is nil, txRepeat is sent repeatedly.
+func (spi *SPI) dmaTxRx(tx []byte, txRepeat byte, rx []byte) error {
+	n := len(rx)
+	if n == 0 {
+		return nil
+	}
+
+	// Drain any stale RX FIFO bytes before arming RX DMA.
+	for spi.isReadable() {
+		spi.Bus.SSPDR.Get()
+	}
+	spi.Bus.SSPICR.Set(rp.SPI0_SSPICR_RORIC)
+
+	txChIdx, txDREQ := spi.txDMAChannel()
+	rxChIdx, rxDREQ := spi.rxDMAChannel()
+	txCh := &dmaChannels[txChIdx]
+	rxCh := &dmaChannels[rxChIdx]
+
+	prepareDMAChannel(rxChIdx)
+	prepareDMAChannel(txChIdx)
+
+	drAddr := uint32(uintptr(unsafe.Pointer(&spi.Bus.SSPDR)))
+
+	// Arm RX DMA first so no received bytes can be missed once TX starts.
+	rxCh.READ_ADDR.Set(drAddr)
+	rxCh.WRITE_ADDR.Set(uint32(unsafeNoEscape(unsafe.Pointer(unsafe.SliceData(rx)))))
+	rxCh.TRANS_COUNT.Set(uint32(n))
+	rxCh.CTRL_TRIG.Set(rp.DMA_CH0_CTRL_TRIG_INCR_WRITE |
+		rp.DMA_CH0_CTRL_TRIG_DATA_SIZE_SIZE_BYTE<<rp.DMA_CH0_CTRL_TRIG_DATA_SIZE_Pos |
+		rxDREQ<<rp.DMA_CH0_CTRL_TRIG_TREQ_SEL_Pos |
+		rxChIdx<<rp.DMA_CH0_CTRL_TRIG_CHAIN_TO_Pos |
+		rp.DMA_CH0_CTRL_TRIG_EN)
+
+	// Arm TX DMA (incrementing for txrx, constant txRepeat byte for rx-only).
+	repeatBuf := txRepeat
+	txCtrl := rp.DMA_CH0_CTRL_TRIG_DATA_SIZE_SIZE_BYTE<<rp.DMA_CH0_CTRL_TRIG_DATA_SIZE_Pos |
+		txDREQ<<rp.DMA_CH0_CTRL_TRIG_TREQ_SEL_Pos |
+		txChIdx<<rp.DMA_CH0_CTRL_TRIG_CHAIN_TO_Pos |
+		rp.DMA_CH0_CTRL_TRIG_EN
+	if tx != nil {
+		txCh.READ_ADDR.Set(uint32(unsafeNoEscape(unsafe.Pointer(unsafe.SliceData(tx)))))
+		txCtrl |= rp.DMA_CH0_CTRL_TRIG_INCR_READ
+	} else {
+		txCh.READ_ADDR.Set(uint32(unsafeNoEscape(unsafe.Pointer(&repeatBuf))))
+	}
+	txCh.WRITE_ADDR.Set(drAddr)
+	txCh.TRANS_COUNT.Set(uint32(n))
+	txCh.CTRL_TRIG.Set(txCtrl)
+
+	rxErr := waitDMAChannel(rxCh, rxChIdx)
+	var txErr error
+	if rxErr != nil {
+		abortSPITransfer(txCh, txChIdx)
+	} else {
+		txErr = waitDMAChannel(txCh, txChIdx)
+	}
+
+	if tx != nil {
+		keepAliveNoEscape(unsafe.Pointer(unsafe.SliceData(tx)))
+	} else {
+		keepAliveNoEscape(unsafe.Pointer(&repeatBuf))
+	}
+	keepAliveNoEscape(unsafe.Pointer(unsafe.SliceData(rx)))
+
+	for spi.isBusy() {
+		gosched()
+	}
+	if rxErr != nil {
+		return rxErr
+	}
+	return txErr
 }
 
 func abortSPITransfer(ch *dmaChannel, channel uint32) {
@@ -343,6 +496,9 @@ func abortSPITransfer(ch *dmaChannel, channel uint32) {
 // e.g. SD cards expect 0xff
 func (spi *SPI) rx(rx []byte, txrepeat byte) error {
 	plen := len(rx)
+	if spi.dmaEnabledFor(plen) {
+		return spi.dmaTxRx(nil, txrepeat, rx)
+	}
 	const fifoDepth = 8 // see txrx
 	var rxleft, txleft = plen, plen
 	bus := spi.Bus
@@ -369,6 +525,9 @@ func (spi *SPI) txrx(tx, rx []byte) error {
 	plen := len(tx)
 	if plen != len(rx) {
 		return ErrTxInvalidSliceSize
+	}
+	if spi.dmaEnabledFor(plen) {
+		return spi.dmaTxRx(tx, 0, rx)
 	}
 	// Never have more transfers in flight than will fit into the RX FIFO,
 	// else FIFO will overflow if this code is heavily interrupted.

@@ -44,6 +44,18 @@ type SPI interface {
 	Tx(w, r []byte) error
 }
 
+// SPIDevice represents one peripheral on a (possibly shared) SPI bus,
+// encapsulating bus serialization, device clock/mode settings, and chip-select
+// assertion (whether GPIO-driven or hardware-managed by the SPI controller).
+type SPIDevice interface {
+	SPI
+	// Begin acquires the bus, applies device settings, asserts CS, and returns
+	// the raw bus for multi-Tx sequences. Call End when finished.
+	Begin() SPI
+	// End deasserts CS and releases the bus acquired by Begin.
+	End()
+}
+
 // Watchdog is a hardware watchdog timer.
 type Watchdog interface {
 	Configure(timeoutMillis uint32) error

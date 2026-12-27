@@ -22,6 +22,17 @@ type SPIConfig struct {
 	CS        Pin   // Chip Select (optional)
 	LSBFirst  bool  // MSB is default
 	Mode      uint8 // Mode0 is default
+	// DMAThreshold is the minimum byte count to use DMA on supported chips
+	// (0 uses the chip default; negative disables DMA).
+	DMAThreshold int
+}
+
+// SPIDeviceConfig configures one peripheral sharing an *SPI bus.
+type SPIDeviceConfig struct {
+	CS        Pin    // Optional active-low GPIO CS; NoPin if hardware-managed.
+	Frequency uint32 // Hz (0 inherits the bus frequency).
+	Mode      uint8  // SPI mode 0..3.
+	LSBFirst  bool
 }
 
 // spiMode holds the clock idle edge and the clock output edge of an SPI mode.
