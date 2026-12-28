@@ -6,6 +6,7 @@
         "platformhooks",
         "platform.preinit",
         "platform.hwrng",
+        "platform.cpuload",
         "soc.esp32c6"
     ],
     "scheduler": "tasks",

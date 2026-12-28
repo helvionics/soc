@@ -4,6 +4,8 @@ package esp32
 
 import "runtime/interrupt"
 
-func lockTicks() interrupt.State       { return 0 }
-func unlockTicks(interrupt.State)      {}
+// lockTicks masks interrupts. A handler that reads the clock between the latch
+// and the two register reads would replace the latched value.
+func lockTicks() interrupt.State       { return interrupt.Disable() }
+func unlockTicks(mask interrupt.State) { interrupt.Restore(mask) }
 func sleepWokenCheck(core uint32) bool { return false }

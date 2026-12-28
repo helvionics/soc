@@ -5,6 +5,7 @@
     "build-tags": [
         "platformhooks",
         "platform.preinit",
+        "platform.cpuload",
         "soc.esp32h2"
     ],
     "scheduler": "tasks",

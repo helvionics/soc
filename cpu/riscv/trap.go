@@ -46,6 +46,7 @@ func HandleTrap[C InterruptController](intc C) {
 	mstatus := riscv.MSTATUS.Get()
 	mepc := riscv.MEPC.Get()
 
+	prev := cpuLoadEnterISR()
 	priority := intc.Mask(num)
 	riscv.Fence()
 	intc.Clear(num)
@@ -56,6 +57,7 @@ func HandleTrap[C InterruptController](intc C) {
 
 	intc.Unmask(num, priority)
 	riscv.Fence()
+	cpuLoadSwitch(prev)
 
 	riscv.MCAUSE.Set(intc.ReturnCause(mcause))
 	riscv.MSTATUS.Set(mstatus)

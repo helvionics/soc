@@ -9,6 +9,7 @@ Out-of-tree TinyGo SoC support packages built on the opt-in `platformhooks` runt
 | `hal` | Chip-agnostic hardware interfaces (`Console`, `InputPin`, `BlockDevice`, `I2C`, `SPI`, `Watchdog`, `DeepSleep`, `ResetCause`). |
 | `hal/console` | Chip-agnostic runtime console binder (`putchar`/`getchar`/`buffered`), `Null` console sink, and scheduler-aware yield helpers. |
 | `hal/usb` | Generic USB device stack (descriptors, CDC, HID keyboard/mouse, MSC, MIDI) behind `usb.Controller`. |
+| `cpuload` | CPU load of each core, split into goroutine groups, interrupts, garbage collection, lock contention, scheduler and idle (`-tags=cpuload`, ESP32 family). |
 | `internal/ringbuf` | Shared lock-free RX ring buffer for SoC UART drivers. |
 | `cpu/{cortexm,riscv,xtensa}` | CPU core support shared by the SoC packages: Cortex-M7 L1 caches, the RISC-V trap handler, and the Xtensa vector table. |
 | `mcu/raspberrypi/rp2` | RP2040, RP2350A, and RP2350B drivers, `reg/`, `deepsleep/`, `watchdog/`, multicore (`scheduler.cores`), flash-safe, `soc.psram`, USB controller, and `-serial={usb,uart,none}` console. Targets: `target/raspberrypi/{rp2040,rp2350}`. |
@@ -38,6 +39,7 @@ Requires a TinyGo compiler with `platformhooks` support ([github.com/helvionics/
 ### TinyGo Runtime Tags
 - `platformhooks`: Opts into the out-of-tree runtime hook contract.
 - `platform.hwrng`: Routes `runtime.initRand()` and `crypto/rand.Reader` to `runtime.platformRand() (uint32, bool)`.
+- `platform.cpuload`: Set by targets that support `cpuload`. Their `platformTicks` must return with interrupts masked.
 - `platform.clic`: Routes `runtime/interrupt.In()` to `platformInterruptIn()` on RISC-V CLIC chips.
 - `platform.cores.4` / `platform.cores.8`: Overrides `numCPU` (default `2`) under `-scheduler=cores`.
 - `armv6m`: Set by ARMv6-M SoC targets (e.g. `rp2040`, `stm32g0b1`) for ARMv6-M hardfault handling.
@@ -45,6 +47,7 @@ Requires a TinyGo compiler with `platformhooks` support ([github.com/helvionics/
 ### SoC & Board Tags
 - `soc.<chip>`: Selects chip-specific registers and drivers (e.g., `soc.rp2040`, `soc.rp2350`, `soc.esp32s3`, `soc.esp32c3`, ...).
 - `soc.psram`: Enables out-of-tree external PSRAM support (replaces in-tree `machine.psram`).
+- `cpuload`: Measures CPU load (`-tags=cpuload`). The program must import `go.helvionics.tech/soc/cpuload`.
 - `usbotg`: Enables full USB-OTG device mode on ESP32-S3 (`-tags=usbotg`).
 - `serial.usb` / `serial.uart` / `serial.none`: Selected automatically via `-serial=`.
 
