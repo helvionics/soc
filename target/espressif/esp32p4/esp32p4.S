@@ -109,6 +109,18 @@ call_start_cpu0:
     or   t1, t1, t2
     sw   t1, 0x94(t0)
 
+    // Shrink the L2 cache from 256 KB to 128 KB. On chip revisions before 3 this
+    // frees SRAM from 0x4FF80000 to 0x4FFA0000, which esp32p4.ld uses.
+    // This is safe from IRAM, because no flash fetches are in flight.
+    li   a0, 9              // CACHE_SIZE_128K
+    li   a1, 2              // CACHE_8WAYS_ASSOC
+    li   a2, 3              // CACHE_LINE_SIZE_64B
+    li   t0, 0x4fc003d4     // Cache_Set_L2_Cache_Mode
+    jalr ra, 0(t0)
+    li   a0, 0x20           // CACHE_MAP_L2_CACHE
+    li   t0, 0x4fc00404     // Cache_Invalidate_All
+    jalr ra, 0(t0)
+
     // Program the flash MMU to map all 256 64 KB pages of flash (16 MB) from
     // physical offset 0 to the unified VMA base 0x40000000.
     //

@@ -3,7 +3,8 @@
  * The ESP32-P4 memory layout:
  *   - It has 768KB of HP L2MEM (internal SRAM) with a unified I/D address
  *     space at 0x4FF00000. The L2 cache uses a part of it that depends on the
- *     chip revision. The 256KB at 0x4FF40000 are free on all revisions.
+ *     chip revision. With a 128KB L2 cache, which esp32p4.S sets, the
+ *     384KB at 0x4FF40000 are free on all revisions.
  *   - It has 32KB of LP-SRAM at 0x50108000 for low-power / RTC use.
  *   - Flash is mapped via a unified SPI0 MMU at 0x40000000 for both code
  *     (IROM) and read-only data (DROM).
@@ -34,13 +35,14 @@ MEMORY
 {
     /* HP L2MEM: unified IRAM/DRAM address space.
      * Total: 768 KB (0x4FF00000 – 0x4FFC0000)
-     * On rev<3 the L2 cache uses the last 256 KB, from 0x4FF80000, and the ROM
-     * uses 0x4FF2BBD0–0x4FF40000 for BSS, data and stack.
+     * On rev<3 the L2 cache uses the last 128 KB, from 0x4FFA0000, and the ROM
+     * uses 0x4FF2BBD0–0x4FF40000 for BSS, data and stack. The ROM starts with a
+     * 256 KB cache from 0x4FF80000, so loaded segments must end below that.
      * On rev3 the L2 cache uses the first 128 KB.
      * See ESP-IDF components/esp_system/ld/esp32p4/memory.ld.in and
      * components/heap/port/esp32p4/memory_layout.c.
      */
-    SRAM  (rwx) : ORIGIN = 0x4FF40000, LENGTH = 256K
+    SRAM  (rwx) : ORIGIN = 0x4FF40000, LENGTH = 384K
 
     /* Flash-mapped via unified SPI0 MMU.
      * A single region covers both IROM (code) and DROM (rodata).
@@ -200,7 +202,8 @@ SECTIONS
 _psram_start = ORIGIN(PSRAM);
 _psram_end = ORIGIN(PSRAM) + LENGTH(PSRAM);
 ASSERT(LENGTH(PSRAM) <= 64M, "__psram_size is larger than the 64MB PSRAM window")
-ASSERT(_heap_end <= 0x4FF80000, "SRAM overlaps the L2 cache on chip revisions before 3")
+ASSERT(_heap_end <= 0x4FFA0000, "SRAM overlaps the L2 cache on chip revisions before 3")
+ASSERT(_sbss <= 0x4FF80000, "loaded segments overlap the L2 cache of the ROM bootloader")
 
 /* Default stack size. */
 _stack_size = 4K;
