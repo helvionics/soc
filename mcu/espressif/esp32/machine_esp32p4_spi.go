@@ -101,9 +101,12 @@ func (spi *SPI) applyDevice(d *SPIDevice) {
 		}
 	}
 	if d.freq != 0 && d.freq != spi.freq {
-		spi.Bus.CLOCK.Set(freqToClockDiv(d.freq))
-		spi.freq = d.freq
-		changed = true
+		// A frequency below the minimum leaves the bus clock unchanged.
+		if div, ok := freqToClockDiv(d.freq); ok {
+			spi.Bus.CLOCK.Set(div)
+			spi.freq = d.freq
+			changed = true
+		}
 	}
 	if d.lsbFirst != spi.lsbFirst {
 		bit := uint32(0)
@@ -189,7 +192,8 @@ func (spi *SPI) configure(config SPIConfig, bus spiBus, mode spiMode) error {
 		spi.Bus.SetCTRL_RD_BIT_ORDER(1)
 	}
 
-	spi.Bus.CLOCK.Set(freqToClockDiv(config.Frequency))
+	div, _ := freqToClockDiv(config.Frequency)
+	spi.Bus.CLOCK.Set(div)
 	spi.freq = config.Frequency
 	spi.mode = config.Mode & 3
 	spi.lsbFirst = config.LSBFirst

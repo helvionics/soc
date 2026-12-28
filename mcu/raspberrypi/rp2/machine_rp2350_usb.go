@@ -46,23 +46,40 @@ func (c *rp2USBController) Detach() {
 func handleUSBIRQ(intr interrupt.Interrupt) {
 	status := rp.USB.INTS.Get()
 
+	if status&rp.USB_INTS_BUS_RESET != 0 {
+		handleUSBBusReset()
+		return
+	}
+
 	if (status & rp.USB_INTS_SETUP_REQ) > 0 {
+		// Retire old data completions before SET_CONFIGURATION can restart the class.
+		if !usb.USBDev.InitEndpointComplete {
+			rp.USB.BUFF_STATUS.Set(^usbEP0BufferStatusMask)
+		}
 		rp.USB.SIE_STATUS.Set(rp.USB_SIE_STATUS_SETUP_REC)
 		setup := usb.NewSetup(_usbDPSRAM.setupBytes())
-
-		var ok bool
-		if (setup.BmRequestType & usb.REQUEST_TYPE) == usb.REQUEST_STANDARD {
-			ok = usb.HandleStandardSetup(setup)
-		} else {
-			ok = usb.HandleSetup(setup)
-		}
-		if !ok {
+		// SETUP supersedes the previous transfer before the handler can arm EP0 IN.
+		rp.USB.BUFF_STATUS.Set(usbEP0InBufferStatus)
+		discardEP0Continuation()
+		if !handleRP2Setup(setup, rp.USB.ADDR_ENDP.HasBits(rp.USB_ADDR_ENDP_ADDRESS_Msk)) {
 			usb.USBDev.SetStallEPIn(0)
 		}
 	}
 
+	if rp.USB.INTS.HasBits(rp.USB_INTS_BUS_RESET) {
+		return
+	}
+
 	if (status & rp.USB_INTS_BUFF_STATUS) > 0 {
-		if sendOnEP0DATADONE.offset > 0 {
+		s2 := rp.USB.BUFF_STATUS.Get()
+		rp.USB.BUFF_STATUS.Set(s2)
+		if !usb.USBDev.InitEndpointComplete {
+			s2 &= usbEP0BufferStatusMask
+		}
+		if s2 == 0 {
+			return
+		}
+		if s2&usbEP0InBufferStatus != 0 && sendOnEP0DATADONE.offset > 0 {
 			ep := uint32(0)
 			data := sendOnEP0DATADONE.data
 			count := len(data) - sendOnEP0DATADONE.offset
@@ -75,9 +92,6 @@ func handleUSBIRQ(intr interrupt.Interrupt) {
 				sendOnEP0DATADONE.offset = 0
 			}
 		}
-
-		s2 := rp.USB.BUFF_STATUS.Get()
-		rp.USB.BUFF_STATUS.Set(s2)
 
 		for i := 0; i < 16; i++ {
 			if s2&(1<<(i*2+1)) > 0 {
@@ -94,12 +108,17 @@ func handleUSBIRQ(intr interrupt.Interrupt) {
 			}
 		}
 	}
+}
 
-	if (status & rp.USB_INTS_BUS_RESET) > 0 {
-		rp.USB.SIE_STATUS.Set(rp.USB_SIE_STATUS_BUS_RESET)
-		rp.USB.ADDR_ENDP.Set(0)
-		initEndpoint(0, usb.ENDPOINT_TYPE_CONTROL)
-	}
+func handleUSBBusReset() {
+	// A pending SETUP may have arrived after reset. Leave its interrupt pending.
+	rp.USB.SIE_STATUS.Set(rp.USB_SIE_STATUS_BUS_RESET)
+	discardEP0Continuation()
+	usb.HandleBusReset()
+	disableUSBDataEndpoints()
+	rp.USB.BUFF_STATUS.Set(rp.USB.BUFF_STATUS.Get())
+	rp.USB.ADDR_ENDP.Set(0)
+	initEndpoint(0, usb.ENDPOINT_TYPE_CONTROL)
 }
 
 func handleUSBSetAddress(setup usb.Setup) bool {

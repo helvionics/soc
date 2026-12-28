@@ -34,6 +34,16 @@ func platformTicks() uint64 {
 	}
 }
 
+// There are no interrupt handlers yet, so these can be empty.
+
+//go:linkname procPin sync/atomic.runtime_procPin
+func procPin() {
+}
+
+//go:linkname procUnpin sync/atomic.runtime_procUnpin
+func procUnpin() {
+}
+
 // InitPlatform0 performs pre-heap BCM initialization (no-op; U-Boot initializes clocks).
 //
 //go:noheap

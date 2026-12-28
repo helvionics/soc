@@ -26,10 +26,7 @@ type watchdogImpl struct {
 // some platforms attempting to reconfigure after starting the watchdog
 // is explicitly forbidden / will not work.
 func (wd *watchdogImpl) Configure(config WatchdogConfig) error {
-	wd.loadValue = config.TimeoutMillis * 1000 * watchdogXFactor
-	if wd.loadValue > rp.WATCHDOG_LOAD_LOAD_Msk {
-		wd.loadValue = rp.WATCHDOG_LOAD_LOAD_Msk
-	}
+	wd.loadValue = min(config.TimeoutMillis, WatchdogMaxTimeout) * 1000 * watchdogXFactor
 
 	rp.WATCHDOG.CTRL.ClearBits(rp.WATCHDOG_CTRL_ENABLE)
 

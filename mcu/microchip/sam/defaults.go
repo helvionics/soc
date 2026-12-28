@@ -19,3 +19,7 @@ const (
 var ErrUSBBytesRead = errors.New("sam: USB read error")
 
 func gosched() { runtime.Gosched() }
+
+func flashInRange(off, n, size int64) bool {
+	return off >= 0 && n >= 0 && off <= size && n <= size-off
+}

@@ -1304,11 +1304,18 @@ type SPIConfig struct {
 	Mode      uint8
 }
 
+var errSPIFrequencyTooLow = errors.New("spi: frequency too low")
+
 // Configure is intended to setup the SPI interface.
 func (spi *SPI) Configure(config SPIConfig) error {
 	// set default frequency
 	if config.Frequency == 0 {
 		config.Frequency = 4000000
+	}
+
+	baud, ok := spiBaud(config.Frequency)
+	if !ok {
+		return errSPIFrequencyTooLow
 	}
 
 	// Determine the input pinout (for SDI).
@@ -1404,18 +1411,47 @@ func (spi *SPI) Configure(config SPIConfig) error {
 		spi.Bus.CTRLA.ClearBits(sam.SERCOM_SPI_CTRLA_CPOL)
 	}
 
-	// Set synch speed for SPI
-	baudRate := CPUFrequency() / (2 * config.Frequency)
-	if baudRate > 0 {
-		baudRate--
-	}
-	spi.Bus.BAUD.Set(uint8(baudRate))
+	spi.Bus.BAUD.Set(baud)
 
 	// Enable SPI port.
 	spi.Bus.CTRLA.SetBits(sam.SERCOM_SPI_CTRLA_ENABLE)
 	for spi.Bus.SYNCBUSY.HasBits(sam.SERCOM_SPI_SYNCBUSY_ENABLE) {
 	}
 
+	return nil
+}
+
+// spiBaud returns the BAUD value for the fastest SCK at or below hz.
+// SCK is fREF / (2 * (BAUD + 1)) with an 8 bit BAUD, DS40001882H table 25-2.
+func spiBaud(hz uint32) (uint8, bool) {
+	if hz == 0 {
+		return 0, false
+	}
+	ref := CPUFrequency() / 2
+	div := ref / hz
+	if ref%hz != 0 {
+		div++
+	}
+	if div > 256 {
+		return 0, false
+	}
+	return uint8(div - 1), true
+}
+
+// SetBaudRate sets the SPI clock to the fastest rate at or below br.
+func (spi *SPI) SetBaudRate(br uint32) error {
+	baud, ok := spiBaud(br)
+	if !ok {
+		return errSPIFrequencyTooLow
+	}
+	// BAUD can only be written while the SERCOM is disabled, DS40001882H 27.8.3.
+	spi.Bus.CTRLA.ClearBits(sam.SERCOM_SPI_CTRLA_ENABLE)
+	for spi.Bus.SYNCBUSY.HasBits(sam.SERCOM_SPI_SYNCBUSY_ENABLE) {
+	}
+	spi.Bus.BAUD.Set(baud)
+	spi.Bus.CTRLA.SetBits(sam.SERCOM_SPI_CTRLA_ENABLE)
+	for spi.Bus.SYNCBUSY.HasBits(sam.SERCOM_SPI_SYNCBUSY_ENABLE) {
+	}
 	return nil
 }
 
@@ -1939,7 +1975,7 @@ type flashBlockDevice struct {
 
 // ReadAt reads the given number of bytes from the block device.
 func (f flashBlockDevice) ReadAt(p []byte, off int64) (n int, err error) {
-	if FlashDataStart()+uintptr(off)+uintptr(len(p)) > FlashDataEnd() {
+	if !flashInRange(off, int64(len(p)), f.Size()) {
 		return 0, errFlashCannotReadPastEOF
 	}
 
@@ -1955,25 +1991,30 @@ func (f flashBlockDevice) ReadAt(p []byte, off int64) (n int, err error) {
 
 // WriteAt writes the given number of bytes to the block device.
 // Data is written to the page buffer in 4-byte chunks, then saved to flash memory.
-// See Atmel-42181G–SAM-D21_Datasheet–09/2015 page 359.
-// If the length of p is not long enough it will be padded with 0xFF bytes.
 // This method assumes that the destination is already erased.
 func (f flashBlockDevice) WriteAt(p []byte, off int64) (n int, err error) {
-	if FlashDataStart()+uintptr(off)+uintptr(len(p)) > FlashDataEnd() {
+	if !flashInRange(off, int64(len(p)), f.Size()) {
 		return 0, errFlashCannotWritePastEOF
 	}
 
 	f.ensureInitComplete()
 
-	address := FlashDataStart() + uintptr(off)
-	padded := flashPad(p, int(f.WriteBlockSize()))
-
 	waitWhileFlashBusy()
 
-	for j := 0; j < len(padded); j += int(f.WriteBlockSize()) {
-		// page buffer is 64 bytes long, but only 4 bytes can be written at once
-		for k := 0; k < int(f.WriteBlockSize()); k += 4 {
-			*(*uint32)(unsafe.Pointer(address + uintptr(k))) = binary.LittleEndian.Uint32(padded[j+k : j+k+4])
+	for n < len(p) {
+		// Page buffer writes must be 16 or 32 bits wide and aligned.
+		// See SAM D21 datasheet DS40001882H section 22.6.4.3, page 347.
+		start := off + int64(n)
+		page := start &^ (writeBlockSize - 1)
+		var buf [writeBlockSize]byte
+		for i := range buf {
+			buf[i] = 0xff
+		}
+		n += copy(buf[start-page:], p[n:])
+
+		address := FlashDataStart() + uintptr(page)
+		for k := 0; k < writeBlockSize; k += 4 {
+			*(*uint32)(unsafe.Pointer(address + uintptr(k))) = binary.LittleEndian.Uint32(buf[k : k+4])
 		}
 
 		sam.NVMCTRL.SetADDR(uint32(address >> 1))
@@ -1982,13 +2023,11 @@ func (f flashBlockDevice) WriteAt(p []byte, off int64) (n int, err error) {
 		waitWhileFlashBusy()
 
 		if err := checkFlashError(); err != nil {
-			return j, err
+			return int(max(0, page-off)), err
 		}
-
-		address += uintptr(f.WriteBlockSize())
 	}
 
-	return len(padded), nil
+	return n, nil
 }
 
 // Size returns the number of bytes in this block device.
@@ -2022,6 +2061,10 @@ func (f flashBlockDevice) EraseBlockSize() int64 {
 // supports this. The start and len parameters are in block numbers, use
 // EraseBlockSize to map addresses to blocks.
 func (f flashBlockDevice) EraseBlocks(start, len int64) error {
+	if !flashInRange(start, len, f.Size()/f.EraseBlockSize()) {
+		return errFlashCannotErasePastEOF
+	}
+
 	f.ensureInitComplete()
 
 	address := FlashDataStart() + uintptr(start*f.EraseBlockSize())

@@ -26,13 +26,12 @@ type TimerChannel struct {
 }
 
 type TIM struct {
-	Device      *stm32.TIM_Type
-	Channels    [4]TimerChannel
-	UpInterrupt interrupt.Interrupt
-	OCInterrupt interrupt.Interrupt
-
+	Device             *stm32.TIM_Type
 	wraparoundCallback TimerCallback
 	channelCallbacks   [4]ChannelCallback
+	Channels           [4]TimerChannel
+	UpInterrupt        interrupt.Interrupt
+	OCInterrupt        interrupt.Interrupt
 }
 
 // timSlot binds a hardware timer's interrupt vector to the TIM instance that

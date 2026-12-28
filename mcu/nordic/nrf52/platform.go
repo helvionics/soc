@@ -8,6 +8,7 @@ import (
 	"runtime/volatile"
 	_ "unsafe"
 
+	"go.helvionics.tech/soc/hal/console"
 	nrf "go.helvionics.tech/soc/mcu/nordic/nrf52/reg"
 )
 
@@ -123,6 +124,10 @@ func platformSleep(ns uint64) {
 			ticks = 0x7fffff
 		}
 		rtcSleep(ticks)
+		if console.HasScheduler {
+			// Recheck runnable tasks and deadlines after an interrupt.
+			return
+		}
 		d -= uint64(ticks)
 	}
 }
@@ -140,5 +145,10 @@ func rtcSleep(ticks uint32) {
 	}
 	for rtcWakeup.Get() == 0 {
 		arm.WFE()
+		if console.HasScheduler {
+			nrf.RTC1.INTENCLR.Set(nrf.RTC_INTENSET_COMPARE0)
+			nrf.RTC1.EVENTS_COMPARE[0].Set(0)
+			return
+		}
 	}
 }

@@ -7,10 +7,16 @@ type Config struct {
 	TimeoutMillis uint32
 }
 
-var (
-	_ func(Config) error = Configure
-	_ func() error       = Start
-	_ func()             = Update
-)
+// Configure the watchdog. A timeout above MaxTimeout is rounded down.
+//
+// This function should not be called after the watchdog is started and on
+// some platforms attempting to reconfigure after starting the watchdog
+// is explicitly forbidden / will not work.
+func Configure(config Config) error {
+	return configure(min(config.TimeoutMillis, MaxTimeout))
+}
 
-const _ = MaxTimeout
+var (
+	_ func() error = Start
+	_ func()       = Update
+)

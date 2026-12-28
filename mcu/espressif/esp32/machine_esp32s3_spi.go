@@ -130,9 +130,12 @@ func (spi *SPI) applyDevice(d *SPIDevice) {
 		}
 	}
 	if d.freq != 0 && d.freq != spi.freq {
-		bus.CLOCK.Set(freqToClockDiv(d.freq))
-		spi.freq = d.freq
-		changed = true
+		// A frequency below the minimum leaves the bus clock unchanged.
+		if div, ok := freqToClockDiv(d.freq); ok {
+			bus.CLOCK.Set(div)
+			spi.freq = d.freq
+			changed = true
+		}
 	}
 	if d.lsbFirst != spi.lsbFirst {
 		bit := uint32(0)
@@ -166,6 +169,9 @@ func (spi *SPI) Configure(config SPIConfig) error {
 	// Set default
 	if config.Frequency == 0 {
 		config.Frequency = SPI_DEFAULT_FREQUENCY
+	}
+	if _, ok := freqToClockDiv(config.Frequency); !ok {
+		return errSPIFrequencyTooLow
 	}
 
 	// Default CS to NoPin so that an unset CS field (zero value = GPIO0)
@@ -297,8 +303,9 @@ func (spi *SPI) Configure(config SPIConfig) error {
 	bus.SetUSER_CS_HOLD(1)
 	bus.SetUSER1_CS_HOLD_TIME(1)
 
-	// Configure SPI bus clock using ESP32-C3 algorithm for better accuracy
-	bus.CLOCK.Set(freqToClockDiv(config.Frequency))
+	// Configure SPI bus clock
+	div, _ := freqToClockDiv(config.Frequency)
+	bus.CLOCK.Set(div)
 
 	if config.LSBFirst {
 		bus.SetCTRL_WR_BIT_ORDER(1)

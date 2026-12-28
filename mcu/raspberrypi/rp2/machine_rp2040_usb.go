@@ -43,23 +43,40 @@ func (c *rp2USBController) Detach() {
 func handleUSBIRQ(intr interrupt.Interrupt) {
 	status := rp.USBCTRL_REGS.INTS.Get()
 
+	if status&rp.USBCTRL_REGS_INTS_BUS_RESET != 0 {
+		handleUSBBusReset()
+		return
+	}
+
 	if (status & rp.USBCTRL_REGS_INTS_SETUP_REQ) > 0 {
+		// Retire old data completions before SET_CONFIGURATION can restart the class.
+		if !usb.USBDev.InitEndpointComplete {
+			rp.USBCTRL_REGS.BUFF_STATUS.Set(^usbEP0BufferStatusMask)
+		}
 		rp.USBCTRL_REGS.SIE_STATUS.Set(rp.USBCTRL_REGS_SIE_STATUS_SETUP_REC)
 		setup := usb.NewSetup(_usbDPSRAM.setupBytes())
-
-		var ok bool
-		if (setup.BmRequestType & usb.REQUEST_TYPE) == usb.REQUEST_STANDARD {
-			ok = usb.HandleStandardSetup(setup)
-		} else {
-			ok = usb.HandleSetup(setup)
-		}
-		if !ok {
+		// SETUP supersedes the previous transfer before the handler can arm EP0 IN.
+		rp.USBCTRL_REGS.BUFF_STATUS.Set(usbEP0InBufferStatus)
+		discardEP0Continuation()
+		if !handleRP2Setup(setup, rp.USBCTRL_REGS.ADDR_ENDP.HasBits(rp.USBCTRL_REGS_ADDR_ENDP_ADDRESS_Msk)) {
 			usb.USBDev.SetStallEPIn(0)
 		}
 	}
 
+	if rp.USBCTRL_REGS.INTS.HasBits(rp.USBCTRL_REGS_INTS_BUS_RESET) {
+		return
+	}
+
 	if (status & rp.USBCTRL_REGS_INTS_BUFF_STATUS) > 0 {
-		if sendOnEP0DATADONE.offset > 0 {
+		s2 := rp.USBCTRL_REGS.BUFF_STATUS.Get()
+		rp.USBCTRL_REGS.BUFF_STATUS.Set(s2)
+		if !usb.USBDev.InitEndpointComplete {
+			s2 &= usbEP0BufferStatusMask
+		}
+		if s2 == 0 {
+			return
+		}
+		if s2&usbEP0InBufferStatus != 0 && sendOnEP0DATADONE.offset > 0 {
 			ep := uint32(0)
 			data := sendOnEP0DATADONE.data
 			count := len(data) - sendOnEP0DATADONE.offset
@@ -72,9 +89,6 @@ func handleUSBIRQ(intr interrupt.Interrupt) {
 				sendOnEP0DATADONE.offset = 0
 			}
 		}
-
-		s2 := rp.USBCTRL_REGS.BUFF_STATUS.Get()
-		rp.USBCTRL_REGS.BUFF_STATUS.Set(s2)
 
 		for i := 0; i < 16; i++ {
 			if s2&(1<<(i*2+1)) > 0 {
@@ -91,15 +105,24 @@ func handleUSBIRQ(intr interrupt.Interrupt) {
 			}
 		}
 	}
+}
 
-	if (status & rp.USBCTRL_REGS_INTS_BUS_RESET) > 0 {
-		rp.USBCTRL_REGS.SIE_STATUS.Set(rp.USBCTRL_REGS_SIE_STATUS_BUS_RESET)
-		if rp.USBCTRL_REGS.SIE_CTRL.Get()&rp.USBCTRL_REGS_SIE_CTRL_PULLUP_EN != 0 {
-			fixRP2040UsbDeviceEnumeration()
-		}
-		rp.USBCTRL_REGS.ADDR_ENDP.Set(0)
-		initEndpoint(0, usb.ENDPOINT_TYPE_CONTROL)
+func handleUSBBusReset() {
+	// A pending SETUP may have arrived after reset. Leave its interrupt pending.
+	rp.USBCTRL_REGS.SIE_STATUS.Set(rp.USBCTRL_REGS_SIE_STATUS_BUS_RESET)
+	discardEP0Continuation()
+	usb.HandleBusReset()
+	disableUSBDataEndpoints()
+	rp.USBCTRL_REGS.BUFF_STATUS.Set(rp.USBCTRL_REGS.BUFF_STATUS.Get())
+
+	// While detached the bus stays in SE0, so the workaround would wait forever.
+	// https://github.com/hathach/tinyusb/pull/700
+	if rp.USBCTRL_REGS.SIE_CTRL.Get()&rp.USBCTRL_REGS_SIE_CTRL_PULLUP_EN != 0 {
+		fixRP2040UsbDeviceEnumeration()
 	}
+
+	rp.USBCTRL_REGS.ADDR_ENDP.Set(0)
+	initEndpoint(0, usb.ENDPOINT_TYPE_CONTROL)
 }
 
 func handleUSBSetAddress(setup usb.Setup) bool {

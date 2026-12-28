@@ -392,9 +392,7 @@ func usbSetConfiguration(setup Setup) bool {
 
 	usbStopConfiguration()
 	if usbDeinitEndpoints != nil && !usbDeinitEndpoints() {
-		usbConfiguration = 0
-		usbSetInterface = 0
-		isEndpointHalt = false
+		usbUpdateConfigurationState(0, false)
 		return false
 	}
 	if config != 0 {
@@ -405,17 +403,28 @@ func usbSetConfiguration(setup Setup) bool {
 		}
 	}
 
-	if config == 0 || config != usbConfiguration {
-		isRemoteWakeUpEnabled = false
-	}
-	usbConfiguration = config
-	usbSetInterface = 0
-	isEndpointHalt = false
+	usbUpdateConfigurationState(config, config == 0 || config != usbConfiguration)
 	if config != 0 {
 		usbStartConfiguration()
 	}
 	SendZlp()
 	return true
+}
+
+// HandleBusReset stops the active configuration and clears its state. A
+// controller calls it when the host resets the bus.
+func HandleBusReset() {
+	usbStopConfiguration()
+	usbUpdateConfigurationState(0, true)
+}
+
+func usbUpdateConfigurationState(config uint8, clearRemoteWakeUp bool) {
+	usbConfiguration = config
+	usbSetInterface = 0
+	isEndpointHalt = false
+	if clearRemoteWakeUp {
+		isRemoteWakeUpEnabled = false
+	}
 }
 
 func usbStartConfiguration() {
