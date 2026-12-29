@@ -227,6 +227,11 @@ func cacheSyncUnlock(state interrupt.State) {
 	interrupt.Restore(state)
 }
 
+// cacheSyncChunk bounds the time that cacheSyncOp keeps interrupts disabled.
+// An 800x480 RGB565 frame in one piece takes 1.2 ms, and the DSI DMA must
+// restart within the 1.7 ms vertical blanking.
+const cacheSyncChunk = 16 * 1024
+
 // cacheSyncOp performs a cache sync operation (invalidate, writeback, etc.)
 // matching ESP-IDF's Cache_WriteBack_Addr / Cache_Invalidate_Addr pattern:
 //   - Aligns addr DOWN and size UP to cache-line boundaries
@@ -240,18 +245,23 @@ func cacheSyncOp(addr uintptr, size uintptr, ena uint32) {
 	size += plus
 	size = (size + cacheLineSize - 1) &^ (cacheLineSize - 1)
 
-	state := cacheSyncLock()
-	cacheSyncMap().Set(cacheSyncMapL1DCache | cacheSyncMapL2Cache)
-	cacheSyncAddr().Set(uint32(addr))
-	cacheSyncSize().Set(uint32(size))
-	cacheSyncCtrl().Set(ena)
-	for cacheSyncCtrl().Get()&cacheSyncDone == 0 {
+	for size > 0 {
+		n := min(size, cacheSyncChunk)
+		state := cacheSyncLock()
+		cacheSyncMap().Set(cacheSyncMapL1DCache | cacheSyncMapL2Cache)
+		cacheSyncAddr().Set(uint32(addr))
+		cacheSyncSize().Set(uint32(n))
+		cacheSyncCtrl().Set(ena)
+		for cacheSyncCtrl().Get()&cacheSyncDone == 0 {
+		}
+		// ESP-IDF triggers the operation a second time (hw requirement).
+		cacheSyncCtrl().Set(ena)
+		for cacheSyncCtrl().Get()&cacheSyncDone == 0 {
+		}
+		cacheSyncUnlock(state)
+		addr += n
+		size -= n
 	}
-	// ESP-IDF triggers the operation a second time (hw requirement).
-	cacheSyncCtrl().Set(ena)
-	for cacheSyncCtrl().Get()&cacheSyncDone == 0 {
-	}
-	cacheSyncUnlock(state)
 }
 
 // CacheInvalidate discards L1-DCACHE and L2-CACHE lines covering the virtual

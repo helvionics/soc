@@ -28,6 +28,21 @@ type llDMADescriptor struct {
 	next  *llDMADescriptor
 }
 
+// RGBPinConfig describes the physical GPIO-to-LCD-signal wiring for RGB parallel panels.
+type RGBPinConfig struct {
+	DE    Pin     // LCD data enable
+	VSYNC Pin     // LCD vertical sync
+	HSYNC Pin     // LCD horizontal sync
+	PCLK  Pin     // LCD pixel clock
+	Data  [24]Pin // LCD data signals D0..D23
+}
+
+// LaneConfig configures pixel format and physical pin/lane wiring.
+type LaneConfig struct {
+	PixelFormat PixelFormat
+	Pins        RGBPinConfig
+}
+
 // Enough descriptors for framebuffers up to 654,720 bytes (e.g. 640x480 RGB565).
 const maxLCDDMADesc = 160
 
@@ -51,7 +66,7 @@ func (d *DSI) WriteLong(dt uint8, payload []byte) error {
 	return ErrDSINotImplemented
 }
 
-func (d *DSI) ReadShort(dt uint8) ([2]byte, error) {
+func (d *DSI) ReadShort(dt uint8, data0, data1 uint8) ([2]byte, error) {
 	return [2]byte{}, ErrDSINotImplemented
 }
 

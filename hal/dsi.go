@@ -29,8 +29,9 @@ type DSIController interface {
 	// WriteLong sends a MIPI DSI Long Packet with a payload buffer.
 	WriteLong(dt uint8, payload []byte) error
 
-	// ReadShort initiates a Bus Turnaround (BTA) to read back a short response packet.
-	ReadShort(dt uint8) (data [2]byte, err error)
+	// ReadShort sends a read request with two parameter bytes, and returns the
+	// first two bytes of the response.
+	ReadShort(dt uint8, data0, data1 uint8) (data [2]byte, err error)
 }
 
 // DSIStreamer handles continuous video pipeline and framebuffer streaming.
@@ -48,4 +49,12 @@ type DSIStreamer interface {
 	// SwapFramebuffer queues a new buffer address for the DMA engine and
 	// blocks until the next V-Blanking interval.
 	SwapFramebuffer(next []byte) error
+}
+
+// LittleEndianStreamer is an optional interface of a DSIStreamer. Pixels are
+// big-endian without it: RGB565 high byte first, RGB888 red first.
+type LittleEndianStreamer interface {
+	// LittleEndianPixels reports whether the hardware reads the lowest byte of
+	// a pixel first: RGB565 low byte first, RGB888 blue first.
+	LittleEndianPixels() bool
 }
