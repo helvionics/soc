@@ -26,6 +26,11 @@ type hidDevicer interface {
 	RxHandler([]byte) bool
 }
 
+// txStopper is an optional interface for resetting the transmit state.
+type txStopper interface {
+	StopTx()
+}
+
 var devices [5]hidDevicer
 var size int
 
@@ -50,8 +55,9 @@ func SetHandler(d hidDevicer) {
 			},
 			[]usb.SetupConfig{
 				{
-					Index:   usb.HID_INTERFACE,
-					Handler: setupHandler,
+					Index:       usb.HID_INTERFACE,
+					Handler:     setupHandler,
+					StopHandler: stopHandler,
 				},
 			})
 	}
@@ -67,6 +73,14 @@ func txHandler() {
 		}
 		if done := d.TxHandler(); done {
 			return
+		}
+	}
+}
+
+func stopHandler() {
+	for _, d := range devices {
+		if s, ok := d.(txStopper); ok {
+			s.StopTx()
 		}
 	}
 }

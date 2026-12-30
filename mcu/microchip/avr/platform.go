@@ -38,14 +38,18 @@ func InitPlatform0() {
 }
 
 var (
-	ticksCount        uint64
-	nanosecondsInTick uint64
+	ticksCount         uint64
+	nanosecondsInTick  uint64
+	nanosecondsInCount uint32
 )
 
 //go:noheap
 func initMonotonicTimer() {
 	ticksCount = 0
-	nanosecondsInTick = 256 * 1e9 / uint64(CPUFrequency())
+	// Timer0 counts every 64 CPU cycles and overflows every 256 counts.
+	nanosecondsInTick = 256 * 64 * 1e9 / uint64(CPUFrequency())
+	// nanosecondsInCount is 0 unless Timer0 is in fast PWM mode 3.
+	nanosecondsInCount = uint32(64 * 1e9 / uint64(CPUFrequency()))
 
 	interrupt.New(avr.IRQ_TIMER0_OVF, handleTimer0OVF).Enable()
 
@@ -53,7 +57,7 @@ func initMonotonicTimer() {
 	avr.TCNT0.Set(0)
 	avr.OCR0A.Set(0xff)
 	avr.TCCR0A.Set(avr.TCCR0A_WGM00 | avr.TCCR0A_WGM01)
-	avr.TCCR0B.Set(avr.TCCR0B_CS00)
+	avr.TCCR0B.Set(avr.TCCR0B_CS00 | avr.TCCR0B_CS01)
 	avr.TIMSK0.SetBits(avr.TIMSK0_TOIE0)
 }
 
@@ -63,9 +67,22 @@ func handleTimer0OVF(i interrupt.Interrupt) {
 	volatile.StoreUint64(&ticksCount, ticks)
 }
 
+// pauseMonotonicTimer saves the time in ticksCount before PWM changes the Timer0 rate.
+// Call it with interrupts disabled, and call adjustMonotonicTimer after the change.
+func pauseMonotonicTimer() {
+	ticksCount = platformTicks()
+	avr.TCNT0.Set(0)
+	avr.TIFR0.Set(avr.TIFR0_TOV0)
+}
+
 func adjustMonotonicTimer() {
 	mask := interrupt.Disable()
 	nanosecondsInTick = currentNanosecondsInTick()
+	nanosecondsInCount = 0
+	const fastPWM = avr.TCCR0A_WGM00 | avr.TCCR0A_WGM01
+	if avr.TCCR0A.Get()&fastPWM == fastPWM && !avr.TCCR0B.HasBits(avr.TCCR0B_WGM02) {
+		nanosecondsInCount = uint32(nanosecondsInTick >> 8)
+	}
 	interrupt.Restore(mask)
 }
 
@@ -113,6 +130,13 @@ func platformTickNS() uint64 { return 1 }
 func platformTicks() uint64 {
 	state := interrupt.Disable()
 	t := volatile.LoadUint64((*uint64)(unsafe.Pointer(&ticksCount)))
+	count := avr.TCNT0.Get()
+	if avr.TIFR0.HasBits(avr.TIFR0_TOV0) {
+		// Timer0 overflowed, but its interrupt has not run yet.
+		count = avr.TCNT0.Get()
+		t += nanosecondsInTick
+	}
+	t += uint64(uint32(count) * nanosecondsInCount)
 	interrupt.Restore(state)
 	return t
 }
@@ -121,9 +145,13 @@ func platformTicks() uint64 {
 func platformSleep(d uint64) {
 	waitTill := platformTicks() + d
 	for {
-		devavr.Sleep()
-		if waitTill <= platformTicks() {
+		now := platformTicks()
+		if waitTill <= now {
 			return
+		}
+		// Only a Timer0 overflow wakes the CPU, so poll for the last part of the sleep.
+		if waitTill-now > nanosecondsInTick {
+			devavr.Sleep()
 		}
 		if console.HasScheduler {
 			return

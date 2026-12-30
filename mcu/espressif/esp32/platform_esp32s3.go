@@ -64,3 +64,12 @@ func initTimerInterruptESP32S3() {
 	timerAlarmInterrupt = interrupt.New(timerAlarmCPUInterrupt, timerAlarmHandler)
 	_ = timerAlarmInterrupt.Enable()
 }
+
+// Called from the default espradio_user_exception in target/espressif/esp32s3/esp32s3-interrupts.S.
+//
+//export handleException
+func handleException(cause uint32, epc, excvaddr uintptr) {
+	println("*** Exception:     pc:", epc)
+	println("*** Exception:  cause:", cause)
+	println("*** Exception:  vaddr:", excvaddr)
+}

@@ -68,14 +68,22 @@
 #include "../../../cpu/xtensa/vectors.S"
 
 // -----------------------------------------------------------------------
-// Default weak espradio_user_exception: infinite loop halt.
-// Overridden by the strong definition in espradio's isr.c when linked.
+// Default weak espradio_user_exception, overridden by espradio's isr.c.
+// In flash because an overflowed stack can reach .iram on the data bus (TRM 4.3.2).
 // -----------------------------------------------------------------------
-    .section .iram1, "ax"
+    .section .text.espradio_user_exception, "ax"
     .balign 4
+.LhandleException_addr:
+    .long   handleException
     .weak   espradio_user_exception
     .type   espradio_user_exception, @function
 espradio_user_exception:
-    waiti   0
-    j       espradio_user_exception
+    entry   a1, 32
+    mov     a10, a2
+    mov     a11, a3
+    mov     a12, a4
+    l32r    a8, .LhandleException_addr
+    callx8  a8
+1:  waiti   0
+    j       1b
     .size   espradio_user_exception, . - espradio_user_exception

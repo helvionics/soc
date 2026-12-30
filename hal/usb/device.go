@@ -28,6 +28,13 @@ type Controller interface {
 	EnterBootloader()
 }
 
+// BootloaderScheduler may be implemented by a Controller that delays a 1200-baud
+// reset until the host completes its pending USB control requests.
+type BootloaderScheduler interface {
+	ScheduleBootloader()
+	CancelBootloader()
+}
+
 var controller Controller
 
 // ResetConfiguration clears the active USB configuration on bus reset.
@@ -224,6 +231,25 @@ func ReceiveUSBControlPacket() ([7]byte, error) {
 func EnterBootloader() {
 	if controller != nil {
 		controller.EnterBootloader()
+	}
+}
+
+// ScheduleBootloader schedules or immediately performs a reset into the USB bootloader.
+func ScheduleBootloader() {
+	if controller == nil {
+		return
+	}
+	if s, ok := controller.(BootloaderScheduler); ok {
+		s.ScheduleBootloader()
+		return
+	}
+	controller.EnterBootloader()
+}
+
+// CancelBootloader cancels a scheduled reset into the USB bootloader, if supported.
+func CancelBootloader() {
+	if s, ok := controller.(BootloaderScheduler); ok {
+		s.CancelBootloader()
 	}
 }
 

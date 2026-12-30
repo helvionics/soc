@@ -624,13 +624,12 @@ func (uart *UART) HandleInterrupt(interrupt.Interrupt) {
 	// Block UART interrupts while processing.
 	uart.Bus.INT_ENA.ClearBits(uartInterrupts)
 
-	if interruptFlag&(esp.UART_INT_ENA_RXFIFO_FULL|esp.UART_INT_ENA_RXFIFO_TOUT) != 0 {
-		for uart.Bus.GetSTATUS_RXFIFO_CNT() > 0 {
-			// The ESP32 UART FIFO must be accessed through the AHB address
-			// (base + 0x200C0000 == 0x60000000 for UART0), not the APB FIFO
-			// register, due to a silicon erratum. This mirrors writeByte.
-			b := (*volatile.Register8)(unsafe.Add(unsafe.Pointer(uart.Bus), 0x200C0000)).Get()
-			if !uart.Buffer.Put(b) {
+	if interruptFlag&esp.UART_INT_ENA_RXFIFO_OVF != 0 && uart.Bus.GetSTATUS_RXFIFO_CNT() == 128 {
+		// A real overflow leaves the count at 128 while the write pointer goes on, so they do not match.
+		uart.emptyReceiver()
+	} else if interruptFlag&(esp.UART_INT_ENA_RXFIFO_FULL|esp.UART_INT_ENA_RXFIFO_TOUT) != 0 {
+		for n := uart.rxLength(); n > 0; n-- {
+			if !uart.Buffer.Put(uart.readFIFO()) {
 				uart.dataOverflowDetected = true
 			}
 		}
@@ -655,13 +654,37 @@ func (uart *UART) HandleInterrupt(interrupt.Interrupt) {
 	uart.Bus.INT_ENA.Set(uartInterrupts)
 }
 
-func (uart *UART) enableReceiver() {
-	// RXFIFO_RST leaves the read and write pointers apart on the ESP32, so empty
-	// the FIFO by reading it, as ESP-IDF does in uart_ll_rxfifo_rst (esp32 uart_ll.h).
-	for uart.Bus.GetSTATUS_RXFIFO_CNT() != 0 ||
-		uart.Bus.GetMEM_RX_STATUS_MEM_RX_RD_ADDR() != uart.Bus.GetMEM_RX_STATUS_MEM_RX_WR_ADDR() {
-		(*volatile.Register8)(unsafe.Add(unsafe.Pointer(uart.Bus), 0x200C0000)).Get()
+// rxLength returns the number of bytes in the RX FIFO. RXFIFO_CNT can be too low,
+// see ESP32 Series SoC Errata v3.1, UART-3.17 on pages 20 and 21.
+func (uart *UART) rxLength() uint32 {
+	pointers := uart.Bus.MEM_RX_STATUS.Get()
+	rd := (pointers & esp.UART_MEM_RX_STATUS_MEM_RX_RD_ADDR_Msk) >> esp.UART_MEM_RX_STATUS_MEM_RX_RD_ADDR_Pos
+	wr := (pointers & esp.UART_MEM_RX_STATUS_MEM_RX_WR_ADDR_Msk) >> esp.UART_MEM_RX_STATUS_MEM_RX_WR_ADDR_Pos
+	if rd == wr {
+		return uart.Bus.GetSTATUS_RXFIFO_CNT() // empty, full, or a byte came just now
 	}
+	return (wr - rd) % 128
+}
+
+// readFIFO reads one byte with interrupts off, see ESP32 Series SoC Errata v3.1, CPU-3.21 on page 12.
+// Doing this for each byte also leaves the gap that two reads need, see CPU-3.16 on pages 9 and 10.
+func (uart *UART) readFIFO() byte {
+	state := interrupt.Disable()
+	b := uart.Bus.GetFIFO_RXFIFO_RD_BYTE()
+	interrupt.Restore(state)
+	return byte(b)
+}
+
+// emptyReceiver empties the FIFO by reading it, as ESP-IDF does in uart_ll_rxfifo_rst
+// (esp32 uart_ll.h). RXFIFO_RST leaves the read and write pointers apart on the ESP32.
+func (uart *UART) emptyReceiver() {
+	for uart.rxLength() != 0 {
+		uart.readFIFO()
+	}
+}
+
+func (uart *UART) enableReceiver() {
+	uart.emptyReceiver()
 	// Trigger interrupt when 1 byte is available (low latency).
 	uart.Bus.SetCONF1_RXFIFO_FULL_THRHD(1)
 	// Enable the RX timeout so that a single byte still generates an interrupt
@@ -678,8 +701,14 @@ func (uart *UART) enableReceiver() {
 	uart.Bus.SetINT_ENA_RXFIFO_OVF(1)
 }
 
+// txStatus reads STATUS by the AHB address, as writeByte writes the FIFO. DPORT does not keep the order
+// of reads and writes, see ESP32 TRM v5.9 on page 73.
+func (uart *UART) txStatus() uint32 {
+	return (*volatile.Register32)(unsafe.Add(unsafe.Pointer(&uart.Bus.STATUS), 0x200C0000)).Get()
+}
+
 func (uart *UART) writeByte(b byte) error {
-	for uart.Bus.GetSTATUS_TXFIFO_CNT() >= 128 {
+	for (uart.txStatus()&esp.UART_STATUS_TXFIFO_CNT_Msk)>>esp.UART_STATUS_TXFIFO_CNT_Pos >= 128 {
 		// Read UART_TXFIFO_CNT from the status register, which indicates how
 		// many bytes there are in the transmit buffer. Wait until there are
 		// less than 128 bytes in this buffer (the default buffer size).
@@ -687,7 +716,7 @@ func (uart *UART) writeByte(b byte) error {
 			gosched()
 		}
 	}
-	// Write to the TX_FIFO register.
+	// Write by the AHB address, see ESP32 Series SoC Errata v3.1, CPU-3.3 on pages 12 and 13.
 	(*volatile.Register8)(unsafe.Add(unsafe.Pointer(uart.Bus), 0x200C0000)).Set(b)
 	return nil
 }
@@ -695,7 +724,7 @@ func (uart *UART) writeByte(b byte) error {
 // flush waits until the TX FIFO is empty and the transmitter is idle, the test
 // ESP-IDF uses in uart_ll_is_tx_idle (esp32 uart_ll.h).
 func (uart *UART) flush() {
-	for uart.Bus.GetSTATUS_TXFIFO_CNT() != 0 || uart.Bus.GetSTATUS_ST_UTX_OUT() != 0 {
+	for uart.txStatus()&(esp.UART_STATUS_TXFIFO_CNT_Msk|esp.UART_STATUS_ST_UTX_OUT_Msk) != 0 {
 		if !interrupt.In() {
 			gosched()
 		}

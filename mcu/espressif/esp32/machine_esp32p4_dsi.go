@@ -546,8 +546,7 @@ func (d *DSI) StartVideo() error {
 
 	// Wire CLIC interrupts once for frame-done DMA re-arm and bridge underrun tracking.
 	if !d.irqWired {
-		esp.INTERRUPT_CORE0.CORE_0_INTR_MAP[esp.IRQ_DMA].Set(CPUInterruptFromDMA + esp.CLICExtIntrNumOffset)
-		interrupt.New(CPUInterruptFromDMA, handleDSIDMAIRQ).Enable()
+		gdmaWireIRQ()
 
 		esp.INTERRUPT_CORE0.CORE_0_INTR_MAP[esp.IRQ_DSI_BRIDGE].Set(CPUInterruptFromDSIBridge + esp.CLICExtIntrNumOffset)
 		interrupt.New(CPUInterruptFromDSIBridge, handleDSIBridgeIRQ).Enable()
@@ -651,7 +650,7 @@ func (d *DSI) DMAFaultCount() uint32 { return d.dmaFaults.Load() }
 
 // handleDSIDMAIRQ starts the next frame whenever the channel has stopped, and
 // applies a queued SwapFramebuffer.
-func handleDSIDMAIRQ(interrupt.Interrupt) {
+func handleDSIDMAIRQ() {
 	ch := &gdmaHW().CH[0]
 	status := ch.INTSTATUS0.Get()
 	ch.INTCLEAR0.Set(status)

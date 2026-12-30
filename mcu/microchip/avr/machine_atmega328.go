@@ -53,12 +53,15 @@ func (pwm PWM) Configure(config PWMConfig) error {
 		}
 
 		if pwm.num == 0 {
+			mask := interrupt.Disable()
+			pauseMonotonicTimer()
 			avr.TCCR0B.Set(prescaler)
 			// Set the PWM mode to fast PWM (mode = 3).
 			avr.TCCR0A.Set(avr.TCCR0A_WGM00 | avr.TCCR0A_WGM01)
 			// monotonic timer is using the same time as PWM:0
 			// we must adjust internal settings of monotonic timer when PWM:0 settings changed
 			adjustMonotonicTimer()
+			interrupt.Restore(mask)
 		} else {
 			avr.TCCR2B.Set(prescaler)
 			// Set the PWM mode to fast PWM (mode = 3).
@@ -385,9 +388,6 @@ func (pwm PWM) Set(channel uint8, value uint32) {
 				avr.TCCR0A.SetBits(avr.TCCR0A_COM0B1)
 			}
 		}
-		// monotonic timer is using the same time as PWM:0
-		// we must adjust internal settings of monotonic timer when PWM:0 settings changed
-		adjustMonotonicTimer()
 	case 1:
 		mask := interrupt.Disable()
 		switch channel {

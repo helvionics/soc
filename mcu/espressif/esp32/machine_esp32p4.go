@@ -227,6 +227,7 @@ const (
 	CPUInterruptFromUART1     = 8
 	CPUInterruptFromDMA       = 18
 	CPUInterruptFromDSIBridge = 19
+	CPUInterruptFromCSIBridge = 20
 )
 
 func busFor(bus *esp.UART_Type) registerSet {

@@ -88,7 +88,7 @@ SECTIONS
         PROVIDE( __global_pointer$ = . + (4K / 2) );
         _sdata = ABSOLUTE(.);
         *(.sdata)
-        *(.data .data.*)
+        *(SORT_BY_ALIGNMENT(.data .data.*))
         *(.dram*)
         . = ALIGN (4);
         _edata = ABSOLUTE(.);
@@ -120,7 +120,7 @@ SECTIONS
         . = ALIGN (4);
         _sbss = ABSOLUTE(.);
         *(.sbss)
-        *(.bss .bss.*)
+        *(SORT_BY_ALIGNMENT(.bss .bss.*))
         . = ALIGN (4);
         _ebss = ABSOLUTE(.);
     } >SRAM

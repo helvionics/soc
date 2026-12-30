@@ -340,9 +340,9 @@ func cdcSetup(setup usb.Setup) bool {
 		if setup.BRequest == usb_CDC_SET_LINE_CODING || setup.BRequest == usb_CDC_SET_CONTROL_LINE_STATE {
 			// auto-reset into the bootloader
 			if usbLineInfo.dwDTERate == 1200 && usbLineInfo.lineState&usb_CDC_LINESTATE_DTR == 0 {
-				usb.EnterBootloader()
+				usb.ScheduleBootloader()
 			} else {
-				// TODO: cancel any reset
+				usb.CancelBootloader()
 			}
 			usb.SendZlp()
 		}

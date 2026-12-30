@@ -18,7 +18,7 @@ func SetPSRAMCSPin(pin Pin) { psramCSPin = pin }
 // InitPSRAM maps the PSRAM on the SetPSRAMCSPin pin into QMI window 1. It
 // returns false if no chip answers. It must run after clocks.init, as the timing assumes cpuFreq.
 func InitPSRAM() bool {
-	psramCSPin.setFunc(fnQMI)
+	rp.GPIOSetFunction(uint8(psramCSPin), fnQMI)
 	state := interrupt.Disable()
 	ok := psramSetup()
 	interrupt.Restore(state)

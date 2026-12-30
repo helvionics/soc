@@ -5,8 +5,8 @@ package rp2
 import (
 	"runtime/interrupt"
 
-	rp "go.helvionics.tech/soc/mcu/raspberrypi/rp2/reg"
 	"go.helvionics.tech/soc/hal/usb"
+	rp "go.helvionics.tech/soc/mcu/raspberrypi/rp2/reg"
 )
 
 func (c *rp2USBController) Configure() {
@@ -105,6 +105,17 @@ func handleUSBIRQ(intr interrupt.Interrupt) {
 			}
 		}
 	}
+
+	if (status & rp.USBCTRL_REGS_INTS_DEV_SUSPEND) > 0 {
+		rp.USBCTRL_REGS.SIE_STATUS.Set(rp.USBCTRL_REGS_SIE_STATUS_SUSPENDED)
+		bootloaderSuspend()
+	}
+
+	// Start of frame, once per millisecond
+	if (status & rp.USBCTRL_REGS_INTS_DEV_SOF) > 0 {
+		rp.USBCTRL_REGS.SOF_RD.Get() // clears the interrupt
+		bootloaderFrame()
+	}
 }
 
 func handleUSBBusReset() {
@@ -140,6 +151,16 @@ func handleUSBSetAddress(setup usb.Setup) bool {
 
 	rp.USBCTRL_REGS.ADDR_ENDP.Set(uint32(setup.WValueL) & rp.USBCTRL_REGS_ADDR_ENDP_ADDRESS_Msk)
 	return true
+}
+
+func enableFrameInterrupts() {
+	// Clear a suspend state from before the request.
+	rp.USBCTRL_REGS.SIE_STATUS.Set(rp.USBCTRL_REGS_SIE_STATUS_SUSPENDED)
+	rp.USBCTRL_REGS.INTE.SetBits(rp.USBCTRL_REGS_INTE_DEV_SOF | rp.USBCTRL_REGS_INTE_DEV_SUSPEND)
+}
+
+func disableFrameInterrupts() {
+	rp.USBCTRL_REGS.INTE.ClearBits(rp.USBCTRL_REGS_INTE_DEV_SOF | rp.USBCTRL_REGS_INTE_DEV_SUSPEND)
 }
 
 func armEPZeroStall() {
